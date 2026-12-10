@@ -27,7 +27,7 @@
 </label>
 </div>
 </section>
-<div aria-live="polite" data-result=""></div>
+<div aria-live="polite" class="scroll-mb-28" data-result=""></div>
 <section>
 <h2 class="font-title-md text-title-md text-on-surface mb-2 flex items-center justify-between"><span>Today's meals</span><span class="font-label-md text-label-md text-on-surface-variant" data-meals-total=""></span></h2>
 <div class="flex flex-col gap-2" data-meals=""></div>

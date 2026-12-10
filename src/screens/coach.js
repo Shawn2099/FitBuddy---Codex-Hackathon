@@ -124,6 +124,7 @@ export async function render(app) {
   const gameName = () => (game === "other" ? q("[data-other]").value.trim() : (GAMES.find((g) => g.id === game)?.label ?? ""));
   const sync = () => {
     q("[data-analyse]").disabled = busy || !gameName() || !file;
+    q("[data-analyse-label]").textContent = !gameName() ? "Pick a game first" : !file ? "Add a video first" : "Coach me";
   };
 
   const chips = q("[data-games]");
@@ -286,7 +287,7 @@ export async function render(app) {
   }
 
   q("[data-analyse]").onclick = analyse;
-  for (const b of app.querySelectorAll("[data-close]")) b.onclick = () => history.back();
+  for (const b of app.querySelectorAll("[data-close]")) b.onclick = () => (history.length > 1 ? history.back() : (location.hash = "#/buddy"));
   paintChips();
   paintHistory();
   sync();

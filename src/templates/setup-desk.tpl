@@ -6,6 +6,17 @@
 </button>
 <h1 class="font-headline-sm text-headline-sm text-on-surface tracking-tight">Sit facing your laptop</h1>
 </header>
+<section class="bg-surface-container-lowest rounded-2xl border-2 border-outline-variant border-b-4 p-2 relative overflow-hidden">
+<div class="relative w-full rounded-xl overflow-hidden bg-surface-container relative aspect-[4/3] overflow-hidden">
+<video class="absolute inset-0 h-full w-full scale-x-[-1] object-cover" data-video="" muted="" playsinline=""></video>
+<canvas class="pointer-events-none absolute inset-0 h-full w-full scale-x-[-1]" data-canvas=""></canvas>
+<div class="absolute inset-0 flex items-center justify-center gap-2 font-label-lg text-label-lg text-on-surface-variant" data-msg=""><span class="material-symbols-outlined animate-spin">progress_activity</span>Waking up the camera…</div>
+<div class="absolute bottom-2.5 right-2.5 bg-primary-container text-on-primary-fixed font-label-md text-label-md px-3 py-1.5 rounded-full flex items-center gap-1.5 border border-primary hidden z-10" data-found="">
+<span class="material-symbols-outlined text-base" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span>Upper body found!</span>
+</div>
+</div>
+</section>
 <section class="bg-surface-container-lowest rounded-2xl border-2 border-outline-variant border-b-4 p-4 relative overflow-hidden">
 <div class="absolute top-3.5 right-3.5 z-10 bg-tertiary-fixed-dim text-on-tertiary-fixed font-label-md text-label-md px-3 py-1 rounded-full border border-tertiary">
         ~arm's length
@@ -35,17 +46,6 @@
 <span class="font-title-md text-title-md text-on-surface">Light in front of you</span>
 </div>
 </section>
-<section class="bg-surface-container-lowest rounded-2xl border-2 border-outline-variant border-b-4 p-2 relative overflow-hidden">
-<div class="relative w-full rounded-xl overflow-hidden bg-surface-container relative aspect-[4/3] overflow-hidden">
-<video class="absolute inset-0 h-full w-full scale-x-[-1] object-cover" data-video="" muted="" playsinline=""></video>
-<canvas class="pointer-events-none absolute inset-0 h-full w-full scale-x-[-1]" data-canvas=""></canvas>
-<div class="absolute inset-0 flex items-center justify-center gap-2 font-label-lg text-label-lg text-on-surface-variant" data-msg=""><span class="material-symbols-outlined animate-spin">progress_activity</span>Waking up the camera…</div>
-<div class="absolute bottom-2.5 right-2.5 bg-primary-container text-on-primary-fixed font-label-md text-label-md px-3 py-1.5 rounded-full flex items-center gap-1.5 border border-primary hidden z-10" data-found="">
-<span class="material-symbols-outlined text-base" style="font-variation-settings: 'FILL' 1;">check_circle</span>
-<span>Upper body found!</span>
-</div>
-</div>
-</section>
 <section class="flex flex-col gap-2.5" data-energy-section="">
 <label class="font-title-md text-title-md text-on-surface">How's your energy?</label>
 <div class="grid grid-cols-3 gap-2.5">
@@ -63,7 +63,7 @@
 </button>
 </div>
 </section>
-<div class="mt-auto pt-2">
+<div class="sticky bottom-0 z-20 -mx-5 mt-auto px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] bg-background/95 backdrop-blur-sm">
 <button class="w-full h-14 rounded-2xl bg-primary-container text-on-primary-fixed border-2 border-primary border-b-4 font-label-lg text-label-lg uppercase tracking-wider flex items-center justify-center active:translate-y-1 active:border-b-2 transition-all" data-ready="" type="button">START 1-MIN SNACK</button><p class="mt-2 text-center font-body-md text-body-md text-on-surface-variant" data-hint="">Get into view so I can see you</p>
 <button class="mx-auto mt-1 block hidden font-label-lg text-label-lg text-primary underline" data-anyway="" type="button">Start anyway</button>
 </div>

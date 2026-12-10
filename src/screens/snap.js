@@ -103,9 +103,11 @@ export async function render(app) {
       meal = await postAi("meal", { image: dataUrl }, 45000);
       if (gone) return;
       mount(result, resultCard(meal));
+      result.scrollIntoView({ block: "nearest", behavior: "smooth" });
     } catch (err) {
       if (gone) return;
       mount(result, errorCard(err.message));
+      result.scrollIntoView({ block: "nearest", behavior: "smooth" });
     } finally {
       show(busy, false);
       shutter.disabled = false;

@@ -33,7 +33,7 @@
 <div class="w-8 h-8 lg:w-10 lg:h-10 rounded-full bg-primary-fixed flex items-center justify-center text-on-primary-fixed shrink-0">
 <span class="material-symbols-outlined text-lg lg:text-xl">tips_and_updates</span>
 </div>
-<div class="flex flex-col min-w-0"><p class="font-title-md text-title-md text-on-surface truncate lg:whitespace-normal" data-tip="">Get ready…</p><span class="hidden lg:block font-body-md text-body-md text-on-surface-variant" data-subtip=""></span></div>
+<div class="flex flex-col min-w-0"><p class="font-title-md text-title-md text-on-surface line-clamp-2 leading-tight" data-tip="">Get ready…</p><span class="hidden lg:block font-body-md text-body-md text-on-surface-variant" data-subtip=""></span></div>
 </div>
 </div>
 <div class="absolute inset-0 z-30 flex items-center justify-center pointer-events-none" data-overlay-msg="">

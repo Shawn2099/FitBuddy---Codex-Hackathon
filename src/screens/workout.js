@@ -100,7 +100,7 @@ export function render(app) {
     const r = results[idx];
     const label = plan.exercises[idx].label;
     if (isDesk) {
-      $("[data-counter]", app).textContent = `${label.toUpperCase()} ${r.reps} / ${r.target}`;
+      $("[data-counter]", app).textContent = `${r.reps} / ${r.target} · ${label.toUpperCase()}`;
     } else {
       $("[data-count]", app).textContent = r.reps;
       $("[data-target]", app).textContent = `/ ${r.target}`;

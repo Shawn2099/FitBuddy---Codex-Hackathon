@@ -1,5 +1,5 @@
-<div class="stitch-root min-h-screen flex justify-center bg-on-primary-fixed text-on-primary">
-<div class="relative w-full max-w-[412px] min-h-screen flex flex-col overflow-hidden bg-gradient-to-b from-primary-dim via-primary to-on-primary-fixed">
+<div class="stitch-root min-h-[100dvh] flex justify-center bg-on-primary-fixed text-on-primary">
+<div class="relative w-full max-w-[412px] min-h-[100dvh] flex flex-col overflow-hidden bg-gradient-to-b from-primary-dim via-primary to-on-primary-fixed">
 
 <!-- Ringing -->
 <section class="flex-1 flex flex-col items-center px-6 pt-16 pb-10" data-view="ring">
@@ -86,7 +86,7 @@
 <img alt="Your buddy" class="w-full h-full rounded-full object-cover bg-surface-container-high" src="{{photo}}"/>
 </div>
 <div>
-<p class="font-label-md text-label-md uppercase tracking-wider text-primary-fixed">Call ended</p>
+<p class="font-label-md text-label-md uppercase tracking-wider text-primary-fixed" data-sum-label="">Call ended</p>
 <h2 class="font-headline-md text-headline-md" data-sum-title="">Check-in done</h2>
 </div>
 </div>

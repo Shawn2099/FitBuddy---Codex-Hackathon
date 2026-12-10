@@ -40,7 +40,7 @@
 <div class="w-8 h-8 rounded-xl bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
 <span class="material-symbols-outlined text-xl" data-icon="tips_and_updates" data-tip-icon="">tips_and_updates</span>
 </div>
-<p class="min-w-0 flex-1 truncate text-sm font-black text-on-surface" data-tip="">Get ready…</p>
+<p class="min-w-0 flex-1 line-clamp-2 text-sm font-black leading-tight text-on-surface" data-tip="">Get ready…</p>
 <span class="hidden" data-subtip=""></span>
 </div>
 </div>

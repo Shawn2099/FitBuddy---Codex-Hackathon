@@ -32,7 +32,7 @@
 <p class="font-body-md text-body-md text-on-surface-variant">Film the whole body, from the side or front, in good light. We look at the first 30 seconds. Only a few photos and numbers go to OpenAI, never the video.</p>
 </section>
 <p class="hidden font-body-md text-body-md text-error" data-error="" role="alert"></p>
-<button class="h-14 rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg border-b-4 border-primary flex items-center justify-center gap-2 active:translate-y-0.5 active:border-b-0 transition-all duration-150 disabled:opacity-50" data-analyse="" disabled="" type="button"><span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">sports</span>Coach me</button>
+<button class="h-14 rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg border-b-4 border-primary flex items-center justify-center gap-2 active:translate-y-0.5 active:border-b-0 transition-all duration-150 disabled:opacity-50" data-analyse="" disabled="" type="button"><span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">sports</span><span data-analyse-label="">Pick a game first</span></button>
 <section class="hidden flex flex-col gap-2" data-history-wrap="">
 <h3 class="font-label-lg text-label-lg text-on-surface-variant uppercase tracking-wider">Your last sessions</h3>
 <div class="flex flex-col gap-2" data-history=""></div>

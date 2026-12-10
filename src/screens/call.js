@@ -13,7 +13,10 @@ import { vibrate } from "../audio/sfx.js";
 const fmtTime = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 const clock = (iso) => new Date(iso).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", hour12: true });
 
+let activeBuzz = 0; // the ringing buzz; one at a time, even after "call me back" re-renders
+
 export function render(app) {
+  clearInterval(activeBuzz);
   const s = store.get();
   const name = s.profile?.name ?? "friend";
   const open = listPromises().filter((p) => p.status === "open");
@@ -44,6 +47,8 @@ export function render(app) {
   };
   show("ring");
   const buzz = setInterval(() => vibrate([300, 200, 300]), 2500);
+  activeBuzz = buzz;
+  let failed = false;
 
   const tools = {
     make_promise({ text, due }) {
@@ -90,7 +95,9 @@ export function render(app) {
 
   function summary() {
     show("summary");
-    $("[data-sum-title]", app).textContent = made.length ? "Promise made. I'm watching 👀" : "No promise yet, eda";
+    $("[data-sum-title]", app).textContent = failed ? "Couldn't connect, eda" : made.length ? "Promise made. I'm watching 👀" : "No promise yet, eda";
+    for (const el of [$("[data-sum-promises]", app), $("[data-sum-logs]", app)]) el.parentElement.classList.toggle("hidden", failed);
+    $("[data-sum-label]", app).textContent = failed ? "Call didn't go through" : "Call ended";
     const ul = $("[data-sum-promises]", app);
     ul.replaceChildren(
       ...(made.length ? made : [null]).map((p) => {
@@ -153,6 +160,7 @@ export function render(app) {
     });
     if (ended) return;
     if (mode !== "live") {
+      failed = true;
       status.textContent = "Buddy's line is busy. Try again soon";
       coach.hangUp();
       setTimeout(() => !ended && summary(), 2500);
@@ -176,6 +184,7 @@ export function render(app) {
 
   return () => {
     clearInterval(buzz);
+    clearInterval(activeBuzz);
     clearInterval(timer);
     cancelAnimationFrame(raf);
     if (live && !ended) coach.hangUp();
