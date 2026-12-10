@@ -53,6 +53,13 @@ describe("sessions", () => {
     expect(dayStats(r.state, day1).deskBreaks).toBe(1);
   });
 
+  it("a session with no reps is not a sitting break", () => {
+    const empty = { mode: "desk", seconds: 20, results: [{ id: "shrug", reps: 0, clean: 0, target: 10 }] };
+    const r = completeSession(initialState(), empty, day1);
+    expect(dayStats(r.state, day1).deskBreaks).toBe(0);
+    expect(dayStats(r.state, day1).sessions).toBe(0);
+  });
+
   it("levels up past the XP threshold", () => {
     const s = { ...initialState(), xp: XP_PER_LEVEL - 10 };
     expect(completeSession(s, session, day1).leveledUp).toBe(true);

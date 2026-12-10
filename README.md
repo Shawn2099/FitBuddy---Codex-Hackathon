@@ -1,0 +1,62 @@
+# FitBuddy
+
+A pet-style AI fitness buddy for busy people. **Desk mode** slips 1-minute "desk snacks" into your workday, counted by your laptop webcam. **Home mode** coaches squats and push-ups through your phone camera. Tap your wobble-head buddy to log water, chai or a snack in one click. Plans are picked from your own data by plain rules; the voice coach (GPT-Live) only phrases them.
+
+Spec: [`FitBuddy PRD.md`](./FitBuddy%20PRD.md) · Designs: [`design/stitch/`](./design/stitch)
+
+## Run it (laptop)
+
+```bash
+npm install
+cp .env.example .env      # add OPENAI_API_KEY to turn on the GPT-Live voice coach (optional)
+npm run dev               # http://localhost:3000
+```
+
+Without a key, the coach speaks local Manglish lines with the browser's speech synthesis.
+
+## Open it on the phone (home mode)
+
+The camera needs HTTPS on a phone, so expose the laptop with a Cloudflare quick tunnel:
+
+```bash
+cloudflared tunnel --url http://localhost:3000
+```
+
+Open the printed `https://….trycloudflare.com` link on the phone (Chrome), then **Add to Home screen** to install it. The same link works for PWABuilder if you want an APK.
+
+## Checks
+
+```bash
+npm test          # unit tests: rep engine, exercises, plan engine, progress, badges
+npm run lint
+npm run build
+npm run test:e2e  # with `npm run dev` running: full flow in Chrome with a fake camera
+```
+
+## How it fits together
+
+```
+server.js            Express + vite-express: serves the app, POST /api/session starts GPT-Live (key stays here)
+src/reps/engine.js   deterministic rep counter: metric + thresholds + smoothing + lost-frame handling
+src/reps/exercises.js desk metrics (shrugs, arm raises, neck tilts, side bends, twists, chest opener) + squats, push-ups
+src/plan/plan.js     personalised plan rules (pain areas, sitting time, energy, history) and nudges
+src/state/*.js       XP, HP, levels, streaks, quick log, badges (pure functions)
+src/screens/*.js     onboarding, today, setup, workout, summary, my day, profile, settings, camera help
+src/desk/            sitting clock + floating buddy (Document Picture-in-Picture)
+src/coach/coach.js   GPT-Live over WebRTC, one text event per rep; browser speech fallback
+public/sw.js         offline shell + notification buttons (Water +1, Snack +1, Start, Later)
+```
+
+Privacy: video and selfies stay on the device. Pose detection runs in the browser; only short text such as `rep 7 of 10 · shoulder shrugs` reaches the voice coach. Progress lives in the browser's localStorage.
+
+## Tuning
+
+Desk thresholds in `src/reps/exercises.js` are starting points. Try each move in front of your own webcam and adjust `activeAt` / `restAt`. Shrugs, neck tilts, side bends and twists calibrate on your rest pose for the first half second.
+
+## Credits
+
+- Rep state machine generalised from [montasim/repstate](https://github.com/montasim/repstate) (MIT).
+- MediaPipe setup and offline WASM copy adapted from [ShuyaoGao/pose-fitness-coach](https://github.com/ShuyaoGao/pose-fitness-coach) (MIT).
+- Face detector usage after [google-ai-edge/mediapipe-samples-web](https://github.com/google-ai-edge/mediapipe-samples-web) (Apache-2.0); models from Google MediaPipe (Apache-2.0).
+- Document Picture-in-Picture pattern after [kashav/chrome-ext-document-pip](https://github.com/kashav/chrome-ext-document-pip) (MIT); notification actions after [mad-bax-dev/Monitor-board](https://github.com/mad-bax-dev/Monitor-board) (MIT).
+- [canvas-confetti](https://github.com/catdad/canvas-confetti) (ISC), Lexend and Material Symbols (OFL / Apache-2.0).
