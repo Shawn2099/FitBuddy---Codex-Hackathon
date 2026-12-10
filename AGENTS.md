@@ -16,7 +16,7 @@ FitBuddy: AI fitness buddy (Codex hackathon). Two modes: Desk mode (laptop webca
 - Hackathon speed: ship a working demo path first, polish second. Keep the main demo flow green at all times.
 - Small commits on feature branches; never commit `.env*` or keys.
 - Training/nutrition math and safety checks are deterministic code, not LLM output. See `fitness-coach-domain` skill.
-- Health data is sensitive: camera frames and selfies stay on-device; only short text events (e.g. `rep 7 · knee 95°`) go to OpenAI; the API key never reaches the browser.
+- OpenAI is the AI backbone: photos, text and voice may be sent to OpenAI APIs (user decision, 2026-12-10). The API key never reaches the browser; all OpenAI calls go through the server.
 - Before saying a task is done, run lint, typecheck and the relevant tests.
 
 ## Skills (in `.agents/skills/`, also linked at `.claude/skills/`)

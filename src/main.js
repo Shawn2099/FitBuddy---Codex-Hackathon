@@ -15,6 +15,8 @@ const routes = {
   profile: () => import("./screens/profile.js"),
   settings: () => import("./screens/settings.js"),
   help: () => import("./screens/help.js"),
+  call: () => import("./screens/call.js"),
+  snap: () => import("./screens/snap.js"),
 };
 
 let cleanup = null;

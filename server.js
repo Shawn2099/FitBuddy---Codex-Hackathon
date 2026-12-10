@@ -6,6 +6,7 @@ import https from "node:https";
 import ViteExpress from "vite-express";
 import qrcode from "qrcode-terminal";
 import { lanAddresses, lanCert } from "./lan.js";
+import aiRouter from "./server/ai.js";
 
 if (fs.existsSync(".env")) process.loadEnvFile(".env");
 
@@ -34,6 +35,7 @@ export function coachInstructions({ name, language }) {
 }
 
 const app = express();
+app.use("/api/ai", express.json({ limit: "8mb" }), aiRouter);
 app.use(express.json({ limit: "64kb" }));
 
 app.get("/api/health", (_req, res) => {
