@@ -223,3 +223,16 @@ body {
     transition: none;
   }
 }
+
+/* Posture watch status on the pill */
+.pet-posture {
+  font-weight: 600;
+  opacity: 0.75;
+}
+.pet-posture[data-state="bad"] {
+  color: #b3261e;
+  opacity: 1;
+}
+.pet-posture[hidden] {
+  display: none;
+}

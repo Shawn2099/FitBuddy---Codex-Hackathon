@@ -9,6 +9,9 @@ import * as store from "../store.js";
 import * as bus from "../bus.js";
 import { nextNudge } from "../plan/plan.js";
 import { sfx } from "../audio/sfx.js";
+import { openCamera, stopCamera } from "../camera.js";
+import { getPoseEstimator } from "../pose/estimator.js";
+import * as posture from "../desk/posture.js";
 
 const desk = window.fitbuddyDesktop ?? null;
 const { LOG_ITEMS, dayStats } = store.progress;
@@ -29,6 +32,13 @@ let ringOpen = false;
 let sayTimer = 0;
 let ringTimer = 0;
 let nudgedAt = { move: 0, water: 0 };
+let slump = false;
+const PW_KEY = "fitbuddy:posture-watch";
+const demo = new URLSearchParams(location.search).get("posture") === "demo";
+let lastRep = 0;
+let postureState = ""; // "", "ok", "bad", "cal"
+let postureN = 0;
+let slumpTimer = 0;
 
 function frame() {
   const s = store.get();
@@ -38,11 +48,13 @@ function frame() {
     html`<div class="pet-buddy" data-pet-buddy>${buddyHtml({ size: 104 })}</div>
       <div class="pet-pill flex items-center gap-1.5 rounded-full border-2 border-b-4 px-3 py-1 font-label-md text-label-md ${minutes >= SIT_LIMIT ? "border-secondary bg-secondary-fixed text-on-secondary-fixed" : "border-outline-variant bg-surface-container-lowest text-on-surface"}" data-pet-pill>
         <span class="material-symbols-outlined text-base" aria-hidden="true">timer</span><span data-pet-minutes>${minutes} min</span>
+        <span class="pet-posture" data-pet-posture hidden></span>
       </div>
       <div data-pet-say-slot></div>
       <div data-pet-ring></div>`,
   );
-  root.classList.toggle("pet-sleepy", minutes >= SIT_LIMIT);
+  root.classList.toggle("pet-sleepy", minutes >= SIT_LIMIT || slump);
+  showPosture();
   if (!s.profile) say("Set me up in the FitBuddy window first!", { hold: true });
   wireBuddy();
   reshape();
@@ -177,7 +189,7 @@ function refreshPill() {
   pill?.classList.toggle("bg-secondary-fixed", long);
   pill?.classList.toggle("border-outline-variant", !long);
   pill?.classList.toggle("bg-surface-container-lowest", !long);
-  root.classList.toggle("pet-sleepy", long);
+  root.classList.toggle("pet-sleepy", long || slump);
 }
 
 // Drag the buddy to move the whole window; a tap (no real movement) opens quick log.
@@ -281,3 +293,92 @@ setInterval(() => {
   checkNudge();
 }, 30000);
 setTimeout(checkNudge, 5000);
+
+// Posture watch: every N minutes the webcam is opened for ~2 s, scored against the calibrated baseline, then closed.
+bus.on((m) => {
+  if (m?.type === "rep" || m?.type === "combo") lastRep = Date.now();
+});
+
+const watch = posture.createWatch({
+  intervalMs: demo ? 20000 : 20 * 60000,
+  isBusy: () => Date.now() - lastRep < 2 * 60000 || ringOpen,
+  run: (ms) => posture.sample({ openCamera, stopCamera, getEstimator: getPoseEstimator, ms }),
+  onCalibrated: () => {
+    setPostureState("ok");
+    say("Done, eda! I'll peek now and then. Camera on only 2 seconds 👀", { ms: 5000 });
+  },
+  onResult: (r) => {
+    postureN += 1;
+    clearTimeout(slumpTimer);
+    if (!r.ok) {
+      slump = true;
+      slumpTimer = setTimeout(() => ((slump = false), refreshPill()), 60000);
+      setPostureState("bad");
+      bounce($("[data-pet-buddy]", root), 1.4);
+      say(posture.lineFor(r.issues, postureN), { ms: 7000 });
+    } else {
+      slump = false;
+      setPostureState("ok");
+      if (r.streak >= 3 && r.streak % 3 === 0) say(posture.lineFor([], postureN), { ms: 4000 });
+    }
+    refreshPill();
+  },
+  onSkip: (why) => {
+    if (why === "uncalibrated") startCalibration();
+  },
+});
+
+function showPosture() {
+  const el = $("[data-pet-posture]", root);
+  if (!el) return;
+  const on = localStorage.getItem(PW_KEY) === "on" || demo;
+  el.hidden = !on;
+  el.dataset.state = postureState;
+  el.textContent = postureState === "bad" ? "· posture!" : postureState === "cal" ? "· calibrating" : postureState === "ok" ? "· posture ✓" : "· posture";
+}
+function setPostureState(s) {
+  postureState = s;
+  showPosture();
+  reshape();
+}
+
+async function startCalibration() {
+  if (postureState === "cal") return;
+  setPostureState("cal");
+  say("Sit up nicely for 3 seconds 🙆", { hold: true });
+  await new Promise((r) => setTimeout(r, 800));
+  await watch.calibrate();
+  if (postureState === "cal") {
+    setPostureState("");
+    say("I couldn't see your head and shoulders. Try again from the menu!", { ms: 5000 });
+  }
+}
+
+function setPostureWatch(on) {
+  localStorage.setItem(PW_KEY, on ? "on" : "off");
+  if (on) {
+    watch.start();
+    if (!posture.loadBaseline()) startCalibration();
+    else {
+      setPostureState("ok");
+      say("Posture watch on. I'll peek every 20 min, eda 👀", { ms: 4000 });
+    }
+  } else {
+    watch.stop();
+    slump = false;
+    setPostureState("");
+    refreshPill();
+    say("Posture watch off.", { ms: 2500 });
+  }
+}
+// The desktop menu flips it (desktop/main.cjs dispatches this event).
+window.addEventListener("fitbuddy:posture-toggle", () => setPostureWatch(localStorage.getItem(PW_KEY) !== "on"));
+
+if (demo) {
+  watch.start();
+  if (!posture.loadBaseline()) setTimeout(startCalibration, 1500);
+  else setTimeout(() => watch.checkNow(), 3000);
+} else if (localStorage.getItem(PW_KEY) === "on") {
+  watch.start();
+  showPosture();
+}

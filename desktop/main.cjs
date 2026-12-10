@@ -88,10 +88,16 @@ ipcMain.on("pet:move", (e, { dx, dy }) => {
 
 ipcMain.on("app:open", (_e, hash) => showMain(typeof hash === "string" && hash.startsWith("#/") ? hash : "#/today"));
 ipcMain.on("pet:toggle", () => togglePet());
-ipcMain.on("pet:menu", () => {
+ipcMain.on("pet:menu", async () => {
+  // The pet page keeps the posture switch in its localStorage; read it for the menu label and flip it by event.
+  const postureOn = await petWin?.webContents.executeJavaScript(`localStorage.getItem("fitbuddy:posture-watch") === "on"`).catch(() => false);
   Menu.buildFromTemplate([
     { label: "Open FitBuddy", click: () => showMain() },
     { label: "Start a desk snack", click: () => showMain("#/setup?mode=desk") },
+    {
+      label: `Posture watch: ${postureOn ? "on" : "off"}`,
+      click: () => petWin?.webContents.executeJavaScript(`window.dispatchEvent(new Event("fitbuddy:posture-toggle"))`),
+    },
     { label: "Hide buddy", click: () => petWin?.hide() },
     { type: "separator" },
     { label: "Quit FitBuddy", click: () => app.quit() },
