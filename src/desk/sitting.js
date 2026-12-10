@@ -27,6 +27,8 @@ function tick() {
   if (nudge.kind === "move" && since < 10 * 60000) return;
   if (nudge.kind === "water" && since < 60 * 60000) return;
   nudgedAt = Date.now();
+  // In the desktop app the buddy on the desktop shows the nudge itself.
+  if (window.fitbuddyDesktop) return;
   showNudge(nudge);
 }
 

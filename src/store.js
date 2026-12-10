@@ -2,6 +2,7 @@
 import * as progress from "./state/progress.js";
 
 const KEY = "fitbuddy:v1";
+const MOVE_KEY = "fitbuddy:lastMoveAt";
 const listeners = new Set();
 
 function load() {
@@ -20,7 +21,7 @@ let state = load();
 export const runtime = {
   plan: null,
   lastResult: null,
-  lastMoveAt: Number(sessionStorage.getItem("fitbuddy:lastMoveAt")) || Date.now(),
+  lastMoveAt: Number(localStorage.getItem(MOVE_KEY)) || Date.now(),
   lastLog: null,
 };
 
@@ -53,7 +54,7 @@ export function minutesSitting(now = Date.now()) {
 
 export function markMoved(now = Date.now()) {
   runtime.lastMoveAt = now;
-  sessionStorage.setItem("fitbuddy:lastMoveAt", String(now));
+  localStorage.setItem(MOVE_KEY, String(now));
 }
 
 export function logItem(item) {
@@ -76,5 +77,15 @@ export function reset() {
   state = progress.initialState();
   for (const fn of listeners) fn(state);
 }
+
+// Other windows (the desktop buddy, another tab) write the same storage: pick their changes up.
+window.addEventListener("storage", (e) => {
+  if (e.key === KEY) {
+    state = load();
+    for (const fn of listeners) fn(state);
+  } else if (e.key === MOVE_KEY) {
+    runtime.lastMoveAt = Number(e.newValue) || Date.now();
+  }
+});
 
 export { progress };

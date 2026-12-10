@@ -9,7 +9,15 @@ export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
 
 PORT="${PORT:-3000}"
 URL="http://localhost:$PORT"
-open_app() { [ -n "$NO_OPEN" ] || xdg-open "$URL" >/dev/null 2>&1 & }
+# Desktop app (window + borderless desktop buddy) when Electron is installed, else the browser.
+open_app() {
+  [ -n "$NO_OPEN" ] && return
+  if [ -x node_modules/.bin/electron ]; then
+    FITBUDDY_URL="$URL" node_modules/.bin/electron --ozone-platform=x11 desktop/main.cjs >/dev/null 2>&1 &
+  else
+    xdg-open "$URL" >/dev/null 2>&1 &
+  fi
+}
 
 if ! command -v npm >/dev/null 2>&1; then
   echo "Node.js was not found. Install it (https://nodejs.org) and try again."

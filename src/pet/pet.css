@@ -1,0 +1,76 @@
+/* Desktop buddy window: fully transparent, only the buddy and its bubbles are drawn. */
+html,
+body {
+  background: transparent !important;
+  margin: 0;
+  overflow: hidden;
+  user-select: none;
+}
+
+#pet {
+  position: fixed;
+  inset: 0;
+}
+
+.pet-buddy {
+  position: absolute;
+  left: 50%;
+  bottom: 40px;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.25));
+  cursor: grab;
+  touch-action: none;
+}
+.pet-buddy:active {
+  cursor: grabbing;
+}
+
+/* Sat too long: the buddy slumps a little (it straightens up after a move). */
+.pet-sleepy .buddy-head {
+  /* rotate/translate combine with the idle wobble's transform animation */
+  rotate: -14deg;
+  translate: 0 8px;
+  transition:
+    rotate 0.6s ease,
+    translate 0.6s ease;
+}
+
+.pet-pill {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.pet-say {
+  position: absolute;
+  left: 50%;
+  bottom: 238px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 300px;
+  animation: pet-pop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.pet-ring-item {
+  position: absolute;
+  width: 62px;
+  height: 62px;
+  margin: -31px 0 0 -31px;
+  animation: pet-pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+}
+
+@keyframes pet-pop {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pet-say,
+  .pet-ring-item {
+    animation: none;
+  }
+}

@@ -44,7 +44,7 @@ export function render(app, params) {
       water: day.logs.water ?? 0,
       moves: day.sessions,
       snacks: day.logs.snack ?? 0,
-      canFloat: floatSupported(),
+      canFloat: Boolean(window.fitbuddyDesktop) || floatSupported(),
       canNotify: notificationsSupported() && Notification.permission !== "granted",
     });
 
@@ -61,6 +61,8 @@ export function render(app, params) {
     buddy.onkeydown = (e) => (e.key === "Enter" || e.key === " ") && buddy.click();
     $("[data-start]", app).onclick = () => (location.hash = `#/setup?mode=${mode}`);
     $("[data-float]", app)?.addEventListener("click", async () => {
+      // Desktop app: show/hide the borderless buddy. Browser: Chrome's picture-in-picture window.
+      if (window.fitbuddyDesktop) return window.fitbuddyDesktop.togglePet();
       const ok = await openFloatingBuddy().catch(() => false);
       if (!ok) toast("Floating buddy needs desktop Chrome", { iconName: "info" });
     });

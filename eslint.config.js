@@ -13,6 +13,10 @@ export default [
     languageOptions: { globals: globals.node },
   },
   {
+    files: ["desktop/**/*.cjs"],
+    languageOptions: { sourceType: "commonjs", globals: globals.node },
+  },
+  {
     files: ["tests/**/*.js", "tests/**/*.mjs"],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },

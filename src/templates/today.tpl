@@ -90,7 +90,7 @@
 <span class="font-label-md text-label-md text-on-surface-variant">Snacks</span>
 </div>
 </div><!--if:deskOn--><section class="grid grid-cols-2 gap-2.5">
-<!--if:canFloat--><button class="h-12 rounded-xl bg-surface-container-lowest border-2 border-outline-variant border-b-4 font-label-lg text-label-lg text-primary flex items-center justify-center gap-2 active:translate-y-0.5 active:border-b-2 transition-all duration-150" data-float="" type="button"><span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">picture_in_picture_alt</span>Float buddy</button><!--/if:canFloat-->
+<!--if:canFloat--><button class="h-12 rounded-xl bg-surface-container-lowest border-2 border-outline-variant border-b-4 font-label-lg text-label-lg text-primary flex items-center justify-center gap-2 active:translate-y-0.5 active:border-b-2 transition-all duration-150" data-float="" type="button"><span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">picture_in_picture_alt</span>Desk buddy</button><!--/if:canFloat-->
 <!--if:canNotify--><button class="h-12 rounded-xl bg-surface-container-lowest border-2 border-outline-variant border-b-4 font-label-lg text-label-lg text-primary flex items-center justify-center gap-2 active:translate-y-0.5 active:border-b-2 transition-all duration-150" data-notify="" type="button"><span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">notifications</span>Nudge me</button><!--/if:canNotify-->
 </section><!--/if:deskOn-->
 </section>
