@@ -47,6 +47,15 @@
 <button class="lang-opt py-2 px-2 rounded-lg font-label font-bold text-xs text-on-surface-variant hover:text-on-surface transition-all duration-150" data-tone="manglish" data-off="lang-opt py-2 px-2 rounded-lg font-label font-bold text-xs text-on-surface-variant hover:text-on-surface transition-all duration-150" data-on="lang-opt py-2 px-2 rounded-lg font-label font-bold text-xs bg-primary text-on-primary border-b-4 border-primary-dim shadow-sm transition-all duration-150" data-sel="{{toneManglish}}" type="button">Full Manglish</button>
 </div>
 </div>
+<div class="p-4 flex flex-col gap-3" data-voice-block>
+<div class="flex items-center gap-3.5">
+<div class="w-11 h-11 rounded-xl bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-2xl">graphic_eq</span>
+</div>
+<span class="font-body font-bold text-base text-on-surface">Buddy's voice</span>
+</div>
+<div class="flex flex-col gap-1.5" data-voice-list></div>
+</div>
 <div class="p-4 flex items-center justify-between gap-3">
 <div class="flex items-center gap-3.5">
 <div class="w-11 h-11 rounded-xl bg-tertiary-container text-on-tertiary-container flex items-center justify-center shrink-0">
@@ -97,14 +106,44 @@
 <span class="material-symbols-outlined text-2xl">pets</span>
 </div>
 <div class="flex flex-col">
-<span class="font-body font-bold text-base text-on-surface">Buddy in notifications</span>
-<span class="font-body font-medium text-xs text-on-surface-variant">Log water or a snack from your notification bar</span>
+<span class="font-body font-bold text-base text-on-surface">Always-on buddy</span>
+<span class="font-body font-medium text-xs text-on-surface-variant">Comes back within 15 s if you swipe it away</span>
 </div>
 </div>
 <button aria-checked="{{buddyNotify}}" class="toggle-btn shrink-0 w-14 h-8 rounded-full bg-primary border-2 border-primary-dim border-b-4 p-0.5 flex items-center justify-end transition-all duration-150 active:translate-y-0.5" data-off="toggle-btn shrink-0 w-14 h-8 rounded-full border-2 border-b-4 p-0.5 flex items-center transition-all duration-150 active:translate-y-0.5 bg-surface-container-highest border-outline-variant justify-start" data-on="toggle-btn shrink-0 w-14 h-8 rounded-full bg-primary border-2 border-primary-dim border-b-4 p-0.5 flex items-center justify-end transition-all duration-150 active:translate-y-0.5" data-sel="{{buddyNotify}}" data-toggle="buddyNotify" role="switch" type="button">
 <span class="w-6 h-6 rounded-full bg-surface-container-lowest shadow-sm transition-transform duration-150"></span>
 </button>
-</div><div class="p-4 flex items-center justify-between gap-3">
+</div><div class="p-4 flex flex-col gap-3" data-push-extra="">
+<div class="flex items-center gap-3.5">
+<div class="w-11 h-11 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-2xl">directions_walk</span>
+</div>
+<div class="flex flex-col">
+<span class="font-body font-bold text-base text-on-surface">Push me to move</span>
+<span class="font-body font-medium text-xs text-on-surface-variant">How soon after you sit down</span>
+</div>
+</div>
+<div class="grid grid-cols-3 gap-1.5 bg-surface-container p-1.5 rounded-xl border-2 border-surface-container-highest">
+<button class="lang-opt py-2 px-2 rounded-lg font-label font-bold text-xs text-on-surface-variant hover:text-on-surface transition-all duration-150" data-push-intensity="gentle" data-off="lang-opt py-2 px-2 rounded-lg font-label font-bold text-xs text-on-surface-variant hover:text-on-surface transition-all duration-150" data-on="lang-opt py-2 px-2 rounded-lg font-label font-bold text-xs bg-primary text-on-primary border-b-4 border-primary-dim shadow-sm transition-all duration-150" data-sel="{{gentle}}" type="button">Gentle · 60 min</button>
+<button class="lang-opt py-2 px-2 rounded-lg font-label font-bold text-xs text-on-surface-variant hover:text-on-surface transition-all duration-150" data-push-intensity="normal" data-off="lang-opt py-2 px-2 rounded-lg font-label font-bold text-xs text-on-surface-variant hover:text-on-surface transition-all duration-150" data-on="lang-opt py-2 px-2 rounded-lg font-label font-bold text-xs bg-primary text-on-primary border-b-4 border-primary-dim shadow-sm transition-all duration-150" data-sel="{{normal}}" type="button">Normal · 45 min</button>
+<button class="lang-opt py-2 px-2 rounded-lg font-label font-bold text-xs text-on-surface-variant hover:text-on-surface transition-all duration-150" data-push-intensity="coach" data-off="lang-opt py-2 px-2 rounded-lg font-label font-bold text-xs text-on-surface-variant hover:text-on-surface transition-all duration-150" data-on="lang-opt py-2 px-2 rounded-lg font-label font-bold text-xs bg-primary text-on-primary border-b-4 border-primary-dim shadow-sm transition-all duration-150" data-sel="{{coach}}" type="button">Coach mode · 30 min</button>
+</div>
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-body font-bold text-sm text-on-surface">Quiet hours</span>
+<input aria-label="Quiet hours start" class="font-body font-bold text-sm text-on-surface bg-surface-container-low border-2 border-outline-variant rounded-xl px-2 py-1.5" data-quiet-start="" type="time" value="{{quietStart}}"/>
+<span class="font-body text-sm text-on-surface-variant">to</span>
+<input aria-label="Quiet hours end" class="font-body font-bold text-sm text-on-surface bg-surface-container-low border-2 border-outline-variant rounded-xl px-2 py-1.5" data-quiet-end="" type="time" value="{{quietEnd}}"/>
+</div>
+<p class="font-body font-medium text-xs text-on-surface-variant">No buzzing in quiet hours. The buddy stays in the shade, silently.</p>
+</div>
+<div class="hidden px-4 pb-4" data-install-hint="">
+<div class="rounded-xl bg-tertiary-container text-on-tertiary-container p-3 flex flex-col gap-2">
+<p class="font-body font-bold text-sm">Install FitBuddy on your home screen</p>
+<p class="font-body font-medium text-xs" data-install-text=""></p>
+<button class="hidden self-start px-4 py-2 rounded-xl bg-primary text-on-primary border-b-4 border-primary-dim font-label font-bold text-sm active:translate-y-0.5" data-install-btn="" type="button">Install FitBuddy</button>
+</div>
+</div>
+<div class="p-4 flex items-center justify-between gap-3">
 <div class="flex items-center gap-3.5">
 <div class="w-11 h-11 rounded-xl bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
 <span class="material-symbols-outlined text-2xl">call</span>

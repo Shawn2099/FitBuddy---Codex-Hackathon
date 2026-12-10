@@ -19,7 +19,8 @@ function drum(at, { pitch = 140, gain = 0.8, slap = 0.5 } = {}) {
   osc.type = "sine";
   osc.frequency.setValueAtTime(pitch * 1.6, at);
   osc.frequency.exponentialRampToValueAtTime(pitch, at + 0.08);
-  g.gain.setValueAtTime(gain, at);
+  g.gain.setValueAtTime(0.0001, at);
+  g.gain.linearRampToValueAtTime(gain * 0.4, at + 0.01); // soft attack, no click
   g.gain.exponentialRampToValueAtTime(0.001, at + 0.35);
   osc.connect(g).connect(c.destination);
   osc.start(at);
@@ -33,9 +34,9 @@ function drum(at, { pitch = 140, gain = 0.8, slap = 0.5 } = {}) {
   noise.buffer = buf;
   const bp = c.createBiquadFilter();
   bp.type = "bandpass";
-  bp.frequency.value = 2200;
+  bp.frequency.value = 1400;
   const ng = c.createGain();
-  ng.gain.value = slap;
+  ng.gain.value = slap * 0.2;
   noise.connect(bp).connect(ng).connect(c.destination);
   noise.start(at);
 }
@@ -68,8 +69,9 @@ export const sfx = {
     const g = c.createGain();
     osc.frequency.setValueAtTime(500, t);
     osc.frequency.exponentialRampToValueAtTime(900, t + 0.08);
-    g.gain.setValueAtTime(0.3, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.09, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
     osc.connect(g).connect(c.destination);
     osc.start(t);
     osc.stop(t + 0.16);

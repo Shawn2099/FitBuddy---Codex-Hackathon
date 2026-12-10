@@ -114,6 +114,7 @@ class Coach {
         name,
         language: store.get().settings?.language ?? "manglish",
         tone: store.get().settings?.tone ?? "chill",
+        voice: store.get().settings?.buddyVoice,
         mode,
         context,
       }),
@@ -213,12 +214,35 @@ class Coach {
     const now = Date.now();
     if (!force && now - this.lastSpoken < 1800) return; // don't talk over every rep
     this.lastSpoken = now;
+    this.sayAudio?.pause();
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = "en-IN";
-    u.rate = 1.05;
-    u.pitch = 1.1;
-    speechSynthesis.speak(u);
+    this.say(text);
+  }
+
+  /** Text-only mode: a natural server voice; the robotic browser voice only if the request fails. */
+  async say(text) {
+    const seq = (this.saySeq = (this.saySeq ?? 0) + 1);
+    try {
+      const res = await fetch("/api/voice/say", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, voice: store.get().settings?.buddyVoice }),
+      });
+      if (!res.ok) throw new Error(`say ${res.status}`);
+      const url = URL.createObjectURL(await res.blob());
+      if (seq !== this.saySeq || this.mode !== "speech") return URL.revokeObjectURL(url);
+      const audio = new Audio(url);
+      audio.onended = () => URL.revokeObjectURL(url);
+      this.sayAudio = audio;
+      await audio.play();
+    } catch {
+      if (seq !== this.saySeq || this.mode !== "speech" || !("speechSynthesis" in window)) return;
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-IN";
+      u.rate = 1.05;
+      u.pitch = 1.1;
+      speechSynthesis.speak(u);
+    }
   }
 
   /** Start of an exercise. */
@@ -268,6 +292,7 @@ class Coach {
     } else {
       this.cleanupLive();
     }
+    this.sayAudio?.pause();
     if ("speechSynthesis" in window) setTimeout(() => speechSynthesis.cancel(), 2500);
     this.mode = "off";
   }

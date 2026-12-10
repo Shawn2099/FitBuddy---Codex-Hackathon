@@ -17,6 +17,7 @@ import { buildInstructions, normalizeTone } from "./server/persona.js";
 import { drillInstructions } from "./server/drill.js";
 import { createPushRouter, startScheduler } from "./server/push.js";
 import { createHealthRouter } from "./server/health.js";
+import { createVoiceRouter, liveVoice, voiceHint } from "./server/voice.js";
 
 if (fs.existsSync(".env")) process.loadEnvFile(".env");
 
@@ -24,7 +25,6 @@ const PORT = Number(process.env.PORT ?? 3000);
 const HTTPS_PORT = Number(process.env.HTTPS_PORT ?? 3443); // 0 turns local-network HTTPS off
 const MODEL = process.env.OPENAI_LIVE_MODEL ?? "gpt-live-1.1";
 const BACKEND_MODEL = process.env.OPENAI_LIVE_BACKEND ?? "gpt-5.6-terra";
-const VOICE = process.env.OPENAI_VOICE ?? process.env.OPENAI_LIVE_VOICE ?? "beacon";
 
 const LOG_ITEM_NAMES = ["water", "chai", "snack", "fruit", "meal", "walk"];
 
@@ -95,6 +95,7 @@ app.use("/api/partner", partnerApi);
 if (process.env.NODE_ENV !== "test") setTimeout(() => announce(mcpToken, PORT), 800);
 app.use(express.json({ limit: "64kb" }));
 app.use("/api/push", createPushRouter());
+app.use("/api/voice", createVoiceRouter());
 app.use("/api/health-data", createHealthRouter()); // optional Google Health (server/health.js)
 if (process.env.NODE_ENV !== "test") startScheduler();
 
@@ -109,7 +110,7 @@ app.post("/api/session", async (req, res) => {
     res.status(403).json({ error: "Unexpected request origin" });
     return;
   }
-  const { sdp, name, language, mode: rawMode, context, tone } = req.body ?? {};
+  const { sdp, name, language, mode: rawMode, context, tone, voice } = req.body ?? {};
   const mode = rawMode === "call" || rawMode === "drill" ? rawMode : "workout";
   if (typeof sdp !== "string" || !sdp.trim()) {
     res.status(400).json({ error: "An SDP offer is required" });
@@ -135,8 +136,8 @@ app.post("/api/session", async (req, res) => {
             mode,
             context: String(context ?? "").slice(0, 4000),
             tone: normalizeTone(tone),
-          }),
-          audio: { output: { voice: VOICE } },
+          }) + voiceHint(voice),
+          audio: { output: { voice: liveVoice(voice) } },
           delegation: {
             type: "responses",
             responses: {

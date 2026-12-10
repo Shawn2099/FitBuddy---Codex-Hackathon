@@ -1,4 +1,4 @@
-// Extra game sounds (Web Audio synth): rising chenda roll, combo chime, combo-lost thud.
+// Extra game sounds (Web Audio synth): rising soft drum roll, combo chime, combo-lost thud. Kept quiet and rounded: soft attacks, gentle decay, low gain.
 import * as store from "../store.js";
 
 let ctx;
@@ -14,8 +14,9 @@ function hit(c, at, pitch, gain) {
   const g = c.createGain();
   osc.frequency.setValueAtTime(pitch * 1.5, at);
   osc.frequency.exponentialRampToValueAtTime(pitch, at + 0.06);
-  g.gain.setValueAtTime(gain, at);
-  g.gain.exponentialRampToValueAtTime(0.001, at + 0.18);
+  g.gain.setValueAtTime(0.0001, at);
+  g.gain.linearRampToValueAtTime(gain * 0.4, at + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.001, at + 0.2);
   osc.connect(g).connect(c.destination);
   osc.start(at);
   osc.stop(at + 0.2);
@@ -27,9 +28,9 @@ function hit(c, at, pitch, gain) {
   n.buffer = buf;
   const bp = c.createBiquadFilter();
   bp.type = "bandpass";
-  bp.frequency.value = 2400;
+  bp.frequency.value = 1500;
   const ng = c.createGain();
-  ng.gain.value = gain * 0.6;
+  ng.gain.value = gain * 0.1;
   n.connect(bp).connect(ng).connect(c.destination);
   n.start(at);
 }
@@ -69,11 +70,11 @@ export const fxSound = {
       [1, 1.25, 1.5].forEach((m, i) => {
         const o = c.createOscillator();
         const g = c.createGain();
-        o.type = "triangle";
+        o.type = "sine";
         o.frequency.value = base * m;
         g.gain.setValueAtTime(0.0001, t + i * 0.07);
-        g.gain.exponentialRampToValueAtTime(0.28, t + i * 0.07 + 0.01);
-        g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.07 + 0.25);
+        g.gain.exponentialRampToValueAtTime(0.1, t + i * 0.07 + 0.025);
+        g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.07 + 0.3);
         o.connect(g).connect(c.destination);
         o.start(t + i * 0.07);
         o.stop(t + i * 0.07 + 0.3);
@@ -85,10 +86,11 @@ export const fxSound = {
       const t = c.currentTime;
       const o = c.createOscillator();
       const g = c.createGain();
-      o.type = "sawtooth";
-      o.frequency.setValueAtTime(220, t);
-      o.frequency.exponentialRampToValueAtTime(90, t + 0.25);
-      g.gain.setValueAtTime(0.18, t);
+      o.type = "sine";
+      o.frequency.setValueAtTime(260, t);
+      o.frequency.exponentialRampToValueAtTime(130, t + 0.25);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.1, t + 0.02);
       g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
       o.connect(g).connect(c.destination);
       o.start(t);

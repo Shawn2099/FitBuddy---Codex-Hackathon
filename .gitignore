@@ -26,3 +26,4 @@ data/pin.txt
 data/gate-secret.txt
 .playwright-mcp/
 output/
+data/voice-previews/
