@@ -82,8 +82,8 @@ export const EXERCISES = {
       return gap === null || c.gap <= 0 ? null : 1 - gap / c.gap;
     },
     activeWhen: "above",
-    activeAt: 0.18,
-    restAt: 0.07,
+    activeAt: 0.11,
+    restAt: 0.05,
     minDwellMs: 150,
   },
   armRaise: {
@@ -104,9 +104,9 @@ export const EXERCISES = {
       return (shY - elbowY) / sw;
     },
     activeWhen: "above",
-    activeAt: 0.3,
-    restAt: -0.2,
-    minDwellMs: 150,
+    activeAt: 0,
+    restAt: -0.35,
+    minDwellMs: 120,
   },
   neckTilt: {
     id: "neckTilt",
@@ -119,9 +119,9 @@ export const EXERCISES = {
     calibrate: (l) => (visible(l, [...UPPER, ...EARS]) ? { roll: headRollDeg(l) } : null),
     measure: (l, c) => (c && visible(l, [...UPPER, ...EARS]) ? Math.abs(headRollDeg(l) - c.roll) : null),
     activeWhen: "above",
-    activeAt: 15,
-    restAt: 6,
-    minDwellMs: 250,
+    activeAt: 9,
+    restAt: 4,
+    minDwellMs: 180,
   },
   sideBend: {
     id: "sideBend",
@@ -135,9 +135,9 @@ export const EXERCISES = {
     measure: (l, c) =>
       c && visible(l, UPPER) ? Math.abs(lineTiltDeg(l[LM.LEFT_SHOULDER], l[LM.RIGHT_SHOULDER]) - c.tilt) : null,
     activeWhen: "above",
-    activeAt: 12,
-    restAt: 5,
-    minDwellMs: 250,
+    activeAt: 7,
+    restAt: 3,
+    minDwellMs: 180,
   },
   twist: {
     id: "twist",
@@ -155,9 +155,9 @@ export const EXERCISES = {
       return r === null || c.ratio <= 0 ? null : 1 - r / c.ratio;
     },
     activeWhen: "above",
-    activeAt: 0.2,
-    restAt: 0.08,
-    minDwellMs: 250,
+    activeAt: 0.12,
+    restAt: 0.05,
+    minDwellMs: 180,
   },
   chestOpener: {
     id: "chestOpener",
@@ -174,9 +174,9 @@ export const EXERCISES = {
       return sw > 0 ? Math.abs(l[LM.LEFT_ELBOW].x - l[LM.RIGHT_ELBOW].x) / sw : null;
     },
     activeWhen: "above",
-    activeAt: 1.9,
-    restAt: 1.4,
-    minDwellMs: 200,
+    activeAt: 1.7,
+    restAt: 1.45,
+    minDwellMs: 150,
   },
 
   // ---------- Home mode (phone on the floor, side view, full body) ----------
@@ -198,12 +198,12 @@ export const EXERCISES = {
         0.6,
       ),
     activeWhen: "below",
-    activeAt: 100,
-    restAt: 160,
-    minDwellMs: 200,
+    activeAt: 115,
+    restAt: 150,
+    minDwellMs: 150,
   },
   // Phone on the floor side-on, lying on the back with knees bent. Hip angle: ~130 lying, ~55 sat up.
-  // activeAt 75 needs a real curl-up; restAt 115 means a partial crunch (~95) never counts.
+  // Liberal: activeAt 85 counts a clear curl-up; restAt 110 still needs lying back down between reps.
   situp: {
     id: "situp",
     label: "Sit-ups",
@@ -214,9 +214,9 @@ export const EXERCISES = {
     cue: "Curl all the way up",
     measure: (l) => hipAngle(l),
     activeWhen: "below",
-    activeAt: 75,
-    restAt: 115,
-    minDwellMs: 200,
+    activeAt: 85,
+    restAt: 110,
+    minDwellMs: 150,
   },
   pushup: {
     id: "pushup",
@@ -236,9 +236,9 @@ export const EXERCISES = {
         0.6,
       ),
     activeWhen: "below",
-    activeAt: 90,
-    restAt: 155,
-    minDwellMs: 200,
+    activeAt: 105,
+    restAt: 150,
+    minDwellMs: 150,
   },
 };
 
