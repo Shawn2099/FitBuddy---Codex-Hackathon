@@ -6,6 +6,7 @@ import { registerServiceWorker } from "./notify.js";
 import { initSync } from "./sync.js";
 import "./demo.js"; // ?demo=1 loads demo data
 import { initPartner } from "./partner.js";
+import { initTour } from "./ui/tour.js";
 
 const routes = {
   onboarding: () => import("./screens/onboarding.js"),
@@ -21,6 +22,7 @@ const routes = {
   call: () => import("./screens/call.js"),
   snap: () => import("./screens/snap.js"),
   future: () => import("./screens/future.js"),
+  buddy: () => import("./screens/buddy.js"),
 };
 
 let cleanup = null;
@@ -58,4 +60,5 @@ render();
 startSittingClock();
 registerServiceWorker();
 initSync();
+initTour();
 initPartner();

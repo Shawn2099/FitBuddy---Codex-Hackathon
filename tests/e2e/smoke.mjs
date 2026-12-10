@@ -9,6 +9,7 @@ const browser = await chromium.launch({
   args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
 });
 const ctx = await browser.newContext({ viewport: { width: 412, height: 900 }, permissions: ["camera", "microphone"], ignoreHTTPSErrors: true });
+await ctx.addInitScript(() => localStorage.setItem("fitbuddy:tour-done", "1"));
 const page = await ctx.newPage();
 const errors = [];
 page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
@@ -65,10 +66,11 @@ await step("02-about", async () => {
 await step("03-goal", async () => {
   await page.getByPlaceholder("Your name").fill("Shawn");
   await page.getByRole("button", { name: "Let's go!" }).click();
-  await page.getByText("Neck Saver").waitFor();
+  await page.locator("[data-next-step]").waitFor();
 });
 await step("04-today", async () => {
-  await page.getByText("Picked for you: neck pain").waitFor();
+  await page.locator("[data-next-step]").waitFor();
+  await page.getByText("Desk workout").waitFor();
 });
 await step("05-quicklog", async () => {
   await page.locator("[data-buddy]").first().click();
@@ -77,7 +79,7 @@ await step("05-quicklog", async () => {
   await page.getByRole("button", { name: "Close Quick Log" }).click();
 });
 await step("06-setup", async () => {
-  await page.getByRole("button", { name: /Start desk snack/i }).click();
+  await page.locator("[data-go=desk]").click();
   await page.getByText("Sit facing your laptop").waitFor();
   await page.getByRole("button", { name: "Sleepy" }).click();
 });
@@ -107,6 +109,13 @@ await step("11-settings", async () => {
 await step("12-help", async () => {
   await page.goto(`${base}/#/help?kind=blocked`);
   await page.getByText("I can't see you yet!").waitFor();
+});
+await step("13-buddy", async () => {
+  await page.goto(`${base}/#/today`);
+  await page.locator('[data-tab="buddy"]').click();
+  await page.getByText("Call my buddy now").waitFor();
+  await page.locator("[data-promises]").waitFor();
+  await page.locator("[data-partner]").waitFor();
 });
 
 await browser.close();

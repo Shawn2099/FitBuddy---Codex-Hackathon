@@ -1,4 +1,4 @@
-// Today: Desk/Home switch, buddy with a kind nudge, sitting ring, the personalised next session, today's stats.
+// Today: buddy greeting, ONE next-step card, a tiny progress strip, two workout rows and a call link.
 import { $, $$ } from "../ui/html.js";
 import { view } from "../ui/tpl.js";
 import { buddyPhoto } from "../ui/buddy.js";
@@ -7,70 +7,44 @@ import { topBar, tabBar, toast } from "../ui/shell.js";
 import { openQuickLog } from "../ui/quicklog.js";
 import * as store from "../store.js";
 import { buildPlan, nextNudge } from "../plan/plan.js";
-import { EXERCISES } from "../reps/exercises.js";
-import { floatSupported, openFloatingBuddy } from "../desk/float.js";
-import { enableNotifications, notificationsSupported } from "../notify.js";
-
-const MODE_KEY = "fitbuddy:mode";
+import { openPromises } from "../state/promises.js";
+import { nextStep } from "./next-step.js";
 
 export function render(app, params) {
-  let mode = localStorage.getItem(MODE_KEY) ?? "desk";
-
   function draw() {
     const s = store.get();
     const profile = s.profile;
     const minutes = Math.round(store.minutesSitting());
     const day = store.progress.dayStats(s);
-    const plan = buildPlan(profile, { mode, energy: "okay", minutesSitting: minutes, history: s.history });
+    const plan = buildPlan(profile, { mode: "desk", energy: "okay", minutesSitting: minutes, history: s.history });
     const nudge = nextNudge({ hour: new Date().getHours(), minutesSitting: minutes, logs: day.logs, lastLog: store.runtime.lastLog });
-    const greeting =
-      nudge?.text ??
-      (mode === "desk" ? `Hi ${profile.name}! ${minutes} min sitting. Desk snack soon?` : `Ready to move, ${profile.name}?`);
-    const ring = Math.min(1, minutes / 50);
+    const step = nextStep({ minutesSitting: minutes, timeline: day.timeline, promises: openPromises() });
 
     view(app, tpl, {
       topbar: topBar(),
-      tabbar: tabBar(params.log ? "log" : "today"),
-      deskOn: mode === "desk",
-      homeOn: mode === "home",
-      greeting,
+      tabbar: tabBar("today"),
+      greeting: nudge?.text ?? `Hi ${profile.name}!`,
       photo: buddyPhoto(),
-      minutes,
-      ringOffset: (264 * (1 - ring)).toFixed(1),
-      planKicker: `${mode === "desk" ? "Your next desk snack" : "Your home workout"} · ${Math.max(1, Math.round(plan.seconds / 60))} min`,
-      plan,
-      exercises: plan.exercises.map((e) => ({ ...e, icon: EXERCISES[e.id].icon })),
-      startLabel: mode === "desk" ? "START DESK SNACK" : "START WORKOUT",
+      step,
+      deskLine: `${plan.exercises.length} moves · ${Math.max(1, Math.round(plan.seconds / 60))} min`,
       water: day.logs.water ?? 0,
       moves: day.sessions,
       snacks: day.logs.snack ?? 0,
-      canFloat: Boolean(window.fitbuddyDesktop) || (floatSupported() && !window.matchMedia?.("(pointer: coarse)").matches),
-      canNotify: notificationsSupported() && Notification.permission !== "granted",
     });
 
-    $$("[data-mode]", app).forEach(
-      (b) =>
-        (b.onclick = () => {
-          mode = b.dataset.mode;
-          localStorage.setItem(MODE_KEY, mode);
-          draw();
-        }),
-    );
     const buddy = $("[data-buddy]", app);
     buddy.onclick = () => openQuickLog(() => draw());
     buddy.onkeydown = (e) => (e.key === "Enter" || e.key === " ") && buddy.click();
-    $("[data-start]", app).onclick = () => (location.hash = `#/setup?mode=${mode}`);
-    $("[data-float]", app)?.addEventListener("click", async () => {
-      // Desktop app: show/hide the borderless buddy. Browser: Chrome's picture-in-picture window.
-      if (window.fitbuddyDesktop) return window.fitbuddyDesktop.togglePet();
-      const ok = await openFloatingBuddy().catch(() => false);
-      if (!ok) toast("Floating buddy needs desktop Chrome", { iconName: "info" });
-    });
-    $("[data-notify]", app)?.addEventListener("click", async () => {
-      const r = await enableNotifications();
-      toast(r === "granted" ? "Nudges on! I'll ping you after long sits" : "Nudges stay in the app then", { iconName: "notifications" });
-      draw();
-    });
+    $("[data-stats]", app).onclick = () => openQuickLog(() => draw());
+    $$("[data-go]", app).forEach((b) => (b.onclick = () => (location.hash = `#/setup?mode=${b.dataset.go}`)));
+    $("[data-next-step-action]", app).onclick = () => {
+      if (step.action === "water") {
+        const r = store.logItem("water");
+        toast(r.reply, { iconName: "water_drop" });
+        draw();
+      } else if (step.action === "snap") location.hash = "#/snap";
+      else location.hash = `#/setup?mode=${step.action}`;
+    };
   }
 
   draw();
