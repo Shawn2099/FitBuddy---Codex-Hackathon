@@ -106,6 +106,9 @@ function say(text, { actions = [], hold = false, ms = 6000 } = {}) {
       <div class="absolute -bottom-2 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-r-2 border-b-2 border-outline-variant bg-surface-container-lowest"></div>
     </div>`,
   );
+  // The bubble pops in from 40% scale: measure the window shape again once it is full size,
+  // or Electron clips the reply to the small mid-animation box.
+  $("[data-pet-say]", slot)?.addEventListener("animationend", reshape, { once: true });
   $$("[data-pet-action]", slot).forEach((b) => {
     b.onclick = () => {
       actions[Number(b.dataset.petAction)].run();
