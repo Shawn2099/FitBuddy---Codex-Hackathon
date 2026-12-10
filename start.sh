@@ -13,7 +13,12 @@ URL="http://localhost:$PORT"
 open_app() {
   [ -n "$NO_OPEN" ] && return
   if [ -x node_modules/.bin/electron ]; then
-    FITBUDDY_URL="$URL" node_modules/.bin/electron --ozone-platform=x11 desktop/main.cjs >/dev/null 2>&1 &
+    # $1 = detach: keep the app open after this terminal closes (server already running elsewhere).
+    if [ "$1" = detach ]; then
+      FITBUDDY_URL="$URL" setsid -f node_modules/.bin/electron --ozone-platform=x11 desktop/main.cjs >/dev/null 2>&1
+    else
+      FITBUDDY_URL="$URL" node_modules/.bin/electron --ozone-platform=x11 desktop/main.cjs >/dev/null 2>&1 &
+    fi
   else
     xdg-open "$URL" >/dev/null 2>&1 &
   fi
@@ -27,7 +32,7 @@ fi
 
 if curl -fs "$URL/api/health" >/dev/null 2>&1; then
   echo "FitBuddy is already running at $URL"
-  open_app
+  open_app detach
   sleep 2
   exit 0
 fi
