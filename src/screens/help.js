@@ -1,6 +1,7 @@
 // Camera help: Stitch layout, copy and steps depend on why the camera failed.
 import { $ } from "../ui/html.js";
 import { view } from "../ui/tpl.js";
+import { isDemo, loadDemo, resetEverything } from "../demo.js";
 import tpl from "../templates/help.tpl?raw";
 
 const COPY = {
@@ -45,4 +46,14 @@ export function render(app, params) {
   $("[data-back]", app).onclick = () => (location.hash = "#/today");
   // Try again: go back to the screen that asked for the camera (setup or workout).
   $("[data-retry]", app).onclick = () => (history.length > 1 ? history.back() : (location.hash = "#/setup"));
+  const chip = $("[data-demo-chip]", app);
+  chip.classList.toggle("hidden", !isDemo());
+  $("[data-demo-load]", app).onclick = () => {
+    loadDemo();
+    chip.classList.remove("hidden");
+    location.hash = "#/today";
+  };
+  $("[data-demo-reset]", app).onclick = () => {
+    if (confirm("Reset everything? This clears your profile, progress, meals and promises on this device.")) resetEverything();
+  };
 }
