@@ -40,6 +40,29 @@ function sideAngle(l, triples, minVis) {
   return best;
 }
 
+/** The side (LEFT/RIGHT) whose shoulder, hip and knee are on average most visible. */
+function visibleSide(l, parts, minVis) {
+  let best = null;
+  let bestVis = -1;
+  for (const side of ["LEFT", "RIGHT"]) {
+    const ids = parts.map((p) => LM[`${side}_${p}`]);
+    if (!visible(l, ids, minVis)) continue;
+    const avg = ids.reduce((s, i) => s + l[i].visibility, 0) / ids.length;
+    if (avg > bestVis) {
+      bestVis = avg;
+      best = side;
+    }
+  }
+  return best;
+}
+
+/** Hip angle (shoulder-hip-knee) on the more visible side, degrees. */
+function hipAngle(l) {
+  const side = visibleSide(l, ["SHOULDER", "HIP", "KNEE"], 0.6);
+  if (!side) return null;
+  return angleDeg(l[LM[`${side}_SHOULDER`]], l[LM[`${side}_HIP`]], l[LM[`${side}_KNEE`]]);
+}
+
 /** @type {Record<string, import('./engine.js').ExerciseDef & {label:string, mode:string, cue:string, icon:string, area:string[], unit:string}>} */
 export const EXERCISES = {
   // ---------- Desk mode (laptop webcam, front view, seated) ----------
@@ -179,6 +202,22 @@ export const EXERCISES = {
     restAt: 160,
     minDwellMs: 200,
   },
+  // Phone on the floor side-on, lying on the back with knees bent. Hip angle: ~130 lying, ~55 sat up.
+  // activeAt 75 needs a real curl-up; restAt 115 means a partial crunch (~95) never counts.
+  situp: {
+    id: "situp",
+    label: "Sit-ups",
+    mode: "home",
+    icon: "airline_seat_flat",
+    area: ["core"],
+    unit: "reps",
+    cue: "Curl all the way up",
+    measure: (l) => hipAngle(l),
+    activeWhen: "below",
+    activeAt: 75,
+    restAt: 115,
+    minDwellMs: 200,
+  },
   pushup: {
     id: "pushup",
     label: "Push-ups",
@@ -224,6 +263,32 @@ export function formIssue(exerciseId, l) {
     if (!visible(l, [LM[`${side}_SHOULDER`], LM[`${side}_HIP`]], 0.6)) return null;
     const lean = Math.abs(Math.atan2(sh.x - hip.x, hip.y - sh.y) * (180 / Math.PI));
     if (lean > 45) return { joint: LM[`${side}_SHOULDER`], cue: "Chest up" };
+    // Knees caving in: only judged front-on (ankles clearly apart) and once actually squatting.
+    const ids = [LM.LEFT_KNEE, LM.RIGHT_KNEE, LM.LEFT_ANKLE, LM.RIGHT_ANKLE];
+    if (visible(l, [...ids, LM.LEFT_HIP], 0.6)) {
+      const ankleGap = Math.abs(l[LM.LEFT_ANKLE].x - l[LM.RIGHT_ANKLE].x);
+      const kneeGap = Math.abs(l[LM.LEFT_KNEE].x - l[LM.RIGHT_KNEE].x);
+      const bent = angleDeg(l[LM.LEFT_HIP], l[LM.LEFT_KNEE], l[LM.LEFT_ANKLE]) < 140;
+      if (bent && ankleGap > 0.08 && kneeGap < ankleGap * 0.75) return { joint: LM.LEFT_KNEE, cue: "Knees out" };
+    }
+  }
+  if (exerciseId === "situp") {
+    const side = visibleSide(l, ["SHOULDER", "HIP", "KNEE"], 0.6);
+    if (!side) return null;
+    const sh = l[LM[`${side}_SHOULDER`]];
+    const hip = l[LM[`${side}_HIP`]];
+    const knee = l[LM[`${side}_KNEE`]];
+    const ankleId = LM[`${side}_ANKLE`];
+    const ankle = l[ankleId];
+    // Yanking the neck: nose pushed well past the shoulder toward the knees while still mostly lying down.
+    if (visible(l, [LM.NOSE], 0.6) && angleDeg(sh, hip, knee) > 100) {
+      const toward = Math.sign(knee.x - hip.x);
+      if (toward !== 0 && toward * (l[LM.NOSE].x - sh.x) > 0.06) {
+        return { joint: LM.NOSE, cue: "Hands light, don't pull your neck" };
+      }
+    }
+    // Feet lifting: ankle clearly above the knee.
+    if (visible(l, [ankleId], 0.6) && ankle.y < knee.y - 0.03) return { joint: ankleId, cue: "Keep feet down" };
   }
   if (exerciseId === "pushup") {
     const side = visible(l, [LM.LEFT_SHOULDER, LM.LEFT_HIP, LM.LEFT_ANKLE], 0.6) ? "LEFT" : "RIGHT";

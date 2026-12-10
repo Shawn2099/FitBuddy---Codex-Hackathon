@@ -39,6 +39,29 @@ export function squatPose(kneeDeg) {
   return l;
 }
 
+/**
+ * Side-on pose lying on the back, knees bent, feet on the floor (head to the left, knees to the right).
+ * hipDeg is the shoulder-hip-knee angle: ~130 lying, ~55 sat up. Optional `patch` overrides points by LM name.
+ */
+export function situpPose(hipDeg, patch = {}) {
+  const l = Array.from({ length: 33 }, hidden);
+  const hip = { x: 0.4, y: 0.8 };
+  const knee = { x: 0.55, y: 0.65 }; // thigh points up-right at -45 degrees on screen
+  const ankle = { x: 0.7, y: 0.8 };
+  const a = ((-45 - hipDeg) * Math.PI) / 180; // torso direction
+  const sh = { x: hip.x + 0.25 * Math.cos(a), y: hip.y + 0.25 * Math.sin(a) };
+  const nose = { x: sh.x + 0.1 * Math.cos(a), y: sh.y + 0.1 * Math.sin(a) };
+  for (const side of ["LEFT", "RIGHT"]) {
+    l[LM[`${side}_SHOULDER`]] = pt(sh.x, sh.y);
+    l[LM[`${side}_HIP`]] = pt(hip.x, hip.y);
+    l[LM[`${side}_KNEE`]] = pt(knee.x, knee.y);
+    l[LM[`${side}_ANKLE`]] = pt(ankle.x, ankle.y);
+  }
+  l[LM.NOSE] = pt(nose.x, nose.y);
+  for (const [name, p] of Object.entries(patch)) l[LM[name]] = p;
+  return l;
+}
+
 /** Feed frames to an engine at 30 fps; returns all events. */
 export function feed(engine, poses, startT = 0) {
   const events = [];

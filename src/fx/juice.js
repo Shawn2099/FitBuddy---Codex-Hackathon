@@ -21,6 +21,7 @@ const JOINTS = {
   chestOpener: [13, 14],
   squat: [25, 26],
   pushup: [13, 14],
+  situp: [11, 12], // shoulders: they curl up
 };
 
 const reduced = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;

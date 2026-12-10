@@ -52,10 +52,16 @@ describe("buildPlan (desk)", () => {
 });
 
 describe("buildPlan (home)", () => {
-  it("squats and push-ups, fewer push-ups", () => {
+  it("squats and sit-ups, slightly fewer sit-ups", () => {
     const plan = buildPlan(base, { mode: "home", energy: "okay" });
-    expect(plan.exercises.map((e) => e.id)).toEqual(["squat", "pushup"]);
+    expect(plan.exercises.map((e) => e.id)).toEqual(["squat", "situp"]);
     expect(plan.exercises[1].target).toBeLessThan(plan.exercises[0].target);
+    expect(plan.title).toMatch(/Sit-up/);
+  });
+
+  it("sleepy home plan is squats only", () => {
+    const plan = buildPlan(base, { mode: "home", energy: "sleepy" });
+    expect(plan.exercises.map((e) => e.id)).toEqual(["squat"]);
   });
 
   it("health screening flag keeps it gentle and adds a note", () => {

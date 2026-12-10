@@ -66,13 +66,13 @@ function pickDesk(pain, energy, history, minutesSitting) {
 
 function pickHome(profile, energy) {
   if (profile.screeningFlag || energy === "sleepy") return ["squat"];
-  return ["squat", "pushup"];
+  return ["squat", "situp"];
 }
 
 function targetReps(id, level, energy, hist) {
   let reps = BASE_REPS[level] + ENERGY_DELTA[energy];
   if ((hist?.cleanStreak ?? 0) >= 3) reps += 2; // three clean sessions in a row: level up
-  if (id === "pushup") reps = Math.round(reps * 0.6);
+  if (id === "situp") reps = Math.round(reps * 0.8);
   return Math.max(4, reps);
 }
 
@@ -83,7 +83,7 @@ function deskTitle(ids, pain) {
 }
 
 function homeTitle(energy) {
-  return energy === "pumped" ? "Power Squat Set" : energy === "sleepy" ? "Easy Squat Starter" : "Squat + Push-up Combo";
+  return energy === "pumped" ? "Power Squat Set" : energy === "sleepy" ? "Easy Squat Starter" : "Squat + Sit-up Combo";
 }
 
 function reasonFor(ctx, pain, energy) {
