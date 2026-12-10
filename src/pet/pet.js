@@ -8,6 +8,7 @@ import { buddyHtml, bounce } from "../ui/buddy.js";
 import * as store from "../store.js";
 import * as bus from "../bus.js";
 import { nextNudge } from "../plan/plan.js";
+import { PET_TEXT, pickVariant } from "../notify-text.js";
 import { sfx } from "../audio/sfx.js";
 import { openCamera, stopCamera } from "../camera.js";
 import { getPoseEstimator } from "../pose/estimator.js";
@@ -256,7 +257,7 @@ function checkNudge() {
   nudgedAt[nudge.kind] = now;
   bounce($("[data-pet-buddy]", root), 1.6);
   sfx.pop();
-  const later = { label: "Later", run: () => say("Okay, 10 more minutes. I'm watching!", { ms: 3000 }) };
+  const later = { label: "Later", run: () => say(pickVariant(PET_TEXT.later, nudgedAt.move / 60000), { ms: 3000 }) };
   if (nudge.kind === "move") {
     say(nudge.text, { actions: [{ label: "Let's go", primary: true, run: () => desk?.open("#/setup?mode=desk") }, later] });
   } else {
@@ -265,21 +266,21 @@ function checkNudge() {
 }
 
 // Live reactions to the workout in the app window.
-const PRAISE = ["Kidu!", "Poli!", "Adipoli!", "Super, eda!", "Nice one!"];
+const PRAISE = PET_TEXT.praise;
 bus.on((m) => {
   const b = $("[data-pet-buddy]", root);
   if (!b || !m) return;
   if (m.type === "rep") {
     bounce(b, m.clean === false ? 0.7 : 1.1);
     const left = (m.target ?? 0) - (m.count ?? 0);
-    say(left > 0 && left <= 2 ? `Last ${left}, eda!` : `${PRAISE[(m.count ?? 0) % PRAISE.length]} ${m.count}/${m.target}`, { ms: 1600 });
+    say(left > 0 && left <= 2 ? pickVariant(PET_TEXT.last, m.count)(left) : `${PRAISE[(m.count ?? 0) % PRAISE.length]} ${m.count}/${m.target}`, { ms: 1600 });
   } else if (m.type === "combo") {
     bounce(b, 1.8);
-    say(`x${m.combo} combo! Theeyaa! 🔥`, { ms: 2000 });
+    say(pickVariant(PET_TEXT.combo, m.combo)(m.combo), { ms: 2000 });
   } else if (m.type === "done") {
     bounce(b, 2.6);
     sfx.melam?.();
-    say(`Adipoli! ${m.reps ?? ""} reps${m.xp ? `, +${m.xp} XP` : ""} 🎉`, { ms: 5000 });
+    say(pickVariant(PET_TEXT.done, m.reps ?? 0)(m.reps ?? "", m.xp ? `, +${m.xp} XP` : ""), { ms: 5000 });
     refreshPill();
   }
 });
@@ -295,7 +296,7 @@ store.subscribe((s) => {
 
 frame();
 const name = store.get().profile?.name;
-if (name) setTimeout(() => say(`Hi ${name}! I'm right here. Tap me to log water or chai.`, { ms: 5000 }), 600);
+if (name) setTimeout(() => say(pickVariant(PET_TEXT.hi, new Date().getDate())(name), { ms: 5000 }), 600);
 setInterval(() => {
   refreshPill();
   checkNudge();

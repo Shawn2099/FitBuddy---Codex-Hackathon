@@ -1,4 +1,4 @@
-// Settings: voice coach, language, sounds, vibration, nudges, daily goal; privacy note; reset (Stitch template).
+// Settings: voice coach, language, buddy personality, sounds, vibration, nudges, daily goal; privacy note; reset (Stitch template).
 import { $, $$ } from "../ui/html.js";
 import { view, syncSelected } from "../ui/tpl.js";
 import tpl from "../templates/settings.tpl?raw";
@@ -7,9 +7,11 @@ import { DEFAULT_CALL_TIME, setBuddyNotification, subscribeCall, testCall, unsub
 import { toast } from "../ui/shell.js";
 
 const GOALS = [2, 5, 10];
+const TONES = ["chill", "strict", "manglish"];
 
 export function render(app) {
   const st = store.get().settings;
+  const tone = TONES.includes(st.tone) ? st.tone : "chill";
   view(app, tpl, {
     voice: !!st.voice,
     sound: !!st.sound,
@@ -21,6 +23,9 @@ export function render(app) {
     english: st.language === "english",
     manglish: st.language === "manglish",
     malayalam: st.language === "malayalam",
+    chill: tone === "chill",
+    strict: tone === "strict",
+    toneManglish: tone === "manglish",
     goal: store.get().profile?.dailyMinutes ?? 2,
   });
   const setSettings = (patch) => store.update((s) => ({ ...s, settings: { ...s.settings, ...patch } }));
@@ -74,6 +79,15 @@ export function render(app) {
       for (const l of langs) l.dataset.sel = String(l === b);
       syncSelected(b.parentElement);
       setSettings({ language: b.dataset.lang });
+    };
+  });
+
+  const tones = $$("[data-tone]", app);
+  tones.forEach((b) => {
+    b.onclick = () => {
+      for (const t of tones) t.dataset.sel = String(t === b);
+      syncSelected(b.parentElement);
+      setSettings({ tone: b.dataset.tone });
     };
   });
 

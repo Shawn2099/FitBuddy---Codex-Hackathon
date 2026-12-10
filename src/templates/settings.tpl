@@ -34,6 +34,19 @@
 <button class="lang-opt py-2 px-2 rounded-lg font-label font-bold text-xs text-on-surface-variant hover:text-on-surface transition-all duration-150" data-lang="malayalam" data-off="lang-opt py-2 px-2 rounded-lg font-label font-bold text-xs text-on-surface-variant hover:text-on-surface transition-all duration-150" data-on="lang-opt py-2 px-2 rounded-lg font-label font-bold text-xs bg-primary text-on-primary border-b-4 border-primary-dim shadow-sm transition-all duration-150" data-sel="{{malayalam}}" type="button">Malayalam</button>
 </div>
 </div>
+<div class="p-4 flex flex-col gap-3" data-tone-block>
+<div class="flex items-center gap-3.5">
+<div class="w-11 h-11 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-2xl">sentiment_satisfied</span>
+</div>
+<span class="font-body font-bold text-base text-on-surface">Buddy's personality</span>
+</div>
+<div class="grid grid-cols-3 gap-1.5 bg-surface-container p-1.5 rounded-xl border-2 border-surface-container-highest">
+<button class="lang-opt py-2 px-2 rounded-lg font-label font-bold text-xs text-on-surface-variant hover:text-on-surface transition-all duration-150" data-tone="chill" data-off="lang-opt py-2 px-2 rounded-lg font-label font-bold text-xs text-on-surface-variant hover:text-on-surface transition-all duration-150" data-on="lang-opt py-2 px-2 rounded-lg font-label font-bold text-xs bg-primary text-on-primary border-b-4 border-primary-dim shadow-sm transition-all duration-150" data-sel="{{chill}}" type="button">Chill</button>
+<button class="lang-opt py-2 px-2 rounded-lg font-label font-bold text-xs text-on-surface-variant hover:text-on-surface transition-all duration-150" data-tone="strict" data-off="lang-opt py-2 px-2 rounded-lg font-label font-bold text-xs text-on-surface-variant hover:text-on-surface transition-all duration-150" data-on="lang-opt py-2 px-2 rounded-lg font-label font-bold text-xs bg-primary text-on-primary border-b-4 border-primary-dim shadow-sm transition-all duration-150" data-sel="{{strict}}" type="button">Strict coach</button>
+<button class="lang-opt py-2 px-2 rounded-lg font-label font-bold text-xs text-on-surface-variant hover:text-on-surface transition-all duration-150" data-tone="manglish" data-off="lang-opt py-2 px-2 rounded-lg font-label font-bold text-xs text-on-surface-variant hover:text-on-surface transition-all duration-150" data-on="lang-opt py-2 px-2 rounded-lg font-label font-bold text-xs bg-primary text-on-primary border-b-4 border-primary-dim shadow-sm transition-all duration-150" data-sel="{{toneManglish}}" type="button">Full Manglish</button>
+</div>
+</div>
 <div class="p-4 flex items-center justify-between gap-3">
 <div class="flex items-center gap-3.5">
 <div class="w-11 h-11 rounded-xl bg-tertiary-container text-on-tertiary-container flex items-center justify-center shrink-0">

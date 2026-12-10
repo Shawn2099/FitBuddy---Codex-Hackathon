@@ -11,7 +11,14 @@ const now = new Date(2026, 5, 3, 10);
 describe("buddy notification text", () => {
   it("shows today's counts", () => {
     const snap = { water: 4, chai: 2, snack: 1, day: dayKey(now) };
-    expect(buddyText(snap, now).body).toBe("\u{1F4A7} 4/8 · ☕ 2 · \u{1F36A} 1 · tap to log more");
+    expect(buddyText(snap, now).body).toMatch(/^\u{1F4A7} 4\/8 · ☕ 2 · \u{1F36A} 1 · .+/u);
+    expect(buddyText(snap, now)).toEqual(buddyText(snap, now)); // deterministic
+  });
+  it("rotates the closing line as counts change and celebrates the goal", () => {
+    const tails = new Set();
+    for (let w = 0; w < 5; w++) tails.add(buddyText({ water: w, chai: 0, snack: 0, day: dayKey(now) }, now).body.split(" · ").pop());
+    expect(tails.size).toBeGreaterThanOrEqual(4);
+    expect(buddyText({ water: 8, chai: 0, snack: 0, day: dayKey(now) }, now).body).toMatch(/goal|Goal|Hydrated/);
   });
   it("treats an old or missing snapshot as zero", () => {
     expect(buddyText(undefined, now).body).toContain("0/8");

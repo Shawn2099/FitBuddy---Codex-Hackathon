@@ -3,7 +3,7 @@
 // so nudges are re-sent while the app is open (see desk/sitting.js).
 import * as store from "./store.js";
 import { toast } from "./ui/shell.js";
-import { queueSummary } from "./notify-text.js";
+import { nudgeTitle, queueSummary } from "./notify-text.js";
 
 // On the local-network address (https://<laptop-ip>:3443) the certificate is self-signed and Chrome
 // refuses service workers there; the app works without one (no offline cache, nudges show as toasts).
@@ -154,7 +154,7 @@ export async function showNudge(nudge) {
         ];
   if (notificationsSupported() && Notification.permission === "granted") {
     const reg = await navigator.serviceWorker.ready;
-    await reg.showNotification(nudge.kind === "water" ? "Water break, eda?" : "Time to move!", {
+    await reg.showNotification(nudgeTitle(nudge.kind, Math.floor(Date.now() / 3600000)), {
       body: nudge.text,
       icon: "/icon-192.png",
       badge: "/icon-192.png",

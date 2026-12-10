@@ -29,7 +29,7 @@ export function initialState() {
     lastActiveDay: null,
     history: {}, // per exercise: {cleanStreak, skips, best}
     days: {},
-    settings: { voice: true, language: "manglish", sound: true, vibration: true, nudges: true },
+    settings: { voice: true, language: "manglish", tone: "chill", sound: true, vibration: true, nudges: true },
   };
 }
 

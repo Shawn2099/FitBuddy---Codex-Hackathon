@@ -12,11 +12,19 @@
     var ok = snap && snap.day === dayKey(now);
     return { water: ok ? snap.water | 0 : 0, chai: ok ? snap.chai | 0 : 0, snack: ok ? snap.snack | 0 : 0 };
   }
+  // Buddy voice: short, warm, light Manglish (max one Malayalam word per sentence). Rotates deterministically.
+  var TAILS_BEHIND = ["tap to log more", "tap me, machane", "one more sip, eda?", "scene illa, keep going"];
+  var TAILS_DONE = ["Water goal done, pwoli!", "Goal smashed, machane!", "Kidu! Goal reached", "Hydrated, eda! Tap to log more"];
+  function pick(list, seed) {
+    return list[Math.abs(seed | 0) % list.length];
+  }
   function buddyText(snap, now) {
     var c = todayCounts(snap, now);
+    var seed = c.water + c.chai * 3 + c.snack * 5;
+    var tail = pick(c.water >= WATER_GOAL ? TAILS_DONE : TAILS_BEHIND, seed);
     return {
       title: "FitBuddy",
-      body: "💧 " + c.water + "/" + WATER_GOAL + " · ☕ " + c.chai + " · 🍪 " + c.snack + " · tap to log more",
+      body: "💧 " + c.water + "/" + WATER_GOAL + " · ☕ " + c.chai + " · 🍪 " + c.snack + " · " + tail,
     };
   }
   /** Snapshot after one more of `item` (water, chai, snack); other items leave it unchanged. */
