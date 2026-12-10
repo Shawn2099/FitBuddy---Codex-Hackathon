@@ -3,12 +3,105 @@
 // so nudges are re-sent while the app is open (see desk/sitting.js).
 import * as store from "./store.js";
 import { toast } from "./ui/shell.js";
+import { queueSummary } from "./notify-text.js";
+
+// On the local-network address (https://<laptop-ip>:3443) the certificate is self-signed and Chrome
+// refuses service workers there; the app works without one (no offline cache, nudges show as toasts).
+function swAllowed() {
+  if (!("serviceWorker" in navigator)) return false;
+  return !(/^\d+\.\d+\.\d+\.\d+$/.test(location.hostname) && location.hostname !== "127.0.0.1");
+}
+
+// --- IndexedDB shared with the service worker (see public/sw.js) ---
+function idb() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open("fitbuddy-sw", 1);
+    req.onupgradeneeded = () => {
+      req.result.createObjectStore("queue", { autoIncrement: true });
+      req.result.createObjectStore("kv");
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function kvSet(key, value) {
+  const db = await idb();
+  await new Promise((resolve) => {
+    const tx = db.transaction("kv", "readwrite");
+    tx.objectStore("kv").put(value, key);
+    tx.oncomplete = tx.onerror = () => resolve();
+  });
+}
+/** Take every tap the service worker queued while the app was closed. */
+async function takeQueue() {
+  const db = await idb();
+  return new Promise((resolve) => {
+    const tx = db.transaction("queue", "readwrite");
+    const q = tx.objectStore("queue");
+    const all = q.getAll();
+    q.clear();
+    tx.oncomplete = () => resolve(all.result ?? []);
+    tx.onerror = () => resolve([]);
+  });
+}
+
+/** Log taps queued by the service worker, then show one toast. */
+export async function drainQueuedLogs() {
+  if (!swAllowed()) return;
+  try {
+    const done = [];
+    for (const e of await takeQueue()) {
+      if (e?.item in store.progress.LOG_ITEMS) {
+        store.logItem(e.item);
+        done.push(e.item);
+      }
+    }
+    if (done.length) toast(queueSummary(done), { iconName: store.progress.LOG_ITEMS[done[0]].icon });
+  } catch (err) {
+    console.warn("[buddy] drain failed", err);
+  }
+}
+
+// --- Buddy in the notification shade ---
+export function buddyEnabled() {
+  return !!store.get().settings?.buddyNotify && notificationsSupported() && Notification.permission === "granted";
+}
+
+let lastSnap = "";
+/** Mirror today's counts + the on/off flag into IndexedDB and ask the worker to (re)show the buddy. */
+export async function syncBuddy({ force = false } = {}) {
+  if (!notificationsSupported()) return;
+  const on = buddyEnabled();
+  const logs = store.progress.dayStats(store.get()).logs ?? {};
+  const snap = { water: logs.water ?? 0, chai: logs.chai ?? 0, snack: logs.snack ?? 0, day: store.progress.dayKey() };
+  const key = JSON.stringify([on, snap]);
+  if (!force && key === lastSnap) return;
+  lastSnap = key;
+  try {
+    await kvSet("enabled", on);
+    await kvSet("snapshot", snap);
+    const reg = await navigator.serviceWorker.ready;
+    if (on) reg.active?.postMessage({ type: "buddy-refresh" });
+    else for (const n of await reg.getNotifications({ tag: "fitbuddy-buddy" })) n.close();
+  } catch (err) {
+    console.warn("[buddy] sync failed", err);
+  }
+}
+
+/** Turn the buddy notification on or off. Needs a user gesture the first time (permission prompt). */
+export async function setBuddyNotification(on) {
+  if (on) {
+    if (!notificationsSupported()) return false;
+    if (Notification.permission === "default") await Notification.requestPermission();
+    if (Notification.permission !== "granted") return false;
+  }
+  store.update((s) => ({ ...s, settings: { ...s.settings, buddyNotify: on } }));
+  await syncBuddy({ force: true });
+  return true;
+}
 
 export async function registerServiceWorker() {
-  if (!("serviceWorker" in navigator)) return;
-  // On the local-network address (https://<laptop-ip>:3443) the certificate is self-signed and Chrome
-  // refuses service workers there; the app works without one (no offline cache, nudges show as toasts).
-  if (/^\d+\.\d+\.\d+\.\d+$/.test(location.hostname) && location.hostname !== "127.0.0.1") return;
+  if (!swAllowed()) return;
   try {
     await navigator.serviceWorker.register("/sw.js");
   } catch (err) {
@@ -17,22 +110,32 @@ export async function registerServiceWorker() {
   // The service worker forwards notification button taps here.
   navigator.serviceWorker.addEventListener("message", (e) => {
     const { action } = e.data ?? {};
-    if (action === "water" || action === "snack") {
+    if (action === "quicklog") {
+      location.hash = `#/today?log=1&n=${Date.now()}`;
+    } else if (action === "water" || action === "snack") {
       const r = store.logItem(action);
       toast(r.reply, { iconName: store.progress.LOG_ITEMS[action].icon });
     } else if (action === "start") {
       location.hash = "#/setup?mode=desk";
     }
   });
+  // Buddy notification: pick up taps queued while closed, keep the counts fresh after every log.
+  drainQueuedLogs().then(() => syncBuddy({ force: true }));
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") drainQueuedLogs().then(() => syncBuddy({ force: true }));
+  });
+  store.subscribe(() => syncBuddy());
 }
 
 export function notificationsSupported() {
-  return "Notification" in window && "serviceWorker" in navigator;
+  return "Notification" in window && swAllowed();
 }
 
 export async function enableNotifications() {
   if (!notificationsSupported()) return "unsupported";
-  return Notification.requestPermission();
+  const r = await Notification.requestPermission();
+  if (r === "granted") await setBuddyNotification(true);
+  return r;
 }
 
 /** Show a nudge as a system notification when allowed, otherwise as an in-app toast. */

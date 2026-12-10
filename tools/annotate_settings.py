@@ -21,6 +21,17 @@ def run():
         sw["aria-label"] = T(up(sw, 2), "x", exact=False) if False else None
         del sw["aria-label"]
         sw["aria-checked"] = "{{%s}}" % key
+    # extra row: buddy in the notification shade (a copy of the Move nudges row)
+    row = up(T(s, "Move nudges"), 3)
+    new = frag(str(row)).div
+    for el in new.find_all(True):
+        for a, v in list(el.attrs.items()):
+            if isinstance(v, str) and "nudges" in v:
+                el[a] = v.replace("nudges", "buddyNotify")
+    settext(T(new, "Move nudges"), "Buddy in notifications")
+    settext(new.select("span.text-xs")[0], "Log water or a snack from your notification bar")
+    settext(T(new, "notifications_active"), "pets")
+    row.insert_after(new)
     # language
     langs = s.select("button.lang-opt")
     on_b, off_b = frag(str(langs[1])).button, frag(str(langs[0])).button

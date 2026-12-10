@@ -51,4 +51,42 @@ echo "Close this window or press Ctrl+C to stop."
     sleep 1
   done
 ) &
+
+# Notification buddy needs a real https address: a Cloudflare quick tunnel gives the phone one.
+CF="$(command -v cloudflared || true)"
+[ -z "$CF" ] && [ -x "$HOME/.local/bin/cloudflared" ] && CF="$HOME/.local/bin/cloudflared"
+TUNNEL_LOG="$(mktemp)"
+TUNNEL_PID=""
+cleanup() {
+  [ -n "$TUNNEL_PID" ] && kill "$TUNNEL_PID" 2>/dev/null
+  rm -f "$TUNNEL_LOG"
+}
+trap cleanup EXIT
+if [ -n "$CF" ]; then
+  (
+    for _ in $(seq 60); do
+      curl -fs "$URL/api/health" >/dev/null 2>&1 && break
+      sleep 1
+    done
+    "$CF" tunnel --no-autoupdate --url "$URL" >"$TUNNEL_LOG" 2>&1 &
+    CFPID=$!
+    trap 'kill "$CFPID" 2>/dev/null' TERM EXIT
+    for _ in $(seq 60); do
+      TURL="$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' "$TUNNEL_LOG" | head -1)"
+      if [ -n "$TURL" ]; then
+        echo
+        echo "Phone (works anywhere, real https): $TURL"
+        node -e 'require("qrcode-terminal").generate(process.argv[1], { small: true })' "$TURL"
+        echo "Open this on your phone and Add to Home screen for the notification buddy"
+        break
+      fi
+      sleep 1
+    done
+    wait "$CFPID"
+  ) &
+  TUNNEL_PID=$!
+else
+  echo "For the notification buddy on your phone you need a real https link: run tools/get-cloudflared.sh once, then start again."
+fi
+
 PORT="$PORT" NODE_ENV=production node server.js

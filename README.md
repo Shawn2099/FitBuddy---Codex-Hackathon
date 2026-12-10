@@ -30,6 +30,10 @@ cloudflared tunnel --url http://localhost:3000
 
 Open the printed `https://….trycloudflare.com` link on the phone (Chrome), then **Add to Home screen** to install it. The same link works for PWABuilder if you want an APK.
 
+## Buddy in your phone's notification shade
+
+`start.sh` starts a Cloudflare quick tunnel automatically when `cloudflared` is installed (run `tools/get-cloudflared.sh` once to fetch it into `~/.local/bin`, no sudo) and prints the `https://….trycloudflare.com` link with a QR code. Open it on the phone in Chrome and **Add to Home screen**. Then turn on **Settings → Buddy in notifications** (or tap **Nudge me** on Today) and allow notifications. A silent notification stays in the shade with your counts (`💧 4/8 · ☕ 2 · 🍪 1`); its **Water +1** and **Snack +1** buttons log without opening the app, and tapping it opens quick log. Web notifications cannot be truly pinned: if you swipe it away it comes back, but Android may still hide it if Chrome is killed, and the tunnel URL changes on every start. Notifications do not work on the self-signed `:3443` address.
+
 ## Checks
 
 ```bash

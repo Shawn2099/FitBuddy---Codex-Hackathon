@@ -3,6 +3,8 @@ import { $, $$ } from "../ui/html.js";
 import { view, syncSelected } from "../ui/tpl.js";
 import tpl from "../templates/settings.tpl?raw";
 import * as store from "../store.js";
+import { setBuddyNotification } from "../notify.js";
+import { toast } from "../ui/shell.js";
 
 const GOALS = [2, 5, 10];
 
@@ -13,6 +15,7 @@ export function render(app) {
     sound: !!st.sound,
     vibration: !!st.vibration,
     nudges: !!st.nudges,
+    buddyNotify: !!st.buddyNotify,
     english: st.language === "english",
     manglish: st.language === "manglish",
     malayalam: st.language === "malayalam",
@@ -23,8 +26,17 @@ export function render(app) {
   $("[data-back]", app).onclick = () => (history.length > 1 ? history.back() : (location.hash = "#/profile"));
 
   $$("[data-toggle]", app).forEach((b) => {
-    b.onclick = () => {
+    b.onclick = async () => {
       const on = b.dataset.sel !== "true";
+      if (b.dataset.toggle === "buddyNotify") {
+        const ok = await setBuddyNotification(on);
+        const now = on ? ok : false;
+        b.dataset.sel = String(now);
+        b.setAttribute("aria-checked", String(now));
+        syncSelected(b.parentElement);
+        if (on && !ok) toast("Allow notifications (and open the https link) to use this", { iconName: "notifications_off" });
+        return;
+      }
       b.dataset.sel = String(on);
       b.setAttribute("aria-checked", String(on));
       syncSelected(b.parentElement);

@@ -74,6 +74,19 @@
 <button aria-checked="{{nudges}}" class="toggle-btn shrink-0 w-14 h-8 rounded-full bg-primary border-2 border-primary-dim border-b-4 p-0.5 flex items-center justify-end transition-all duration-150 active:translate-y-0.5" data-off="toggle-btn shrink-0 w-14 h-8 rounded-full border-2 border-b-4 p-0.5 flex items-center transition-all duration-150 active:translate-y-0.5 bg-surface-container-highest border-outline-variant justify-start" data-on="toggle-btn shrink-0 w-14 h-8 rounded-full bg-primary border-2 border-primary-dim border-b-4 p-0.5 flex items-center justify-end transition-all duration-150 active:translate-y-0.5" data-sel="{{nudges}}" data-toggle="nudges" role="switch" type="button">
 <span class="w-6 h-6 rounded-full bg-surface-container-lowest shadow-sm transition-transform duration-150"></span>
 </button>
+</div><div class="p-4 flex items-center justify-between gap-3">
+<div class="flex items-center gap-3.5">
+<div class="w-11 h-11 rounded-xl bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-2xl">pets</span>
+</div>
+<div class="flex flex-col">
+<span class="font-body font-bold text-base text-on-surface">Buddy in notifications</span>
+<span class="font-body font-medium text-xs text-on-surface-variant">Log water or a snack from your notification bar</span>
+</div>
+</div>
+<button aria-checked="{{buddyNotify}}" class="toggle-btn shrink-0 w-14 h-8 rounded-full bg-primary border-2 border-primary-dim border-b-4 p-0.5 flex items-center justify-end transition-all duration-150 active:translate-y-0.5" data-off="toggle-btn shrink-0 w-14 h-8 rounded-full border-2 border-b-4 p-0.5 flex items-center transition-all duration-150 active:translate-y-0.5 bg-surface-container-highest border-outline-variant justify-start" data-on="toggle-btn shrink-0 w-14 h-8 rounded-full bg-primary border-2 border-primary-dim border-b-4 p-0.5 flex items-center justify-end transition-all duration-150 active:translate-y-0.5" data-sel="{{buddyNotify}}" data-toggle="buddyNotify" role="switch" type="button">
+<span class="w-6 h-6 rounded-full bg-surface-container-lowest shadow-sm transition-transform duration-150"></span>
+</button>
 </div>
 <button class="w-full p-4 flex items-center justify-between gap-3 hover:bg-surface-container-low active:bg-surface-container transition-colors text-left" data-goal="" type="button">
 <div class="flex items-center gap-3.5">
