@@ -6,7 +6,7 @@ const DONE_KEY = "fitbuddy:tour-done";
 const PENDING_KEY = "fitbuddy:tour-pending";
 
 export const STEPS = [
-  { target: "[data-buddy]", text: "This is your buddy. Tap me to log water, chai or a snack in one tap." },
+  { target: "[data-buddy]", also: "[data-buddy-hint]", text: "This is your buddy. Tap me to log water, chai or a snack in one tap." },
   { target: "[data-next-step]", text: "I'll always show your next step here. Just tap the button." },
   { target: '[data-tab="buddy"]', text: "I'll call you every evening to check in. Promises, your partner and calls live here." },
   { target: null, text: "That's it! Let's start with a 1-minute desk snack.", last: true },
@@ -76,7 +76,14 @@ export function startTour() {
     const vh = innerHeight;
     let rect = null;
     if (el) {
-      const r = el.getBoundingClientRect();
+      let r = el.getBoundingClientRect();
+      const extra = steps[i].also && document.querySelector(steps[i].also);
+      if (extra) {
+        const e = extra.getBoundingClientRect();
+        const l = Math.min(r.left, e.left);
+        const t = Math.min(r.top, e.top);
+        r = { top: t, left: l, width: Math.max(r.right, e.right) - l, height: Math.max(r.bottom, e.bottom) - t };
+      }
       const p = 8;
       rect = { top: r.top - p, left: r.left - p, width: r.width + p * 2, height: r.height + p * 2 };
       rect.bottom = rect.top + rect.height;

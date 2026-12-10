@@ -18,7 +18,7 @@
 <div class="w-3 h-3 bg-surface-container-lowest border-l-2 border-b-2 border-outline-variant rotate-45 absolute top-1/2 -left-[7px] -mt-1.5"></div>
 </div>
 </section>
-<p class="-mt-3 text-center font-label-md text-label-md text-on-surface-variant">Tap me to log water, chai, snacks</p>
+<p data-buddy-hint="" class="-mt-3 text-center font-label-md text-label-md text-on-surface-variant">Tap me to log water, chai, snacks</p>
 <section class="bg-surface-container-lowest rounded-xl border-2 border-outline-variant border-b-4 p-5 flex flex-col items-center text-center gap-3" data-next-step="{{step.id}}">
 <span class="w-20 h-20 rounded-full bg-primary-fixed flex items-center justify-center">
 <span class="material-symbols-outlined text-primary text-[44px]" data-icon="{{step.icon}}" style="font-variation-settings: 'FILL' 1;">{{step.icon}}</span>

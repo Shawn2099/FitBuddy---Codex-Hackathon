@@ -102,7 +102,7 @@
 <span class="w-2.5 h-2.5 rounded-full bg-on-secondary relative z-10" data-off="w-2.5 h-2.5 rounded-full bg-outline" data-on="w-2.5 h-2.5 rounded-full bg-on-secondary relative z-10"></span>
 </span>
 </button>
-<button class="ache-hotspot absolute top-[98px] left-[16px] flex items-center gap-1.5 group" data-pain="upperBack" data-sel="{{pain.upperBack}}" type="button">
+<button class="ache-hotspot absolute z-20 top-[98px] left-[10px] flex flex-row-reverse items-center gap-1.5 group" data-pain="upperBack" data-sel="{{pain.upperBack}}" type="button">
 <span class="hotspot-dot relative w-6 h-6 rounded-full bg-surface-container-lowest border-2 border-outline flex items-center justify-center transition-all" data-off="hotspot-dot relative w-6 h-6 rounded-full bg-surface-container-lowest border-2 border-outline flex items-center justify-center transition-all" data-on="hotspot-dot hotspot-glow relative w-6 h-6 rounded-full bg-secondary-container border-2 border-secondary flex items-center justify-center transition-all">
 <span class="w-2.5 h-2.5 rounded-full bg-outline" data-off="w-2.5 h-2.5 rounded-full bg-outline" data-on="w-2.5 h-2.5 rounded-full bg-on-secondary relative z-10"></span>
 </span>
@@ -110,7 +110,7 @@
               Upper back
             </span>
 </button>
-<button class="ache-hotspot absolute top-[134px] right-[16px] flex items-center gap-1.5 group" data-pain="lowerBack" data-sel="{{pain.lowerBack}}" type="button">
+<button class="ache-hotspot absolute z-20 top-[134px] right-[10px] flex flex-row-reverse items-center gap-1.5 group" data-pain="lowerBack" data-sel="{{pain.lowerBack}}" type="button">
 <span class="hotspot-label px-2.5 py-0.5 rounded-full bg-secondary-fixed border-2 border-secondary-container font-label-md text-label-md text-on-secondary-container" data-off="hotspot-label px-2.5 py-0.5 rounded-full bg-surface-container-lowest border-2 border-surface-variant font-label-md text-label-md text-on-surface" data-on="hotspot-label px-2.5 py-0.5 rounded-full bg-secondary-fixed border-2 border-secondary-container font-label-md text-label-md text-on-secondary-container">
               Lower back
             </span>
