@@ -55,6 +55,8 @@ echo "Close this window or press Ctrl+C to stop."
 # Notification buddy needs a real https address: a Cloudflare quick tunnel gives the phone one.
 CF="$(command -v cloudflared || true)"
 [ -z "$CF" ] && [ -x "$HOME/.local/bin/cloudflared" ] && CF="$HOME/.local/bin/cloudflared"
+NAMED_TUNNEL="${FITBUDDY_TUNNEL_CONFIG:-$HOME/.cloudflared/fitbuddy.yml}"
+[ -f "$NAMED_TUNNEL" ] && export PUBLIC_URL="${PUBLIC_URL:-https://fitbuddy.innoviztatechnologies.com}"
 TUNNEL_LOG="$(mktemp)"
 TUNNEL_PID=""
 cleanup() {
@@ -68,11 +70,20 @@ if [ -n "$CF" ]; then
       curl -fs "$URL/api/health" >/dev/null 2>&1 && break
       sleep 1
     done
-    "$CF" tunnel --no-autoupdate --url "$URL" >"$TUNNEL_LOG" 2>&1 &
+    if [ -f "$NAMED_TUNNEL" ]; then
+      # Permanent address on our own domain (see ~/.cloudflared/fitbuddy.yml).
+      "$CF" tunnel --no-autoupdate --config "$NAMED_TUNNEL" run >"$TUNNEL_LOG" 2>&1 &
+    else
+      "$CF" tunnel --no-autoupdate --url "$URL" >"$TUNNEL_LOG" 2>&1 &
+    fi
     CFPID=$!
     trap 'kill "$CFPID" 2>/dev/null' TERM EXIT
     for _ in $(seq 60); do
-      TURL="$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' "$TUNNEL_LOG" | head -1)"
+      if [ -f "$NAMED_TUNNEL" ]; then
+        grep -q "Registered tunnel connection" "$TUNNEL_LOG" && TURL="$PUBLIC_URL" || TURL=""
+      else
+        TURL="$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' "$TUNNEL_LOG" | head -1)"
+      fi
       if [ -n "$TURL" ]; then
         echo
         echo "Phone (works anywhere, real https): $TURL"
