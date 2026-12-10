@@ -23,6 +23,7 @@ const routes = {
   snap: () => import("./screens/snap.js"),
   future: () => import("./screens/future.js"),
   buddy: () => import("./screens/buddy.js"),
+  coach: () => import("./screens/coach.js"),
 };
 
 let cleanup = null;

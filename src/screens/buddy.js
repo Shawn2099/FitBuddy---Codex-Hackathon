@@ -86,6 +86,7 @@ function wireBuddy(app, redraw) {
 
   $("[data-call-now]", app).onclick = () => (location.hash = "#/call");
   $("[data-future]", app).onclick = () => (location.hash = "#/future");
+  $("[data-coach]", app).onclick = () => (location.hash = "#/coach");
   $("[data-snap]", app).onclick = () => (location.hash = "#/snap");
   $("[data-log-something]", app).onclick = () => openQuickLog(() => {});
 

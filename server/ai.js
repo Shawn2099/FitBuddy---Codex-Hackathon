@@ -274,3 +274,99 @@ router.post("/future", guard, async (req, res) => {
     fail(res, "picture future you", err);
   }
 });
+
+// ---------------------------------------------------------------- games coach
+// The Responses API takes text, images and files but not video, so the browser sends
+// evenly spaced JPEG frames plus a joint-angle summary per frame (no raw video leaves the phone).
+const COACH_TIMEOUT_MS = 90_000;
+export const COACH_MAX_FRAMES = 18;
+const COACH_MAX_FRAME_CHARS = 600_000;
+const COACH_MAX_TOTAL_CHARS = 7_000_000; // stays under the 8 MB JSON limit of /api/ai
+const COACH_MODEL = () => process.env.OPENAI_COACH_MODEL ?? "gpt-6.2-sol";
+
+export const COACH_SCHEMA = obj({
+  game: str,
+  level_guess: { type: "string", enum: ["beginner", "intermediate", "advanced"] },
+  summary: str,
+  strengths: { type: "array", items: obj({ title: str, detail: str }) },
+  fixes: { type: "array", items: obj({ title: str, what_we_saw: str, how_to_fix: str, timestamp_s: num, frame_index: { type: "integer" } }) },
+  drill: obj({ name: str, steps: { type: "array", items: str }, reps_or_time: str }),
+  safety_note: str,
+});
+
+const COACH_RULES = [
+  "You are FitBuddy, a kind, specific sports coach from Kochi. The player sent frames from a short video of themselves playing, each with a timestamp and joint angles measured on the phone (0 = unknown).",
+  "Ground every fix in what is visible in a frame or in the angle data, and name the frame. Never invent things you cannot see.",
+  "Return exactly 3 fixes ordered by impact, at most 3 strengths, and one drill of at most 4 short steps. frame_index is the 0-based index of the frame that best shows the fix; timestamp_s is that frame's time.",
+  "summary: at most 25 words, warm Manglish-friendly (eda, machane, kidu, poli), never shaming. Plain words, no jargon.",
+  "level_guess is your honest estimate from the footage. safety_note: one short sentence if there is an injury risk (warm-up, landing, overextension), otherwise an empty string.",
+  "If the video does not show the game clearly (no person, wrong sport, too dark or far), still fill the schema: say so in summary and in the fixes, with how_to_fix telling them exactly what to film instead (angle, distance, light). Use frame_index 0.",
+  "Safety: no medical diagnosis. Pain or injury means see a physio.",
+].join("\n");
+
+export function cleanCoach(c, frameCount, times = []) {
+  const clip = (s, n) => String(s ?? "").trim().slice(0, n);
+  const words = clip(c.summary, 400).split(/\s+/).filter(Boolean);
+  const fixes = (c.fixes ?? []).slice(0, 3).map((f) => {
+    const frame_index = Math.min(Math.max(0, Math.round(Number(f.frame_index) || 0)), Math.max(0, frameCount - 1));
+    const t = Number(f.timestamp_s);
+    return {
+      title: clip(f.title, 80),
+      what_we_saw: clip(f.what_we_saw, 300),
+      how_to_fix: clip(f.how_to_fix, 400),
+      timestamp_s: Number.isFinite(t) ? Math.max(0, Math.round(t * 10) / 10) : (times[frame_index] ?? 0),
+      frame_index,
+    };
+  });
+  return {
+    game: clip(c.game, 60),
+    level_guess: c.level_guess,
+    summary: words.slice(0, 25).join(" "),
+    strengths: (c.strengths ?? []).slice(0, 3).map((s) => ({ title: clip(s.title, 80), detail: clip(s.detail, 240) })),
+    fixes,
+    drill: {
+      name: clip(c.drill?.name, 80),
+      steps: (c.drill?.steps ?? []).slice(0, 4).map((s) => clip(s, 200)),
+      reps_or_time: clip(c.drill?.reps_or_time, 60),
+    },
+    safety_note: clip(c.safety_note, 240),
+  };
+}
+
+/** Returns an error message or null. */
+export function checkCoachBody(b) {
+  if (typeof b?.game !== "string" || !b.game.trim() || b.game.length > 60) return "Tell us which game this is.";
+  if (b.goal != null && (typeof b.goal !== "string" || b.goal.length > 200)) return "Keep the goal short.";
+  const frames = b.frames;
+  if (!Array.isArray(frames) || frames.length < 3 || frames.length > COACH_MAX_FRAMES) return "Send between 3 and 18 frames.";
+  let total = 0;
+  for (const f of frames) {
+    if (typeof f?.image !== "string" || !/^data:image\/jpeg;base64,/.test(f.image) || f.image.length > COACH_MAX_FRAME_CHARS) return "Frames must be JPEG data URLs under 450 KB.";
+    if (!Number.isFinite(f.t) || f.t < 0 || f.t > 120) return "Bad frame timestamp.";
+    if (f.summary != null && (typeof f.summary !== "string" || f.summary.length > 600)) return "Bad frame summary.";
+    total += f.image.length;
+  }
+  return total > COACH_MAX_TOTAL_CHARS ? "Those frames are too big. Try a shorter clip." : null;
+}
+
+router.post("/coach", guard, async (req, res) => {
+  const bad = checkCoachBody(req.body);
+  if (bad) {
+    res.status(400).json({ error: bad });
+    return;
+  }
+  const { game, goal, frames } = req.body;
+  try {
+    const content = [
+      { type: "input_text", text: `Game: ${game.trim()}\nPlayer wants to improve: ${goal?.trim() || "anything that helps most"}\n${frames.length} frames follow, in time order.` },
+    ];
+    frames.forEach((f, i) => {
+      content.push({ type: "input_text", text: `Frame ${i} at ${f.t.toFixed(1)}s. ${f.summary ?? "no pose data"}` });
+      content.push({ type: "input_image", image_url: f.image, detail: "auto" });
+    });
+    const out = await structured({ model: COACH_MODEL(), instructions: COACH_RULES, content, name: "game_coach", schema: COACH_SCHEMA, timeoutMs: COACH_TIMEOUT_MS });
+    res.json(cleanCoach(out, frames.length, frames.map((f) => f.t)));
+  } catch (err) {
+    fail(res, "coach your game", err);
+  }
+});
