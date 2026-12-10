@@ -3,6 +3,7 @@ import { $, $$ } from "../ui/html.js";
 import { view, select, syncSelected } from "../ui/tpl.js";
 import { bounce, buddyPhoto } from "../ui/buddy.js";
 import * as store from "../store.js";
+import { markTourPending } from "../ui/tour.js";
 import { openCamera, stopCamera } from "../camera.js";
 import { captureHead } from "../face/selfie.js";
 import selfieTpl from "../templates/onboarding-selfie.tpl?raw";
@@ -182,6 +183,7 @@ export function render(app) {
     const profile = { ...draft, name: draft.name.trim().slice(0, 24) };
     store.set({ ...store.get(), profile: { ...profile, createdAt: Date.now() } });
     store.markMoved();
+    markTourPending();
     location.hash = "#/today";
   }
 
