@@ -98,11 +98,16 @@ def today():
     settext(T(s, "4"), "{{moves}}")
     settext(T(s, "1"), "{{snacks}}")
     stats = up(T(s, "{{snacks}}"), 2)
+    accountable = frag("""<section class="grid grid-cols-2 gap-2.5" data-accountable>
+<a href="#/call" data-call class="rounded-xl bg-secondary-container text-on-secondary-container border-b-4 border-secondary p-3.5 flex flex-col gap-1.5 active:translate-y-0.5 active:border-b-2 transition-all duration-150"><span class="material-symbols-outlined text-[28px]" style="font-variation-settings: 'FILL' 1;">call</span><span class="font-title-md text-title-md leading-tight">Buddy call</span><span class="font-label-md text-label-md opacity-80">Check in, make a promise</span></a>
+<a href="#/snap" data-snap class="rounded-xl bg-surface-container-lowest border-2 border-outline-variant border-b-4 p-3.5 flex flex-col gap-1.5 text-on-surface active:translate-y-0.5 active:border-b-2 transition-all duration-150"><span class="material-symbols-outlined text-[28px] text-primary-container" style="font-variation-settings: 'FILL' 1;">photo_camera</span><span class="font-title-md text-title-md leading-tight">Snap meal</span><span class="font-label-md text-label-md text-on-surface-variant">AI counts the calories</span></a>
+</section>""")
     tools = frag("""<!--if:deskOn--><section class="grid grid-cols-2 gap-2.5">
 <!--if:canFloat--><button type="button" data-float class="h-12 rounded-xl bg-surface-container-lowest border-2 border-outline-variant border-b-4 font-label-lg text-label-lg text-primary flex items-center justify-center gap-2 active:translate-y-0.5 active:border-b-2 transition-all duration-150"><span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">picture_in_picture_alt</span>Desk buddy</button><!--/if:canFloat-->
 <!--if:canNotify--><button type="button" data-notify class="h-12 rounded-xl bg-surface-container-lowest border-2 border-outline-variant border-b-4 font-label-lg text-label-lg text-primary flex items-center justify-center gap-2 active:translate-y-0.5 active:border-b-2 transition-all duration-150"><span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">notifications</span>Nudge me</button><!--/if:canNotify-->
 </section><!--/if:deskOn-->""")
     stats.insert_after(tools)
+    stats.insert_after(accountable)
     save(root, "today")
 
 

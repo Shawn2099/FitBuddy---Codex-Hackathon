@@ -89,7 +89,10 @@
 <span class="font-title-md text-title-md text-on-surface">{{snacks}}</span>
 <span class="font-label-md text-label-md text-on-surface-variant">Snacks</span>
 </div>
-</div><!--if:deskOn--><section class="grid grid-cols-2 gap-2.5">
+</div><section class="grid grid-cols-2 gap-2.5" data-accountable="">
+<a class="rounded-xl bg-secondary-container text-on-secondary-container border-b-4 border-secondary p-3.5 flex flex-col gap-1.5 active:translate-y-0.5 active:border-b-2 transition-all duration-150" data-call="" href="#/call"><span class="material-symbols-outlined text-[28px]" style="font-variation-settings: 'FILL' 1;">call</span><span class="font-title-md text-title-md leading-tight">Buddy call</span><span class="font-label-md text-label-md opacity-80">Check in, make a promise</span></a>
+<a class="rounded-xl bg-surface-container-lowest border-2 border-outline-variant border-b-4 p-3.5 flex flex-col gap-1.5 text-on-surface active:translate-y-0.5 active:border-b-2 transition-all duration-150" data-snap="" href="#/snap"><span class="material-symbols-outlined text-[28px] text-primary-container" style="font-variation-settings: 'FILL' 1;">photo_camera</span><span class="font-title-md text-title-md leading-tight">Snap meal</span><span class="font-label-md text-label-md text-on-surface-variant">AI counts the calories</span></a>
+</section><!--if:deskOn--><section class="grid grid-cols-2 gap-2.5">
 <!--if:canFloat--><button class="h-12 rounded-xl bg-surface-container-lowest border-2 border-outline-variant border-b-4 font-label-lg text-label-lg text-primary flex items-center justify-center gap-2 active:translate-y-0.5 active:border-b-2 transition-all duration-150" data-float="" type="button"><span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">picture_in_picture_alt</span>Desk buddy</button><!--/if:canFloat-->
 <!--if:canNotify--><button class="h-12 rounded-xl bg-surface-container-lowest border-2 border-outline-variant border-b-4 font-label-lg text-label-lg text-primary flex items-center justify-center gap-2 active:translate-y-0.5 active:border-b-2 transition-all duration-150" data-notify="" type="button"><span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">notifications</span>Nudge me</button><!--/if:canNotify-->
 </section><!--/if:deskOn-->
