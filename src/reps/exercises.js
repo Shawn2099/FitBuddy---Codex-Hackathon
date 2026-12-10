@@ -1,0 +1,236 @@
+// Exercise catalogue. Desk exercises are original FitBuddy metrics for a front-facing laptop webcam
+// (upper body only). Home thresholds follow montasim/repstate (MIT) and the PRD form table.
+import { LM, angleDeg, distance, lineTiltDeg, midpoint, visible } from "../pose/geometry.js";
+
+const UPPER = [LM.LEFT_SHOULDER, LM.RIGHT_SHOULDER];
+const EARS = [LM.LEFT_EAR, LM.RIGHT_EAR];
+const ELBOWS = [LM.LEFT_ELBOW, LM.RIGHT_ELBOW];
+
+function shoulderWidth(l) {
+  return distance(l[LM.LEFT_SHOULDER], l[LM.RIGHT_SHOULDER]);
+}
+
+/** Vertical ear-to-shoulder gap in shoulder widths. Shrinks when you shrug. */
+function earShoulderGap(l) {
+  const sh = midpoint(l[LM.LEFT_SHOULDER], l[LM.RIGHT_SHOULDER]);
+  const ear = midpoint(l[LM.LEFT_EAR], l[LM.RIGHT_EAR]);
+  const sw = shoulderWidth(l);
+  return sw > 0 ? (sh.y - ear.y) / sw : null;
+}
+
+/** Shoulder width over the nose-to-shoulder height: shrinks when the torso turns. */
+function twistRatio(l) {
+  const sh = midpoint(l[LM.LEFT_SHOULDER], l[LM.RIGHT_SHOULDER]);
+  const height = sh.y - l[LM.NOSE].y;
+  return height > 0 ? shoulderWidth(l) / height : null;
+}
+
+/** Signed tilt of the ear line relative to the shoulder line, degrees. */
+function headRollDeg(l) {
+  return lineTiltDeg(l[LM.LEFT_EAR], l[LM.RIGHT_EAR]) - lineTiltDeg(l[LM.LEFT_SHOULDER], l[LM.RIGHT_SHOULDER]);
+}
+
+function sideAngle(l, triples, minVis) {
+  let best = null;
+  for (const [a, b, c] of triples) {
+    if (!visible(l, [a, b, c], minVis)) continue;
+    const ang = angleDeg(l[a], l[b], l[c]);
+    if (best === null || ang < best) best = ang;
+  }
+  return best;
+}
+
+/** @type {Record<string, import('./engine.js').ExerciseDef & {label:string, mode:string, cue:string, icon:string, area:string[], unit:string}>} */
+export const EXERCISES = {
+  // ---------- Desk mode (laptop webcam, front view, seated) ----------
+  shrug: {
+    id: "shrug",
+    label: "Shoulder shrugs",
+    mode: "desk",
+    icon: "expand_less",
+    area: ["neck", "upperBack"],
+    unit: "reps",
+    cue: "Shrug higher, ears to shoulders",
+    calibrate: (l) => (visible(l, [...UPPER, ...EARS]) ? { gap: earShoulderGap(l) } : null),
+    // Fraction of the resting ear-shoulder gap that the shoulders rose.
+    measure: (l, c) => {
+      if (!c || !visible(l, [...UPPER, ...EARS])) return null;
+      const gap = earShoulderGap(l);
+      return gap === null || c.gap <= 0 ? null : 1 - gap / c.gap;
+    },
+    activeWhen: "above",
+    activeAt: 0.18,
+    restAt: 0.07,
+    minDwellMs: 150,
+  },
+  armRaise: {
+    id: "armRaise",
+    label: "Overhead arm raises",
+    mode: "desk",
+    icon: "front_hand",
+    area: ["upperBack", "shoulders"],
+    unit: "reps",
+    cue: "Reach up, elbows above shoulders",
+    // Elbow height above the shoulder line, in shoulder widths (both arms).
+    measure: (l) => {
+      if (!visible(l, [...UPPER, ...ELBOWS], 0.4)) return null;
+      const sw = shoulderWidth(l);
+      if (sw <= 0) return null;
+      const shY = (l[LM.LEFT_SHOULDER].y + l[LM.RIGHT_SHOULDER].y) / 2;
+      const elbowY = Math.max(l[LM.LEFT_ELBOW].y, l[LM.RIGHT_ELBOW].y); // the lower elbow must make it
+      return (shY - elbowY) / sw;
+    },
+    activeWhen: "above",
+    activeAt: 0.3,
+    restAt: -0.2,
+    minDwellMs: 150,
+  },
+  neckTilt: {
+    id: "neckTilt",
+    label: "Neck side tilts",
+    mode: "desk",
+    icon: "face",
+    area: ["neck"],
+    unit: "reps",
+    cue: "Ear toward shoulder, slow",
+    calibrate: (l) => (visible(l, [...UPPER, ...EARS]) ? { roll: headRollDeg(l) } : null),
+    measure: (l, c) => (c && visible(l, [...UPPER, ...EARS]) ? Math.abs(headRollDeg(l) - c.roll) : null),
+    activeWhen: "above",
+    activeAt: 15,
+    restAt: 6,
+    minDwellMs: 250,
+  },
+  sideBend: {
+    id: "sideBend",
+    label: "Seated side bends",
+    mode: "desk",
+    icon: "accessibility_new",
+    area: ["lowerBack"],
+    unit: "reps",
+    cue: "Lean sideways, hips stay down",
+    calibrate: (l) => (visible(l, UPPER) ? { tilt: lineTiltDeg(l[LM.LEFT_SHOULDER], l[LM.RIGHT_SHOULDER]) } : null),
+    measure: (l, c) =>
+      c && visible(l, UPPER) ? Math.abs(lineTiltDeg(l[LM.LEFT_SHOULDER], l[LM.RIGHT_SHOULDER]) - c.tilt) : null,
+    activeWhen: "above",
+    activeAt: 12,
+    restAt: 5,
+    minDwellMs: 250,
+  },
+  twist: {
+    id: "twist",
+    label: "Seated torso twists",
+    mode: "desk",
+    icon: "sync",
+    area: ["lowerBack", "upperBack"],
+    unit: "reps",
+    cue: "Turn your chest, not just your head",
+    calibrate: (l) => (visible(l, [...UPPER, LM.NOSE]) ? { ratio: twistRatio(l) } : null),
+    // How much narrower the shoulders look than at rest.
+    measure: (l, c) => {
+      if (!c || !visible(l, [...UPPER, LM.NOSE], 0.3)) return null;
+      const r = twistRatio(l);
+      return r === null || c.ratio <= 0 ? null : 1 - r / c.ratio;
+    },
+    activeWhen: "above",
+    activeAt: 0.2,
+    restAt: 0.08,
+    minDwellMs: 250,
+  },
+  chestOpener: {
+    id: "chestOpener",
+    label: "Chest opener",
+    mode: "desk",
+    icon: "open_with",
+    area: ["upperBack", "shoulders"],
+    unit: "reps",
+    cue: "Arms wide, squeeze shoulder blades",
+    // Elbow spread in shoulder widths.
+    measure: (l) => {
+      if (!visible(l, [...UPPER, ...ELBOWS], 0.4)) return null;
+      const sw = shoulderWidth(l);
+      return sw > 0 ? Math.abs(l[LM.LEFT_ELBOW].x - l[LM.RIGHT_ELBOW].x) / sw : null;
+    },
+    activeWhen: "above",
+    activeAt: 1.9,
+    restAt: 1.4,
+    minDwellMs: 200,
+  },
+
+  // ---------- Home mode (phone on the floor, side view, full body) ----------
+  squat: {
+    id: "squat",
+    label: "Squats",
+    mode: "home",
+    icon: "airline_seat_legroom_normal",
+    area: ["legs"],
+    unit: "reps",
+    cue: "Go lower, chest up",
+    measure: (l) =>
+      sideAngle(
+        l,
+        [
+          [LM.LEFT_HIP, LM.LEFT_KNEE, LM.LEFT_ANKLE],
+          [LM.RIGHT_HIP, LM.RIGHT_KNEE, LM.RIGHT_ANKLE],
+        ],
+        0.6,
+      ),
+    activeWhen: "below",
+    activeAt: 100,
+    restAt: 160,
+    minDwellMs: 200,
+  },
+  pushup: {
+    id: "pushup",
+    label: "Push-ups",
+    mode: "home",
+    icon: "fitness_center",
+    area: ["chest", "arms"],
+    unit: "reps",
+    cue: "Go lower, tight core",
+    measure: (l) =>
+      sideAngle(
+        l,
+        [
+          [LM.LEFT_SHOULDER, LM.LEFT_ELBOW, LM.LEFT_WRIST],
+          [LM.RIGHT_SHOULDER, LM.RIGHT_ELBOW, LM.RIGHT_WRIST],
+        ],
+        0.6,
+      ),
+    activeWhen: "below",
+    activeAt: 90,
+    restAt: 155,
+    minDwellMs: 200,
+  },
+};
+
+export const DESK_IDS = Object.values(EXERCISES)
+  .filter((e) => e.mode === "desk")
+  .map((e) => e.id);
+export const HOME_IDS = Object.values(EXERCISES)
+  .filter((e) => e.mode === "home")
+  .map((e) => e.id);
+
+/**
+ * Form checks: return a short cue key when the current frame shows a known mistake, else null.
+ * Only for home exercises (PRD form table); desk moves use the default cue when a rep stalls.
+ */
+export function formIssue(exerciseId, l) {
+  if (!l) return null;
+  if (exerciseId === "squat") {
+    // Torso lean: shoulder-hip line more than 45 degrees from vertical.
+    const side = visible(l, [LM.LEFT_SHOULDER, LM.LEFT_HIP], 0.6) ? "LEFT" : "RIGHT";
+    const sh = l[LM[`${side}_SHOULDER`]];
+    const hip = l[LM[`${side}_HIP`]];
+    if (!visible(l, [LM[`${side}_SHOULDER`], LM[`${side}_HIP`]], 0.6)) return null;
+    const lean = Math.abs(Math.atan2(sh.x - hip.x, hip.y - sh.y) * (180 / Math.PI));
+    if (lean > 45) return { joint: LM[`${side}_SHOULDER`], cue: "Chest up" };
+  }
+  if (exerciseId === "pushup") {
+    const side = visible(l, [LM.LEFT_SHOULDER, LM.LEFT_HIP, LM.LEFT_ANKLE], 0.6) ? "LEFT" : "RIGHT";
+    const ids = [LM[`${side}_SHOULDER`], LM[`${side}_HIP`], LM[`${side}_ANKLE`]];
+    if (!visible(l, ids, 0.6)) return null;
+    const line = angleDeg(l[ids[0]], l[ids[1]], l[ids[2]]);
+    if (line < 160) return { joint: ids[1], cue: "Tight core, hips in line" };
+  }
+  return null;
+}
