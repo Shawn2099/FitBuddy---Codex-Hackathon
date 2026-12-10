@@ -28,7 +28,7 @@ function drawProfile(app) {
   const joined = p.createdAt ? new Date(p.createdAt).toLocaleDateString("en-GB", { month: "short", year: "numeric" }) : "today";
 
   view(app, tpl, {
-    tabbar: tabBar("profile"),
+    tabbar: tabBar(""),
     streak: s.streak,
     xp: s.xp.toLocaleString("en-IN"),
     hearts: `${store.progress.hearts(s.hp)}/5`,
@@ -47,6 +47,7 @@ function drawProfile(app) {
     badges: BADGES.map((b) => ({ ...b, earned: earned.has(b.id), icon: earned.has(b.id) ? b.icon : "lock" })),
   });
   $("[data-settings]", app).onclick = () => (location.hash = "#/settings");
+  $("[data-back]", app).onclick = () => (location.hash = "#/today");
 }
 
 function lastSevenDays(s) {

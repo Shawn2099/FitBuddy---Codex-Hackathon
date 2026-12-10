@@ -76,7 +76,7 @@ const plural = (n, w) => `${n} ${w}${n > 1 ? "s" : ""}`;
 const joinList = (a) => (a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`);
 
 export function buddyLine(list) {
-  if (!list.length) return "Nothing close by, eda. Try the Home workout today?";
+  if (!list.length) return "Nothing close by. Try the Home workout today?";
   // Smallest radius (1, 2 or 3 km) that holds at least 3 places; otherwise everything within 3 km.
   const km = [1, 2].find((k) => list.filter((p) => p.dist <= k * 1000).length >= 3) ?? 3;
   {
@@ -85,7 +85,7 @@ export function buddyLine(list) {
       .map(([k, w]) => [near.filter((p) => p.kind === k).length, w])
       .filter(([n]) => n)
       .map(([n, w]) => plural(n, w));
-    if (parts.length) return `${joinList(parts)} within ${km} km, eda! Let's go!`;
+    if (parts.length) return `${joinList(parts)} within ${km} km. Let's go!`;
   }
   const p = list[0];
   return `Nearest is ${p.name}, ${fmtDist(p.dist)} away. Nice little walk, da!`;

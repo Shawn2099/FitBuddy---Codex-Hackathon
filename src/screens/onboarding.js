@@ -73,7 +73,7 @@ export function render(app) {
       view(app, goalTpl, {
         photo: photo(),
         name: draft.name,
-        nameOrEda: draft.name.trim() || "eda",
+        goalQ: draft.name.trim() ? `What's your goal, ${draft.name.trim()}?` : "What's your goal?",
         goals: GOALS.map(([id, label, icon]) => ({ id, label, icon, on: draft.goal === id })),
         dailies: [2, 5, 10].map((minutes) => ({ minutes, on: draft.dailyMinutes === minutes })),
       });
@@ -115,7 +115,7 @@ export function render(app) {
     const name = $("[data-name]", app);
     name?.addEventListener("input", () => {
       draft.name = name.value;
-      $("[data-goal-q]", app).textContent = `What's your goal, ${name.value.trim() || "eda"}?`;
+      $("[data-goal-q]", app).textContent = name.value.trim() ? `What's your goal, ${name.value.trim()}?` : "What's your goal?";
     });
     name?.addEventListener("keydown", (e) => e.key === "Enter" && name.blur());
     $("[data-screen]", app)?.addEventListener("change", (e) => (draft.screeningFlag = e.target.checked));

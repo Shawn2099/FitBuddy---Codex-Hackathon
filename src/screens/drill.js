@@ -429,7 +429,7 @@ export function render(app, params = {}) {
   q("[data-done]").onclick = () => (location.hash = "#/today");
   q("[data-end]").onclick = () => finish();
   q("[data-start]").onclick = () => startDrill();
-  q("[data-close]").onclick = () => (history.length > 1 ? history.back() : (location.hash = "#/coach"));
+  q("[data-close]").onclick = () => (location.hash = "#/coach-hub");
 
   paintPick();
   showView("pick");

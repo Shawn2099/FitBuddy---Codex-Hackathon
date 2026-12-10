@@ -4,6 +4,7 @@ import { renderTpl } from "./tpl.js";
 import topbarTpl from "../templates/topbar.tpl?raw";
 import tabbarTpl from "../templates/tabbar.tpl?raw";
 import * as store from "../store.js";
+import { buddyPhoto } from "./buddy.js";
 
 const { hearts, levelFor } = store.progress;
 
@@ -12,6 +13,7 @@ export function topBar() {
   const h = hearts(s.hp);
   return raw(
     renderTpl(topbarTpl, {
+      photo: buddyPhoto(),
       streak: s.streak,
       xp: s.xp.toLocaleString("en-IN"),
       hearts: `${h}/5`,
@@ -37,10 +39,10 @@ document.addEventListener("click", (e) => {
 
 const TABS = [
   ["today", "Today", "today", "#/today"],
-  ["buddy", "Buddy", "sentiment_satisfied", "#/buddy"],
+  ["coach", "Coach", "sports", "#/coach-hub"],
   ["map", "Map", "map", "#/map"],
+  ["buddy", "Buddy", "sentiment_satisfied", "#/buddy"],
   ["day", "Progress", "monitoring", "#/day"],
-  ["profile", "Profile", "person", "#/profile"],
 ];
 
 export function tabBar(active) {

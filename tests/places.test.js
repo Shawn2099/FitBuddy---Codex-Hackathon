@@ -40,7 +40,7 @@ describe("places", () => {
   it("buddyLine counts every category", () => {
     const mk = (kind, dist) => ({ kind, dist, name: "x" });
     const list = [mk("park", 300), mk("park", 900), mk("gym", 1500), mk("turf", 1200), mk("turf", 1600), mk("turf", 1900)];
-    expect(buddyLine(list)).toBe("2 parks, 1 gym and 3 turfs within 2 km, eda! Let's go!");
+    expect(buddyLine(list)).toBe("2 parks, 1 gym and 3 turfs within 2 km. Let's go!");
     expect(buddyLine([])).toMatch(/Nothing close/);
   });
   it("fallback filters by distance and refuses far-away points", () => {

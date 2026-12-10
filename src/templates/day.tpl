@@ -1,14 +1,21 @@
 <div class="stitch-root bg-surface text-on-surface font-body-md text-body-md min-h-screen antialiased selection:bg-primary-fixed selection:text-on-primary-fixed">
 <div class="max-w-[412px] mx-auto min-h-screen flex flex-col px-4 pt-4 pb-28 gap-4">
 <header class="flex items-center justify-between gap-2 py-1">
-<button aria-label="Close" class="w-10 h-10 rounded-xl bg-surface-container-lowest border-2 border-surface-variant border-b-4 flex items-center justify-center text-on-surface-variant hover:bg-surface-container active:translate-y-0.5 active:border-b-2 transition-all duration-150" data-close="" type="button">
-<span class="material-symbols-outlined text-[22px]" data-icon="close">close</span>
-</button>
-<h1 class="font-headline-sm text-headline-sm text-on-surface tracking-tight text-center">Your day with Buddy</h1>
+<span aria-hidden="true" class="w-10 h-10"></span>
+<h1 class="font-headline-sm text-headline-sm text-on-surface tracking-tight text-center">Progress</h1>
 <div class="px-3 py-1.5 rounded-full bg-surface-container-lowest border-2 border-surface-variant font-label-md text-label-md text-on-surface-variant whitespace-nowrap">{{date}}</div>
 </header>
 {{{verdict}}}
 <div data-health-card=""></div>
+<section aria-label="Last 7 days" class="bg-surface-container-lowest rounded-xl border-2 border-surface-variant border-b-4 p-4 flex flex-col gap-3" data-week-trend="">
+<h2 class="font-title-md text-title-md text-on-surface">Last 7 days</h2>
+<!--each:trend-->
+<div class="flex flex-col gap-1.5" data-trend="{{key}}">
+<div class="flex items-center justify-between"><span class="font-label-lg text-label-lg text-on-surface">{{label}}</span><span class="font-label-md text-label-md text-on-surface-variant">{{note}}</span></div>
+<div class="flex items-end gap-1.5 h-12"><!--each:bars--><div class="flex-1 flex flex-col items-center justify-end gap-0.5 h-full"><div class="w-full rounded-md {{cls}}" style="height: {{h}}%;" title="{{tip}}"></div><span class="text-[10px] font-bold text-on-surface-variant leading-none">{{d}}</span></div><!--/each:bars--></div>
+</div>
+<!--/each:trend-->
+</section>
 <section aria-label="Future you" class="bg-surface-container-lowest rounded-xl border-2 border-secondary-container border-b-4 p-4 flex items-center gap-3">
 <div class="w-12 h-12 rounded-xl bg-secondary-fixed text-secondary flex items-center justify-center shrink-0">
 <span class="material-symbols-outlined text-[28px]" data-icon="auto_awesome" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>

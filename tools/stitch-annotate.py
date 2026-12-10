@@ -286,8 +286,8 @@ def onboarding():
     img["alt"] = "Your buddy"
     del img["data-alt"]
     img.parent["data-buddy-head"] = ""
-    settext(T(s, "What's your goal, eda?"), "What's your goal, {{nameOrEda}}?")
-    T(s, "What's your goal, {{nameOrEda}}?")["data-goal-q"] = ""
+    settext(T(s, "What's your goal, eda?"), "{{goalQ}}")
+    T(s, "{{goalQ}}")["data-goal-q"] = ""
     name = s.select_one("#buddy-name")
     name["value"] = "{{name}}"
     name["placeholder"] = "Your name"

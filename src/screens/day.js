@@ -32,6 +32,40 @@ const MARKS = {
   other: { bg: "bg-tertiary-fixed-dim", fg: "text-on-tertiary-fixed" },
 };
 
+/** Pure: last 7 days of water / move / intake for the weekly trend (days = store days map). */
+export function weekTrend(days, keyOf, now = new Date()) {
+  const labels = ["S", "M", "T", "W", "T", "F", "S"];
+  const rows = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(now);
+    d.setDate(d.getDate() - i);
+    const day = days[keyOf(d)];
+    const l = day?.logs ?? {};
+    rows.push({
+      d: labels[d.getDay()],
+      today: i === 0,
+      water: l.water ?? 0,
+      move: (day?.deskBreaks ?? 0) + (day?.sessions ?? 0),
+      intake: (l.meal ?? 0) + (l.snack ?? 0) + (l.chai ?? 0) + (l.fruit ?? 0),
+    });
+  }
+  const spec = [
+    ["water", "Water", "bg-primary-container", 8, "glasses"],
+    ["move", "Move", "bg-secondary-container", 4, "moves"],
+    ["intake", "Intake", "bg-tertiary-fixed-dim", 5, "items logged"],
+  ];
+  return spec.map(([key, label, cls, goal, unit]) => {
+    const max = Math.max(goal, ...rows.map((r) => r[key]));
+    const total = rows.reduce((a, r) => a + r[key], 0);
+    return {
+      key,
+      label,
+      note: `${total} ${unit} in 7 days`,
+      bars: rows.map((r) => ({ d: r.d, h: r[key] ? Math.max(12, Math.round((r[key] / max) * 100)) : 8, cls: r[key] ? cls : "bg-outline-variant/50", tip: `${r[key]}` })),
+    };
+  });
+}
+
 export function render(app) {
   const s = store.get();
   const day = dayStats(s);
@@ -69,6 +103,7 @@ export function render(app) {
       return { pct: pct.toFixed(1), title: kind, bg: m.bg, fg: m.fg, icon: m.icon ?? store.progress.LOG_ITEMS[kind]?.icon ?? "circle" };
     }),
     insight: insightFor(day),
+    trend: weekTrend(s.days, store.progress.dayKey),
   });
 
   for (const b of app.querySelectorAll("[data-close]")) b.onclick = () => (location.hash = "#/today");

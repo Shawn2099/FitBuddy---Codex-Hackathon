@@ -50,6 +50,7 @@ export function render(app) {
   view(app, isDesk ? deskTpl : homeTpl, {
     photo: buddyPhoto(),
     name: store.get().profile.name,
+    readyLine: store.get().profile.name ? `Ready, ${store.get().profile.name}?` : "Ready?",
     plan,
     hearts: store.progress.hearts(store.get().hp),
   });

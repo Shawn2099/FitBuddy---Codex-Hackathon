@@ -13,6 +13,7 @@
 <button class="flex items-center gap-1 bg-error-container px-2 py-1 rounded-full active:translate-y-0.5" data-stat="{{heartsTip}}" type="button" aria-label="{{heartsTip}}">
 <span class="text-sm leading-none">❤️</span><span class="font-label-md text-label-md text-on-error-container leading-none">{{hearts}}<span class="text-[10px] font-semibold opacity-80"> energy</span></span>
 </button>
+<a aria-label="Profile and settings" class="w-9 h-9 rounded-full overflow-hidden border-2 border-primary-container bg-surface-container shrink-0 active:translate-y-0.5" data-profile-link="" href="#/profile"><img alt="" class="w-full h-full object-cover" src="{{photo}}"/></a>
 </div>
 <p class="hidden basis-full rounded-xl bg-surface-container px-3 py-1.5 text-xs font-bold text-on-surface" data-stat-tip="" role="status"></p>
 </header>

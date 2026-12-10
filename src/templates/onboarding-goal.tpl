@@ -25,7 +25,7 @@
 </div>
 <div class="relative bg-surface-container-lowest border-2 border-surface-variant border-b-4 rounded-2xl px-4 py-3 flex-1">
 <div class="absolute -left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 bg-surface-container-lowest border-l-2 border-b-2 border-surface-variant rotate-45"></div>
-<p class="font-headline font-extrabold text-lg text-on-surface leading-snug" data-goal-q="">What's your goal, {{nameOrEda}}?</p>
+<p class="font-headline font-extrabold text-lg text-on-surface leading-snug" data-goal-q="">{{goalQ}}</p>
 </div>
 </section>
 <section class="mb-6">

@@ -127,7 +127,7 @@ export function buildCallContext(state, promises, now = Date.now()) {
   const kept = promises.filter((p) => p.status === "kept").slice(-3);
   const fmt = (p) => `[id ${p.id}] "${p.text}" due ${new Date(p.due).toLocaleString("en-IN", { weekday: "short", hour: "numeric", minute: "2-digit" })}`;
   return [
-    `Name: ${state.profile?.name ?? "friend"}. Streak: ${state.streak ?? 0} days. Local time now: ${new Date(now).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", hour12: true })}.`,
+    `Name: ${state.profile?.name || "not given (don't use a name)"}. Streak: ${state.streak ?? 0} days. Local time now: ${new Date(now).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", hour12: true })}.`,
     `Today: ${logText}. Workout sessions today: ${day.sessions} (desk breaks ${day.deskBreaks}, ${day.reps} reps). Sitting today: about ${Math.round(day.sitMinutes ?? 0)} minutes.${day.sessions === 0 ? " NO workout done yet today." : ""}`,
     `This week: ${weekSessions} sessions, ${weekReps} reps over ${week.length} active days.${skips.length ? ` Exercises often skipped: ${skips.join(", ")}.` : ""}`,
     open.length ? `Open promises (ask about these first): ${open.map(fmt).join("; ")}.` : "Open promises: none.",

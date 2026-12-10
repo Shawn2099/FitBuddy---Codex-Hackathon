@@ -139,7 +139,7 @@ export function planHtml(plan, todayKey) {
 const DONE_XP = 15;
 
 export async function render(app, params = {}) {
-  view(app, tpl, { tabbar: tabBar("buddy") });
+  view(app, tpl, { tabbar: tabBar("coach") });
   const q = (s) => $(s, app);
   let alive = true;
   let game = null;
@@ -450,7 +450,7 @@ export async function render(app, params = {}) {
   }
 
   q("[data-analyse]").onclick = analyse;
-  for (const b of app.querySelectorAll("[data-close]")) b.onclick = () => (history.length > 1 ? history.back() : (location.hash = "#/buddy"));
+  for (const b of app.querySelectorAll("[data-close]")) b.onclick = () => (location.hash = "#/coach-hub");
   paintChips();
   paintHistory();
   paintProgress();

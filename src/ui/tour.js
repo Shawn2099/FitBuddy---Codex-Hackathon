@@ -8,6 +8,7 @@ const PENDING_KEY = "fitbuddy:tour-pending";
 export const STEPS = [
   { target: "[data-buddy]", also: "[data-buddy-hint]", text: "This is your buddy. Tap me to log water, chai or a snack in one tap." },
   { target: "[data-next-step]", text: "I'll always show your next step here. Just tap the button." },
+  { target: '[data-tab="coach"]', text: "Workouts for the office and home, and lessons to play your sport better, live here." },
   { target: '[data-tab="buddy"]', text: "I'll call you every evening to check in. Promises, your partner and calls live here." },
   { target: null, text: "That's it! Let's start with a 1-minute desk snack.", last: true },
 ];

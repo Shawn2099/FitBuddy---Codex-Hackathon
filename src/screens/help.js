@@ -44,7 +44,7 @@ export function render(app, params) {
     lead: "Let FitBuddy use the camera so I can count your reps.",
     steps: steps.map(([icon, text], i) => ({ icon, text, n: i + 1 })),
   });
-  $("[data-back]", app).onclick = () => (location.hash = "#/today");
+  $("[data-back]", app).onclick = () => (location.hash = params.from === "profile" ? "#/profile" : "#/today");
   // Try again: go back to the screen that asked for the camera (setup or workout).
   $("[data-retry]", app).onclick = () => (history.length > 1 ? history.back() : (location.hash = "#/setup"));
   // Tour lives on Today: go there, wait for the screen to draw, then start it.

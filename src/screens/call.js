@@ -21,11 +21,11 @@ let activeBuzz = 0; // the ringing buzz; one at a time, even after "call me back
 export function render(app) {
   clearInterval(activeBuzz);
   const s = store.get();
-  const name = s.profile?.name ?? "friend";
+  const name = s.profile?.name || "";
   const open = listPromises().filter((p) => p.status === "open");
   view(app, tpl, {
     photo: buddyPhoto(),
-    greeting: `${name}, your buddy is calling`,
+    greeting: name ? `${name}, your buddy is calling` : "Your buddy is calling",
     sub: open.length ? `About: ${open[0].text}` : "Let's talk about your day",
   });
 

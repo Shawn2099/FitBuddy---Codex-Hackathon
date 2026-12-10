@@ -1,8 +1,8 @@
 <div class="stitch-root bg-background text-on-background min-h-screen pb-24 antialiased">
 <header class="bg-surface dark:bg-inverse-surface flex justify-between items-center w-full px-4 py-3 sticky top-0 z-40">
 <div class="flex items-center gap-2">
-<span class="material-symbols-outlined text-primary dark:text-inverse-primary text-2xl" data-icon="fitness_center">fitness_center</span>
-<span class="text-xl font-black font-headline text-primary dark:text-inverse-primary tracking-tight">FitBuddy</span>
+<button aria-label="Back" class="w-10 h-10 rounded-xl bg-surface-container-lowest border-2 border-outline-variant/40 border-b-4 flex items-center justify-center text-on-surface-variant active:translate-y-0.5 active:border-b-2 transition-all duration-150" data-back="" type="button"><span class="material-symbols-outlined text-xl">arrow_back</span></button>
+<span class="text-xl font-black font-headline text-primary dark:text-inverse-primary tracking-tight">Profile</span>
 </div>
 <div class="flex items-center gap-2">
 <div class="items-center gap-1.5 text-[13px] whitespace-nowrap font-bold text-on-surface bg-surface-container-low px-2.5 py-1.5 rounded-full flex">
@@ -105,6 +105,7 @@
 </div><!--/each:badges-->
 </div>
 </section>
+<a class="w-full h-12 rounded-xl bg-surface-container-lowest border-2 border-outline-variant border-b-4 flex items-center justify-center gap-2 font-label-lg text-label-lg text-on-surface active:translate-y-0.5 active:border-b-2 transition-all duration-150" data-help="" href="#/help?kind=blocked&from=profile"><span class="material-symbols-outlined text-[22px]">help</span>Help and camera tips</a>
 </main>
 {{{tabbar}}}
 </div>

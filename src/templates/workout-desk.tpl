@@ -52,7 +52,7 @@
 </div>
 </div>
 <div class="flex-1 bg-surface-container-low rounded-[16px] p-4 border-2 border-surface-variant relative">
-<p class="font-headline-sm text-headline-sm text-on-surface" data-buddy-say="">Ready, {{name}}?</p>
+<p class="font-headline-sm text-headline-sm text-on-surface" data-buddy-say="">{{readyLine}}</p>
 <span class="inline-block mt-1 font-body-md text-body-md text-on-surface-variant" data-buddy-sub="">{{plan.title}}</span>
 </div>
 </div>

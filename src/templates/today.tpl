@@ -30,42 +30,37 @@
 <span>{{step.label}}</span>
 </button>
 </section>
-<section class="flex flex-col gap-2">
+<section aria-label="Today" class="flex flex-col gap-2.5" data-today-panel="">
 <h2 class="font-title-lg text-title-lg text-on-surface">Today</h2>
-<button class="grid grid-cols-3 gap-2.5 text-left" data-stats="" type="button" aria-label="Open quick log">
-<span class="bg-surface-container-lowest border-2 border-outline-variant border-b-4 rounded-xl p-2.5 flex flex-col items-center gap-0.5">
-<span class="material-symbols-outlined text-primary-container" data-icon="water_drop" style="font-variation-settings: 'FILL' 1;">water_drop</span>
-<span class="font-title-md text-title-md text-on-surface">{{water}}/8</span>
-<span class="font-label-md text-label-md text-on-surface-variant">Water</span>
-</span>
-<span class="bg-surface-container-lowest border-2 border-outline-variant border-b-4 rounded-xl p-2.5 flex flex-col items-center gap-0.5">
-<span class="material-symbols-outlined text-secondary-container" data-icon="directions_run" style="font-variation-settings: 'FILL' 1;">directions_run</span>
-<span class="font-title-md text-title-md text-on-surface">{{moves}}</span>
-<span class="font-label-md text-label-md text-on-surface-variant">Moves</span>
-</span>
-<span class="bg-surface-container-lowest border-2 border-outline-variant border-b-4 rounded-xl p-2.5 flex flex-col items-center gap-0.5">
-<span class="material-symbols-outlined text-tertiary-container" data-icon="bolt" style="font-variation-settings: 'FILL' 1;">bolt</span>
-<span class="font-title-md text-title-md text-on-surface">{{snacks}}</span>
-<span class="font-label-md text-label-md text-on-surface-variant">Snacks</span>
-</span>
-</button>
-</section>
-<section class="flex flex-col gap-2.5">
-<button class="w-full rounded-xl bg-surface-container-lowest border-2 border-outline-variant border-b-4 p-3.5 flex items-center gap-3 text-left active:translate-y-0.5 active:border-b-2 transition-all duration-150" data-go="desk" type="button">
-<span class="material-symbols-outlined text-primary-container text-[32px]" data-icon="laptop_mac" style="font-variation-settings: 'FILL' 1;">laptop_mac</span>
-<span class="flex-1 flex flex-col"><span class="font-title-md text-title-md text-on-surface">Desk workout</span><span class="font-label-md text-label-md text-on-surface-variant">{{deskLine}}</span></span>
-<span class="material-symbols-outlined text-on-surface-variant" data-icon="chevron_right">chevron_right</span>
-</button>
-<button class="w-full rounded-xl bg-surface-container-lowest border-2 border-outline-variant border-b-4 p-3.5 flex items-center gap-3 text-left active:translate-y-0.5 active:border-b-2 transition-all duration-150" data-go="home" type="button">
-<span class="material-symbols-outlined text-secondary-container text-[32px]" data-icon="home" style="font-variation-settings: 'FILL' 1;">home</span>
-<span class="flex-1 flex flex-col"><span class="font-title-md text-title-md text-on-surface">Home workout</span><span class="font-label-md text-label-md text-on-surface-variant">Full body, phone on the floor</span></span>
-<span class="material-symbols-outlined text-on-surface-variant" data-icon="chevron_right">chevron_right</span>
-</button>
-<a class="w-full rounded-xl bg-secondary-container text-on-secondary-container border-b-4 border-secondary p-3.5 flex items-center gap-3 active:translate-y-0.5 active:border-b-2 transition-all duration-150" data-call="" href="#/call">
-<span class="material-symbols-outlined text-[32px]" data-icon="call" style="font-variation-settings: 'FILL' 1;">call</span>
-<span class="flex-1 flex flex-col"><span class="font-title-md text-title-md">Talk to your buddy</span><span class="font-label-md text-label-md opacity-80">Check in, make a promise</span></span>
-<span class="material-symbols-outlined" data-icon="chevron_right">chevron_right</span>
-</a>
+<div class="bg-surface-container-lowest border-2 border-outline-variant border-b-4 rounded-xl p-3.5 flex items-center gap-3" data-ring="water">
+<span class="w-11 h-11 rounded-full bg-primary-fixed flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-primary" data-icon="water_drop" style="font-variation-settings: 'FILL' 1;">water_drop</span></span>
+<div class="flex-1 min-w-0">
+<p class="font-title-md text-title-md text-on-surface leading-tight">Water <span data-water-count="">{{water}}/8</span></p>
+<div class="mt-1.5 h-2.5 w-full bg-surface-container rounded-full overflow-hidden border border-surface-variant"><div class="h-full bg-primary-container rounded-full" style="width: {{waterPct}}%;"></div></div>
+</div>
+<button class="h-11 px-3 rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg border-b-4 border-primary active:translate-y-0.5 active:border-b-0 transition-all duration-150 flex items-center gap-1 shrink-0" data-add-water="" type="button"><span class="material-symbols-outlined text-[20px]">add</span>Glass</button>
+</div>
+<div class="bg-surface-container-lowest border-2 border-outline-variant border-b-4 rounded-xl p-3.5 flex items-center gap-3" data-ring="move">
+<span class="w-11 h-11 rounded-full bg-secondary-fixed flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-secondary" data-icon="directions_run" style="font-variation-settings: 'FILL' 1;">directions_run</span></span>
+<div class="flex-1 min-w-0">
+<p class="font-title-md text-title-md text-on-surface leading-tight">Move <span class="font-body-md text-body-md text-on-surface-variant">{{moveLine}}</span></p>
+<div class="mt-1.5 h-2.5 w-full bg-surface-container rounded-full overflow-hidden border border-surface-variant"><div class="h-full bg-secondary-container rounded-full" style="width: {{movePct}}%;"></div></div>
+</div>
+</div>
+<div class="bg-surface-container-lowest border-2 border-outline-variant border-b-4 rounded-xl p-3.5 flex items-center gap-3" data-ring="intake">
+<span class="w-11 h-11 rounded-full bg-tertiary-fixed flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-tertiary" data-icon="restaurant" style="font-variation-settings: 'FILL' 1;">restaurant</span></span>
+<div class="flex-1 min-w-0">
+<p class="font-title-md text-title-md text-on-surface leading-tight">Intake</p>
+<p class="font-body-md text-body-md text-on-surface-variant leading-snug">{{intakeLine}}</p>
+<div class="mt-1.5 h-2.5 w-full bg-surface-container rounded-full overflow-hidden border border-surface-variant"><div class="h-full bg-tertiary-fixed-dim rounded-full" style="width: {{intakePct}}%;"></div></div>
+</div>
+<button class="h-11 px-3 rounded-xl bg-surface-container-lowest text-primary font-label-lg text-label-lg border-2 border-outline-variant border-b-4 active:translate-y-0.5 active:border-b-2 transition-all duration-150 flex items-center gap-1 shrink-0" data-snap="" type="button"><span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">photo_camera</span>Snap meal</button>
+</div>
+<div class="bg-surface-container-lowest border-2 border-outline-variant border-b-4 rounded-xl p-3.5 flex items-center gap-3" data-sitting="">
+<span class="w-11 h-11 rounded-full bg-surface-container flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-surface-variant" data-icon="chair" style="font-variation-settings: 'FILL' 1;">chair</span></span>
+<div class="flex-1 min-w-0"><p class="font-title-md text-title-md text-on-surface leading-tight">{{sitMin}} min sitting</p><p class="font-body-md text-body-md text-on-surface-variant leading-snug">{{sitNote}}</p></div>
+<button class="h-11 px-3 rounded-xl bg-secondary-container text-on-secondary-container font-label-lg text-label-lg border-b-4 border-secondary active:translate-y-0.5 active:border-b-0 transition-all duration-150 flex items-center gap-1 shrink-0" data-go="desk" type="button"><span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">accessibility_new</span>Stand up now</button>
+</div>
 </section>
 </main>
 {{{tabbar}}}

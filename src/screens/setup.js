@@ -9,6 +9,7 @@ import { openCamera, stopCamera } from "../camera.js";
 import { getPoseEstimator } from "../pose/estimator.js";
 import { drawSkeleton } from "../pose/skeleton.js";
 import { visible, LM } from "../pose/geometry.js";
+import { EXERCISES } from "../reps/exercises.js";
 import { buildPlan } from "../plan/plan.js";
 import { showPermission } from "../ui/permission.js";
 
@@ -22,6 +23,15 @@ const COPY = {
   },
 };
 
+/** The 1-minute desk snack: two easy moves with short targets. */
+export function quickPlan() {
+  const exercises = [
+    { id: "shrug", label: EXERCISES.shrug.label, target: 3 },
+    { id: "neckTilt", label: EXERCISES.neckTilt.label, target: 3 },
+  ];
+  return { mode: "desk", title: "1-min desk snack", exercises, seconds: exercises.reduce((s, e) => s + e.target * 3 + 10, 0), reason: "A quick loosen-up after sitting.", safetyNote: null };
+}
+
 export function render(app, params) {
   const mode = params.mode === "home" ? "home" : "desk";
   const copy = COPY[mode];
@@ -32,7 +42,7 @@ export function render(app, params) {
   let keepStream = false;
 
   view(app, mode === "desk" ? deskTpl : homeTpl, { energy_sleepy: false, energy_okay: true, energy_pumped: false });
-  $("[data-back]", app).onclick = () => (location.hash = "#/today");
+  $("[data-back]", app).onclick = () => (location.hash = params.from === "hub" ? "#/coach-hub" : "#/today");
   $$("[data-energy]", app).forEach(
     (b) =>
       (b.onclick = () => {
@@ -69,14 +79,18 @@ export function render(app, params) {
   const anywayTimer = setTimeout(() => $("[data-anyway]", app)?.classList.remove("hidden"), 8000);
   $("[data-anyway]", app).onclick = () => ready.onclick();
 
+  // quick=1: a 1-minute desk snack (2 easy moves), starts by itself once the camera is ready.
+  const quick = mode === "desk" && params.quick === "1";
+  const makePlan = (s) => (quick ? quickPlan() : buildPlan(s.profile, { mode, energy, minutesSitting: store.minutesSitting(), history: s.history }));
+  if (quick) {
+    $$("section", app).forEach((el) => el.classList.add("hidden"));
+    $("[data-hint]", app).textContent = "1-minute desk snack. Starting in a moment...";
+  }
+  let autoTimer = 0;
+
   ready.onclick = () => {
-    const s = store.get();
-    store.runtime.plan = buildPlan(s.profile, {
-      mode,
-      energy,
-      minutesSitting: store.minutesSitting(),
-      history: s.history,
-    });
+    clearTimeout(autoTimer);
+    store.runtime.plan = makePlan(store.get());
     store.runtime.stream = stream;
     keepStream = true;
     location.hash = "#/workout";
@@ -98,7 +112,7 @@ export function render(app, params) {
           label: "Do it without camera",
           icon: "timer",
           onClick: () => {
-            store.runtime.plan = buildPlan(store.get().profile, { mode, energy, minutesSitting: store.minutesSitting(), history: store.get().history });
+            store.runtime.plan = makePlan(store.get());
             store.runtime.noCamera = true;
             location.hash = "#/workout";
           },
@@ -114,8 +128,10 @@ export function render(app, params) {
       console.error(err);
       $("[data-hint]", app).textContent = "Pose model failed to load. You can still start; reps may not count.";
       setReady(true);
+      if (quick) autoTimer = setTimeout(() => ready.onclick(), 1200);
       return;
     }
+    if (quick) autoTimer = setTimeout(() => ready.onclick(), 2500);
     const ctx = canvas.getContext("2d");
     const loop = () => {
       if (video.readyState >= 2) {

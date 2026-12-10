@@ -54,7 +54,7 @@
 <img alt="Your buddy" class="w-full h-full object-cover" src="{{photo}}"/>
 </div>
 <div class="min-w-0 flex-1 bg-surface-container-low text-on-surface rounded-2xl rounded-bl-sm px-3 py-1.5 border-2 border-surface-variant">
-<p class="text-xs font-extrabold leading-snug truncate" data-buddy-say="">Ready, {{name}}?</p>
+<p class="text-xs font-extrabold leading-snug truncate" data-buddy-say="">{{readyLine}}</p>
 </div>
 </div>
 <div class="flex-1 min-h-0 overflow-y-auto space-y-2" data-list=""></div>

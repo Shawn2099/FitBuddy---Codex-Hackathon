@@ -71,7 +71,8 @@ await step("03-goal", async () => {
 });
 await step("04-today", async () => {
   await page.locator("[data-next-step]").waitFor();
-  await page.getByText("Desk workout").waitFor();
+  await page.getByText("Stand up now").waitFor();
+  await page.locator("[data-add-water]").waitFor();
 });
 await step("05-quicklog", async () => {
   await page.locator("[data-buddy]").first().click();
@@ -80,14 +81,11 @@ await step("05-quicklog", async () => {
   await page.getByRole("button", { name: "Close Quick Log" }).click();
 });
 await step("06-setup", async () => {
-  await page.locator("[data-go=desk]").click();
-  await page.getByText("Sit facing your laptop").waitFor();
-  await page.getByRole("button", { name: "Sleepy" }).click();
+  await page.locator("[data-go=desk]").click(); // Stand up now: quick 1-min snack
+  await page.waitForURL(/setup\?mode=desk&quick=1/);
 });
 await step("07-workout", async () => {
-  // The fake camera shows no person, so use the "Start anyway" fallback.
-  await page.getByRole("button", { name: "Start anyway" }).waitFor({ timeout: 15000 });
-  await page.getByRole("button", { name: "Start anyway" }).dispatchEvent("click");
+  // The quick snack starts by itself once the camera is ready.
   await page.getByText("Up next").waitFor();
   await page.waitForTimeout(5000);
 });
@@ -97,7 +95,8 @@ await step("08-summary", async () => {
 });
 await step("09-day", async () => {
   await page.goto(`${base}/#/day`);
-  await page.getByText("Your day with Buddy").waitFor();
+  await page.getByRole("heading", { name: "Progress" }).waitFor();
+  await page.locator("[data-week-trend]").waitFor();
 });
 await step("10-profile", async () => {
   await page.goto(`${base}/#/profile`);
@@ -117,6 +116,19 @@ await step("13-buddy", async () => {
   await page.getByText("Call my buddy now").waitFor();
   await page.locator("[data-promises]").waitFor();
   await page.locator("[data-partner]").waitFor();
+});
+
+await step("14-coach-hub", async () => {
+  await page.goto(`${base}/#/today`);
+  await page.locator('[data-tab="coach"]').click();
+  await page.getByText("Office workout").waitFor();
+  await page.locator('[data-hub="games"]').click();
+  await page.getByText("Pick your game").waitFor();
+  await page.locator("[data-close]").first().click();
+  await page.getByText("Office workout").waitFor();
+  await page.locator('[data-hub="desk"]').click();
+  await page.locator("[data-back]").click();
+  await page.getByText("Office workout").waitFor();
 });
 
 await browser.close();

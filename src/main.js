@@ -3,6 +3,7 @@ import * as store from "./store.js";
 import { sfx } from "./audio/sfx.js";
 import { startSittingClock } from "./desk/sitting.js";
 import { registerServiceWorker } from "./notify.js";
+import "./push-state.js"; // always-on buddy: keeps the server nudge state fresh
 import { initSync } from "./sync.js";
 import "./demo.js"; // ?demo=1 loads demo data
 import { initPartner } from "./partner.js";
@@ -23,6 +24,7 @@ const routes = {
   snap: () => import("./screens/snap.js"),
   future: () => import("./screens/future.js"),
   buddy: () => import("./screens/buddy.js"),
+  "coach-hub": () => import("./screens/coachhub.js"),
   coach: () => import("./screens/coach.js"),
   drill: () => import("./screens/drill.js"),
 };

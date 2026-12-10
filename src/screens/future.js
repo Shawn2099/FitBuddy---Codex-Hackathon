@@ -17,7 +17,7 @@ const chipClass = (on) =>
   }`;
 
 export function render(app) {
-  view(app, tpl, { tabbar: tabBar("day") });
+  view(app, tpl, { tabbar: tabBar("buddy") });
   const q = (s) => $(s, app);
   let alive = true;
   let stream = null;
@@ -165,7 +165,7 @@ export function render(app) {
   q("[data-snap]").onclick = snap;
   q("[data-again]").onclick = generate;
   q("[data-share]").onclick = share;
-  for (const b of app.querySelectorAll("[data-close]")) b.onclick = () => (location.hash = "#/day");
+  for (const b of app.querySelectorAll("[data-close]")) b.onclick = () => (history.length > 1 ? history.back() : (location.hash = "#/buddy"));
   paint();
 
   // Load the saved picture in the background so the screen shows instantly and cleanup is registered at once.
