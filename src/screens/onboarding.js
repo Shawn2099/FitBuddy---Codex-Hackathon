@@ -122,13 +122,21 @@ export function render(app) {
     const video = $("[data-video]", app);
     const msg = $("[data-cam-msg]", app);
     const snap = $("[data-snap]", app);
+    snap.disabled = true;
+    snap.classList.add("opacity-50");
     try {
-      stream = await openCamera(video, "user");
+      const pendingStream = await openCamera(video, "user");
+      if (step !== 1 || !video.isConnected) {
+        stopCamera(pendingStream);
+        return;
+      }
+      stream = pendingStream;
+      snap.disabled = false;
+      snap.classList.remove("opacity-50");
       $$("[data-cam-guide]", app).forEach((g) => g.classList.add("opacity-60"));
     } catch {
+      if (step !== 1 || !video.isConnected) return;
       msg.textContent = "Camera off · skip for now";
-      snap.disabled = true;
-      snap.classList.add("opacity-50");
       return;
     }
     snap.onclick = async () => {
