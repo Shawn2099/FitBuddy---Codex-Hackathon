@@ -1,0 +1,15 @@
+{
+  "name": "FitBuddy",
+  "short_name": "FitBuddy",
+  "description": "Tiny desk workouts and home workouts, coached by your own wobble-head buddy.",
+  "start_url": "/#/today",
+  "display": "standalone",
+  "background_color": "#f7f5ef",
+  "theme_color": "#0fb5a3",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

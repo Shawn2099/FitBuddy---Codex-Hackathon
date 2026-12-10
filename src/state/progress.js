@@ -100,8 +100,9 @@ export function completeSession(state, session, now = new Date()) {
     ...day,
     reps: day.reps + reps,
     cleanReps: day.cleanReps + clean,
-    sessions: day.sessions + 1,
-    deskBreaks: day.deskBreaks + (session.mode === "desk" ? 1 : 0),
+    // Only sessions with at least one rep count as a session or a sitting break.
+    sessions: day.sessions + (reps > 0 ? 1 : 0),
+    deskBreaks: day.deskBreaks + (session.mode === "desk" && reps > 0 ? 1 : 0),
     timeline: [...day.timeline, { t: new Date(now).getTime(), kind: `session:${session.mode}`, reps }],
     xp: day.xp + xpGain,
   };

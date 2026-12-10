@@ -1,0 +1,142 @@
+@import "tailwindcss";
+@import "@fontsource/lexend/400.css";
+@import "@fontsource/lexend/600.css";
+@import "@fontsource/lexend/800.css";
+@import "material-symbols/outlined.css";
+
+/* FitBuddy Playful tokens (from the Stitch design system in design/stitch). */
+@theme {
+  --font-sans: "Lexend", system-ui, sans-serif;
+  --color-teal: #0fb5a3;
+  --color-teal-dark: #0b8c7e;
+  --color-teal-deep: #006b5f;
+  --color-teal-soft: #c9f5ee;
+  --color-marigold: #ff8a1f;
+  --color-marigold-dark: #d96f0c;
+  --color-marigold-soft: #ffdcc5;
+  --color-gold: #f6c445;
+  --color-gold-dark: #c89b1a;
+  --color-gold-soft: #fff1c9;
+  --color-heart: #ff5a5f;
+  --color-good: #2ecc71;
+  --color-cream: #f7f5ef;
+  --color-line: #e5e1d8;
+  --color-ink: #2b2d42;
+  --color-muted: #6b7080;
+}
+
+html,
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.material-symbols-outlined {
+  font-variation-settings: "FILL" 1, "wght" 500;
+  line-height: 1;
+}
+
+/* Chunky 3D buttons: solid fill, darker 4px bottom edge, press moves down. */
+@utility btn {
+  @apply flex h-14 w-full items-center justify-center gap-2 rounded-2xl border-b-4 font-semibold tracking-wide uppercase transition-all duration-100 select-none active:translate-y-1 active:border-b-0 disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn border-teal-dark bg-teal text-white;
+}
+@utility btn-secondary {
+  @apply btn border-marigold-dark bg-marigold text-white;
+}
+@utility btn-ghost {
+  @apply btn border-2 border-b-4 border-line bg-white text-ink;
+}
+@utility card {
+  @apply rounded-3xl border-2 border-b-4 border-line bg-white;
+}
+@utility chip {
+  @apply inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm font-semibold;
+}
+@utility choice {
+  @apply card flex cursor-pointer items-center gap-2 px-4 py-3 font-semibold transition-colors;
+  &[aria-pressed="true"] {
+    @apply border-teal bg-teal-soft text-teal-deep;
+  }
+}
+@utility screen {
+  @apply mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pt-4 pb-28;
+}
+@utility speech {
+  @apply relative rounded-2xl border-2 border-line bg-white px-4 py-3 font-semibold;
+}
+
+/* Wobble-head buddy */
+.buddy {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+.buddy-head {
+  position: relative;
+  z-index: 1;
+  border-radius: 9999px;
+  border: 4px solid var(--color-teal);
+  background: var(--color-teal-soft);
+  overflow: hidden;
+  transform-origin: 50% 95%;
+  will-change: transform;
+}
+.buddy-head img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.buddy-idle .buddy-head {
+  animation: idle-wobble 3.2s ease-in-out infinite;
+}
+@keyframes idle-wobble {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes pop-in {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.pop-in {
+  animation: pop-in 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes rep-pulse {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.rep-pulse {
+  animation: rep-pulse 0.35s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .buddy-idle .buddy-head,
+  .pop-in,
+  .rep-pulse {
+    animation: none;
+  }
+}
