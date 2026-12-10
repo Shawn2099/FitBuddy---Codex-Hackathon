@@ -12,6 +12,8 @@ cp .env.example .env      # add OPENAI_API_KEY to turn on the GPT-Live voice coa
 npm run dev               # http://localhost:3000
 ```
 
+Or double-click **FitBuddy** on the Desktop (runs `./start.sh`): it starts the server in a terminal window and opens the browser. Close that window to stop it.
+
 Without a key, the coach speaks local Manglish lines with the browser's speech synthesis.
 
 ## Open it on the phone (home mode)
