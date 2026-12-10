@@ -8,8 +8,11 @@ import qrcode from "qrcode-terminal";
 import { lanAddresses, lanCert } from "./lan.js";
 import aiRouter from "./server/ai.js";
 import syncRouter from "./server/sync.js";
+import { partnerApi, partnerPage } from "./server/partner.js";
 import { announce, createMcpRouter, loadToken } from "./server/mcp.js";
 import memoryRouter from "./server/memory.js";
+import gate from "./server/gate.js";
+import { createPushRouter, startScheduler } from "./server/push.js";
 
 if (fs.existsSync(".env")) process.loadEnvFile(".env");
 
@@ -107,14 +110,19 @@ export function coachInstructions({ name, language, mode = "workout", context = 
 }
 
 const app = express();
+app.use(gate); // PIN gate for tunnelled requests; must stay first
 app.use("/api/ai", express.json({ limit: "8mb" }), aiRouter);
 app.use("/api/memory", express.json({ limit: "256kb" }), memoryRouter);
 // ChatGPT app: MCP at /mcp/<secret token> (server/mcp.js) and browser<->server data sync (server/sync.js).
 const mcpToken = loadToken();
 app.use("/mcp", createMcpRouter(mcpToken));
 app.use("/api/sync", syncRouter);
+app.use("/p", partnerPage);
+app.use("/api/partner", partnerApi);
 if (process.env.NODE_ENV !== "test") setTimeout(() => announce(mcpToken, PORT), 800);
 app.use(express.json({ limit: "64kb" }));
+app.use("/api/push", createPushRouter());
+if (process.env.NODE_ENV !== "test") startScheduler();
 
 app.get("/api/health", (_req, res) => {
   res.json({ ok: true, voice: Boolean(process.env.OPENAI_API_KEY) });

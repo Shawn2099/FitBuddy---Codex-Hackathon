@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0FB5A3">
+<title>FitBuddy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#0FB5A3;--teal-d:#0B8C7E;--gold:#FFB020;--gold-d:#D98E00;--ink:#1f2a2e;--muted:#5b6b70;--line:#d8e3e1;--bg:#f4faf9;--red:#e5484d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Lexend,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:460px;margin:0 auto;padding:0 16px 40px}
+header{background:var(--teal);margin:0 -16px;padding:22px 16px 56px;color:#fff;text-align:center}
+.face{width:84px;height:84px;margin:0 auto 8px;border-radius:50%;background:#fff;border:4px solid #fff;box-shadow:0 0 0 3px var(--teal-d);overflow:hidden;animation:wob 3s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){.face{animation:none}}
+h1{font-size:21px;font-weight:800;margin:0;letter-spacing:-.01em}
+.sub{font-size:13px;opacity:.9;margin-top:2px}
+.card{background:#fff;border:2px solid var(--line);border-bottom-width:4px;border-radius:20px;padding:16px;margin-top:14px}
+.pull{margin-top:-34px}
+.row{display:flex;gap:12px;align-items:center}
+.streak{flex:1;text-align:center}
+.big{font-size:40px;font-weight:800;line-height:1}
+.lbl{font-size:12px;color:var(--muted);font-weight:600;margin-top:4px}
+.ring{position:relative;width:96px;height:96px;flex:none}
+.ring svg{width:96px;height:96px;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:18px;font-weight:800}
+.ring small{display:block;font-size:10px;color:var(--muted);font-weight:600;text-align:center}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.stat{background:var(--bg);border-radius:14px;padding:10px;text-align:center}
+.stat b{font-size:22px;display:block}
+h2{font-size:15px;margin:0 0 10px;font-weight:800}
+ul{list-style:none;margin:0;padding:0}
+li.p{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+li.p:first-child{border-top:0}
+.dot{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:#fff;background:var(--gold);margin-top:1px}
+.kept .dot{background:var(--teal)}.broken .dot{background:var(--red)}
+.p .due{font-size:12px;color:var(--muted)}
+.p.kept .t{text-decoration:line-through;color:var(--muted)}
+.tag{margin-left:auto;flex:none;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;background:#fff3d6;color:#8a5a00}
+.kept .tag{background:#d9f5f1;color:var(--teal-d)}.broken .tag{background:#fde4e5;color:#a3262b}
+.empty{color:var(--muted);font-size:14px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:inherit;font-weight:800;font-size:15px;border:0;border-radius:14px;padding:13px 8px;cursor:pointer;color:#fff;touch-action:manipulation}
+button:active{transform:translateY(2px)}
+.nudge{background:var(--gold);box-shadow:0 4px 0 var(--gold-d)}.nudge:active{box-shadow:0 2px 0 var(--gold-d)}
+.cheer{background:var(--teal);box-shadow:0 4px 0 var(--teal-d)}.cheer:active{box-shadow:0 2px 0 var(--teal-d)}
+.send{background:var(--ink);box-shadow:0 4px 0 #000;width:100%;margin-top:10px}
+button:disabled{opacity:.55}
+label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:12px 0 4px}
+input{font:inherit;width:100%;border:2px solid var(--line);border-radius:12px;padding:11px 12px;font-size:16px;color:var(--ink);background:#fff}
+input:focus{outline:3px solid #0FB5A355;border-color:var(--teal)}
+.count{float:right;font-weight:400}
+#msg{min-height:20px;text-align:center;font-size:14px;font-weight:600;margin-top:12px;color:var(--teal-d)}
+#msg.err{color:var(--red)}
+footer{text-align:center;font-size:12px;color:var(--muted);margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="face" aria-hidden="true">
+    <svg viewBox="0 0 100 100" width="100%" height="100%"><rect width="100" height="100" fill="#ffd9b0"/><circle cx="35" cy="48" r="6" fill="#2b2d42"/><circle cx="65" cy="48" r="6" fill="#2b2d42"/><path d="M33 66Q50 82 67 66" stroke="#2b2d42" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M0 24Q50-8 100 24L100 0L0 0Z" fill="#2b2d42"/></svg>
+  </div>
+  <h1 id="title">FitBuddy</h1>
+  <div class="sub">You're their accountability partner</div>
+</header>
+
+<section class="card pull" aria-live="polite">
+  <div class="row">
+    <div class="streak"><div class="big"><span id="streak">0</span>&#128293;</div><div class="lbl">day streak</div></div>
+    <div class="ring" role="img" id="ringLabel" aria-label="Water today">
+      <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#e1efed" stroke-width="10"/><circle id="arc" cx="50" cy="50" r="42" fill="none" stroke="#0FB5A3" stroke-width="10" stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="263.9" style="transition:stroke-dashoffset .6s"/></svg>
+      <b><span id="water">0/8<small>water</small></span></b>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="workouts">0</b><span class="lbl">workouts today</span></div>
+    <div class="stat"><b id="reps">0</b><span class="lbl">reps today</span></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Promises</h2>
+  <ul id="promises"><li class="empty">Loading...</li></ul>
+</section>
+
+<section class="card">
+  <h2>Give them a push</h2>
+  <div class="btns">
+    <button class="nudge" id="nudge" type="button">&#128074; Nudge</button>
+    <button class="cheer" id="cheer" type="button">&#127881; Cheer</button>
+  </div>
+  <label for="from">Your name</label>
+  <input id="from" maxlength="24" autocomplete="given-name" placeholder="e.g. Arjun">
+  <label for="text">Or say something <span class="count" id="count">0/80</span></label>
+  <input id="text" maxlength="80" placeholder="Get up and do those squats, macha!">
+  <button class="send" id="send" type="button">Send message</button>
+  <div id="msg" role="status"></div>
+</section>
+
+<footer id="updated">&nbsp;</footer>
+</main>
+<script>
+(function(){
+  var token = location.pathname.replace(/\/+$/,"").split("/").pop();
+  var base = "/api/partner/" + encodeURIComponent(token);
+  var $ = function(id){return document.getElementById(id)};
+  var from = $("from");
+  try{ from.value = localStorage.getItem("fitbuddy:partnerName") || ""; }catch(e){}
+
+  function ago(ms){
+    if(!ms) return "Waiting for their first sync";
+    var s = Math.max(0, Math.round((Date.now()-ms)/1000));
+    if(s < 45) return "Updated just now";
+    if(s < 3600) return "Updated " + Math.round(s/60) + " min ago";
+    if(s < 86400) return "Updated " + Math.round(s/3600) + " h ago";
+    return "Updated " + Math.round(s/86400) + " d ago";
+  }
+  function dueText(iso){
+    var d = new Date(iso); if(isNaN(d)) return "";
+    var today = new Date().toDateString() === d.toDateString();
+    var t = d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
+    return "Due " + (today ? "" : d.toLocaleDateString([], {weekday:"short"}) + " ") + t;
+  }
+  function render(s){
+    var name = (s.name || "").trim();
+    $("title").textContent = name ? name + "’s FitBuddy" : "FitBuddy";
+    document.title = $("title").textContent;
+    $("streak").textContent = s.streak;
+    var goal = s.waterGoal || 8;
+    $("water").firstChild.nodeValue = s.water + "/" + goal;
+    $("arc").style.strokeDashoffset = String(263.9 * (1 - Math.min(1, s.water / goal)));
+    $("ringLabel").setAttribute("aria-label", "Water today " + s.water + " of " + goal);
+    $("workouts").textContent = s.workouts;
+    $("reps").textContent = s.reps;
+    var ul = $("promises"); ul.textContent = "";
+    if(!s.promises.length){
+      var e = document.createElement("li"); e.className = "empty"; e.textContent = "No promises right now."; ul.appendChild(e);
+    }
+    s.promises.forEach(function(p){
+      var overdue = p.status === "open" && Date.parse(p.due) < Date.now();
+      var li = document.createElement("li"); li.className = "p " + p.status;
+      var dot = document.createElement("span"); dot.className = "dot"; dot.textContent = p.status === "kept" ? "✓" : p.status === "broken" ? "×" : "•";
+      var box = document.createElement("div");
+      var t = document.createElement("div"); t.className = "t"; t.textContent = p.text;
+      var d = document.createElement("div"); d.className = "due"; d.textContent = dueText(p.due);
+      box.appendChild(t); box.appendChild(d);
+      var tag = document.createElement("span"); tag.className = "tag";
+      tag.textContent = p.status === "kept" ? "Kept" : p.status === "broken" ? "Missed" : overdue ? "Overdue" : "Open";
+      li.appendChild(dot); li.appendChild(box); li.appendChild(tag); ul.appendChild(li);
+    });
+    $("updated").textContent = ago(s.updatedAt);
+  }
+  function gone(){
+    document.body.innerHTML = '<main style="text-align:center;padding-top:20vh"><div style="font-size:60px">&#128564;</div><h1 style="color:#1f2a2e">This link has stopped sharing</h1><p style="color:#5b6b70">Ask your friend for a fresh FitBuddy link.</p></main>';
+  }
+  var timer;
+  function poll(){
+    fetch(base + "/status", {cache:"no-store"}).then(function(r){
+      if(r.status === 404){ clearInterval(timer); return gone(); }
+      return r.json().then(render);
+    }).catch(function(){});
+  }
+  poll(); timer = setInterval(function(){ if(!document.hidden) poll(); }, 20000);
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) poll(); });
+
+  function say(text, err){ var m = $("msg"); m.textContent = text; m.className = err ? "err" : ""; }
+  function send(kind, text){
+    var name = from.value.trim();
+    if(!name){ say("Add your name first so they know who it is", true); from.focus(); return; }
+    try{ localStorage.setItem("fitbuddy:partnerName", name); }catch(e){}
+    var btns = document.querySelectorAll("button"); btns.forEach(function(b){ b.disabled = true; });
+    fetch(base + "/nudge", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({from:name, kind:kind, text:text})})
+      .then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
+      .then(function(x){
+        if(x.ok){ say(kind === "cheer" ? "Cheer sent 🎉" : kind === "nudge" ? "Nudge sent 👊" : "Message sent 💬"); if(kind === "message"){ $("text").value = ""; $("count").textContent = "0/80"; } }
+        else say(x.j.error || "Couldn't send. Try again.", true);
+      })
+      .catch(function(){ say("Couldn't send. Check your connection.", true); })
+      .then(function(){ btns.forEach(function(b){ b.disabled = false; }); });
+  }
+  $("nudge").onclick = function(){ send("nudge", ""); };
+  $("cheer").onclick = function(){ send("cheer", ""); };
+  $("send").onclick = function(){
+    var t = $("text").value.trim();
+    if(!t){ say("Type a short message first", true); $("text").focus(); return; }
+    send("message", t);
+  };
+  $("text").oninput = function(){ $("count").textContent = this.value.length + "/80"; };
+})();
+</script>
+</body>
+</html>

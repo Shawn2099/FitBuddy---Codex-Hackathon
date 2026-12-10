@@ -4,6 +4,8 @@ import { sfx } from "./audio/sfx.js";
 import { startSittingClock } from "./desk/sitting.js";
 import { registerServiceWorker } from "./notify.js";
 import { initSync } from "./sync.js";
+import "./demo.js"; // ?demo=1 loads demo data
+import { initPartner } from "./partner.js";
 
 const routes = {
   onboarding: () => import("./screens/onboarding.js"),
@@ -18,6 +20,7 @@ const routes = {
   help: () => import("./screens/help.js"),
   call: () => import("./screens/call.js"),
   snap: () => import("./screens/snap.js"),
+  future: () => import("./screens/future.js"),
 };
 
 let cleanup = null;
@@ -55,3 +58,4 @@ render();
 startSittingClock();
 registerServiceWorker();
 initSync();
+initPartner();
