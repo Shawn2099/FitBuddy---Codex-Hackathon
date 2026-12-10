@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>FitBuddy - Level Up!</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-primary-fixed-variant": "#006359",
+            "on-background": "#2e2f2b",
+            "surface-tint": "#00675c",
+            "on-tertiary-container": "#5b4400",
+            "on-primary": "#c0fff3",
+            "secondary": "#904800",
+            "error-container": "#fb5151",
+            "tertiary-container": "#fdcb4b",
+            "surface-container-highest": "#deddd6",
+            "on-primary-fixed": "#00443c",
+            "on-error": "#ffefee",
+            "primary-dim": "#005a50",
+            "surface-dim": "#d5d5cd",
+            "secondary-fixed": "#ffc69f",
+            "on-error-container": "#570008",
+            "surface-container-high": "#e4e3db",
+            "background": "#f8f6f0",
+            "error": "#b31b25",
+            "primary": "#00675c",
+            "surface-variant": "#deddd6",
+            "inverse-surface": "#0e0f0b",
+            "on-primary-container": "#00594f",
+            "on-tertiary": "#fff1da",
+            "secondary-fixed-dim": "#ffb37c",
+            "tertiary-fixed": "#fdcb4b",
+            "primary-fixed": "#6bf2de",
+            "on-secondary-container": "#723800",
+            "on-tertiary-fixed": "#433200",
+            "surface": "#f8f6f0",
+            "surface-container-lowest": "#ffffff",
+            "primary-fixed-dim": "#5be4d0",
+            "secondary-dim": "#7e3e00",
+            "surface-bright": "#f8f6f0",
+            "tertiary-dim": "#654c00",
+            "tertiary-fixed-dim": "#eebd3e",
+            "outline-variant": "#aeada8",
+            "inverse-on-surface": "#9e9d98",
+            "inverse-primary": "#78feea",
+            "tertiary": "#745700",
+            "on-secondary-fixed-variant": "#7f3f00",
+            "on-surface": "#2e2f2b",
+            "on-secondary": "#fff0e8",
+            "surface-container-low": "#f2f1ea",
+            "on-secondary-fixed": "#552800",
+            "on-tertiary-fixed-variant": "#664d00",
+            "surface-container": "#eae8e1",
+            "secondary-container": "#ffc69f",
+            "error-dim": "#9f0519",
+            "primary-container": "#6bf2de",
+            "outline": "#777772",
+            "on-surface-variant": "#5c5c57"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Lexend"
+            ],
+            "display": [
+              "Lexend"
+            ],
+            "body": [
+              "Lexend"
+            ],
+            "label": [
+              "Lexend"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Lexend', sans-serif;
+    }
+    @keyframes confetti-fall {
+      0% { transform: translateY(-16px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(110px) rotate(320deg); opacity: 0; }
+    }
+    @keyframes buddy-bounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-10px) scale(1.03); }
+    }
+    .confetti-piece {
+      animation: confetti-fall 2.8s ease-in-out infinite;
+    }
+    .buddy-bounce {
+      animation: buddy-bounce 1.8s ease-in-out infinite;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen flex justify-center">
+<main class="w-full max-w-[412px] min-h-screen bg-background relative overflow-hidden flex flex-col justify-between px-5 pt-6 pb-8">
+<!-- 1. Festive Confetti Across Top -->
+<div aria-hidden="true" class="pointer-events-none absolute top-0 left-0 w-full h-36 overflow-hidden z-0">
+<span class="confetti-piece absolute top-2 left-[8%] w-3 h-3 rounded-sm bg-tertiary-container" style="animation-delay: 0s;"></span>
+<span class="confetti-piece absolute top-4 left-[18%] w-2.5 h-4 rounded-full bg-primary-container" style="animation-delay: 0.4s;"></span>
+<span class="confetti-piece absolute top-1 left-[29%] w-3 h-3 rotate-45 bg-secondary-container" style="animation-delay: 0.8s;"></span>
+<span class="confetti-piece absolute top-5 left-[42%] w-2.5 h-2.5 rounded-full bg-tertiary-fixed-dim" style="animation-delay: 0.2s;"></span>
+<span class="confetti-piece absolute top-2 left-[55%] w-3.5 h-2 rounded-sm bg-primary" style="animation-delay: 0.6s;"></span>
+<span class="confetti-piece absolute top-4 left-[68%] w-3 h-3 rounded-full bg-secondary-fixed-dim" style="animation-delay: 1s;"></span>
+<span class="confetti-piece absolute top-1 left-[80%] w-2.5 h-3.5 rounded-sm bg-tertiary-container" style="animation-delay: 0.3s;"></span>
+<span class="confetti-piece absolute top-5 left-[90%] w-3 h-3 rotate-12 bg-primary-container" style="animation-delay: 0.7s;"></span>
+</div>
+<!-- Top & Middle Content -->
+<div class="relative z-10 flex flex-col items-center gap-5">
+<!-- 2. Header Badge & Title -->
+<div class="flex flex-col items-center text-center gap-1.5 mt-2">
+<span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-tertiary-container text-on-tertiary-container font-label font-extrabold text-xs tracking-wide border-2 border-tertiary-fixed-dim">
+<span class="material-symbols-outlined text-base" style="font-variation-settings: 'FILL' 1;">celebration</span>
+          WORKOUT COMPLETE
+        </span>
+<h1 class="font-headline font-black text-3xl text-primary tracking-tight">
+          LEVEL UP!
+        </h1>
+</div>
+<!-- 3. Centerpiece: FitBuddy Wobble-Head Mascot -->
+<div class="flex flex-col items-center text-center">
+<div class="relative buddy-bounce">
+<div class="w-40 h-40 rounded-full bg-primary-container/50 border-4 border-tertiary-container flex items-center justify-center overflow-hidden shadow-sm">
+<img class="w-full h-full object-cover" data-alt="A playful 2D cartoon-meets-photo wobble-head fitness mascot in a bright coconut-cream studio setting. A cheerful person's circular cutout smiling face sits on a tiny cartoon body wearing a backwater-teal athletic jersey, jumping joyfully with arms raised and a shiny kasavu-gold crown on top of the head. Crisp bold outlines, vibrant teal, marigold, and gold accents, light mode aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAL7F1QkbTccjtu2NAN7jSoy7UQ4jv0kRAPU78-S3g1FELKZOvQF8Er5ceRXqhUABRRuGqxxCpsJbB_b_BDTBs6rUg-GYQ7ZXZGlbD0c7Jfy3mpP9UKRD8VociQEprN1QMLK0VUg45aLDm5BeaZSFFRgU_LpVIBF6B9WYduYbDiTn1_WPLk1Gg-UI4b_cZZ57bZ84F0PflGru1XMHQzTWdythAhq7B18HB4DaBPbM2EketjKNAJkgWfiEgqyLfHxt0"/>
+</div>
+<div class="absolute -top-2 -right-1 w-10 h-10 rounded-full bg-tertiary-container border-2 border-tertiary-fixed-dim flex items-center justify-center text-on-tertiary-container">
+<span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">workspace_premium</span>
+</div>
+</div>
+<p class="mt-3 font-headline font-black text-2xl text-on-surface tracking-tight">
+          LEVEL 4!
+        </p>
+<p class="font-body font-bold text-base text-secondary">
+          Poli! Adipoli!
+        </p>
+</div>
+<!-- 4. Three Stat Cards in a Row -->
+<div class="w-full grid grid-cols-3 gap-2.5">
+<!-- XP +120 -->
+<div class="bg-surface-container-lowest rounded-2xl border-2 border-outline-variant border-b-4 p-3 flex flex-col items-center text-center gap-1">
+<span class="material-symbols-outlined text-2xl text-tertiary-dim" style="font-variation-settings: 'FILL' 1;">diamond</span>
+<span class="font-headline font-extrabold text-base text-on-surface leading-tight">+120</span>
+<span class="font-label font-bold text-xs text-on-surface-variant">XP</span>
+</div>
+<!-- Reps 24 -->
+<div class="bg-surface-container-lowest rounded-2xl border-2 border-outline-variant border-b-4 p-3 flex flex-col items-center text-center gap-1">
+<span class="material-symbols-outlined text-2xl text-primary" style="font-variation-settings: 'FILL' 1;">fitness_center</span>
+<span class="font-headline font-extrabold text-base text-on-surface leading-tight">24</span>
+<span class="font-label font-bold text-xs text-on-surface-variant">Reps</span>
+</div>
+<!-- Form 82% clean -->
+<div class="bg-surface-container-lowest rounded-2xl border-2 border-outline-variant border-b-4 p-3 flex flex-col items-center text-center gap-1">
+<span class="material-symbols-outlined text-2xl text-primary" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="font-headline font-extrabold text-base text-on-surface leading-tight">82%</span>
+<span class="font-label font-bold text-xs text-on-surface-variant">Form clean</span>
+</div>
+</div>
+<!-- 5. Streak Flame Card -->
+<div class="w-full bg-surface-container-lowest rounded-2xl border-2 border-outline-variant border-b-4 p-4 flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<div class="w-10 h-10 rounded-xl bg-secondary-container flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+</div>
+<div>
+<p class="font-headline font-extrabold text-base text-on-surface leading-tight">6 day streak!</p>
+<p class="font-body font-medium text-xs text-on-surface-variant">Keep the rhythm going</p>
+</div>
+</div>
+</div>
+<!-- Week Dots M T W T F S S -->
+<div class="grid grid-cols-7 gap-1.5 pt-1">
+<div class="flex flex-col items-center gap-1">
+<span class="w-8 h-8 rounded-full bg-secondary-container text-secondary font-label font-extrabold text-xs flex items-center justify-center border-2 border-secondary-fixed-dim">M</span>
+</div>
+<div class="flex flex-col items-center gap-1">
+<span class="w-8 h-8 rounded-full bg-secondary-container text-secondary font-label font-extrabold text-xs flex items-center justify-center border-2 border-secondary-fixed-dim">T</span>
+</div>
+<div class="flex flex-col items-center gap-1">
+<span class="w-8 h-8 rounded-full bg-secondary-container text-secondary font-label font-extrabold text-xs flex items-center justify-center border-2 border-secondary-fixed-dim">W</span>
+</div>
+<div class="flex flex-col items-center gap-1">
+<span class="w-8 h-8 rounded-full bg-secondary-container text-secondary font-label font-extrabold text-xs flex items-center justify-center border-2 border-secondary-fixed-dim">T</span>
+</div>
+<div class="flex flex-col items-center gap-1">
+<span class="w-8 h-8 rounded-full bg-secondary-container text-secondary font-label font-extrabold text-xs flex items-center justify-center border-2 border-secondary-fixed-dim">F</span>
+</div>
+<div class="flex flex-col items-center gap-1">
+<span class="w-8 h-8 rounded-full bg-secondary-container text-secondary font-label font-extrabold text-xs flex items-center justify-center border-2 border-secondary-fixed-dim">S</span>
+</div>
+<div class="flex flex-col items-center gap-1">
+<span class="w-8 h-8 rounded-full bg-surface-container text-on-surface-variant font-label font-bold text-xs flex items-center justify-center border-2 border-outline-variant">S</span>
+</div>
+</div>
+</div>
+<!-- 6. New Badge Unlocked Card -->
+<div class="w-full bg-tertiary-container/35 rounded-2xl border-2 border-tertiary-fixed-dim border-b-4 p-4 flex items-center gap-3.5">
+<div class="w-12 h-12 rounded-2xl bg-tertiary-container border-2 border-tertiary-fixed-dim flex items-center justify-center text-on-tertiary-container shrink-0">
+<span class="material-symbols-outlined text-3xl" style="font-variation-settings: 'FILL' 1;">local_cafe</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label font-extrabold text-xs text-tertiary-dim tracking-wide">NEW BADGE UNLOCKED</span>
+<span class="font-headline font-extrabold text-lg text-on-surface leading-tight">Chaya Earned</span>
+</div>
+</div>
+</div>
+<!-- 7. Bottom Actions -->
+<div class="relative z-10 w-full flex flex-col items-center gap-2 mt-6">
+<button class="w-full h-14 rounded-2xl bg-primary text-on-primary font-headline font-extrabold text-base tracking-wide border-b-4 border-on-primary-fixed active:translate-y-1 active:border-b-0 transition-all duration-150 flex items-center justify-center" type="button">
+        CONTINUE
+      </button>
+<button class="w-full py-2.5 rounded-xl text-primary font-headline font-bold text-sm hover:bg-surface-container active:translate-y-0.5 transition-all duration-150 flex items-center justify-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-lg">share</span>
+        Share
+      </button>
+</div>
+</main>
+</body></html>

@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>FitBuddy - Coconut League</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "background": "#f8f6f0",
+            "primary-dim": "#005a50",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#f2f1ea",
+            "secondary-fixed": "#ffc69f",
+            "on-secondary": "#fff0e8",
+            "tertiary-container": "#fdcb4b",
+            "primary": "#00675c",
+            "primary-fixed": "#6bf2de",
+            "on-tertiary-fixed-variant": "#664d00",
+            "outline": "#777772",
+            "secondary-container": "#ffc69f",
+            "on-surface": "#2e2f2b",
+            "tertiary": "#745700",
+            "on-primary-fixed": "#00443c",
+            "surface-tint": "#00675c",
+            "surface": "#f8f6f0",
+            "on-error": "#ffefee",
+            "on-error-container": "#570008",
+            "on-secondary-container": "#723800",
+            "error-dim": "#9f0519",
+            "tertiary-dim": "#654c00",
+            "surface-container-high": "#e4e3db",
+            "outline-variant": "#aeada8",
+            "tertiary-fixed-dim": "#eebd3e",
+            "on-primary-fixed-variant": "#006359",
+            "on-primary": "#c0fff3",
+            "on-primary-container": "#00594f",
+            "secondary": "#904800",
+            "on-surface-variant": "#5c5c57",
+            "on-secondary-fixed": "#552800",
+            "on-tertiary-fixed": "#433200",
+            "inverse-on-surface": "#9e9d98",
+            "primary-container": "#6bf2de",
+            "inverse-surface": "#0e0f0b",
+            "secondary-fixed-dim": "#ffb37c",
+            "surface-container": "#eae8e1",
+            "on-tertiary-container": "#5b4400",
+            "tertiary-fixed": "#fdcb4b",
+            "error": "#b31b25",
+            "on-background": "#2e2f2b",
+            "surface-dim": "#d5d5cd",
+            "on-tertiary": "#fff1da",
+            "secondary-dim": "#7e3e00",
+            "primary-fixed-dim": "#5be4d0",
+            "error-container": "#fb5151",
+            "surface-container-highest": "#deddd6",
+            "surface-variant": "#deddd6",
+            "on-secondary-fixed-variant": "#7f3f00",
+            "inverse-primary": "#78feea",
+            "surface-bright": "#f8f6f0"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Lexend"
+            ],
+            "display": [
+              "Lexend"
+            ],
+            "body": [
+              "Lexend"
+            ],
+            "label": [
+              "Lexend"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Lexend', sans-serif;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface min-h-screen pb-28">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-40 bg-surface dark:bg-inverse-surface shadow-sm">
+<div class="flex justify-between items-center w-full px-4 py-3 max-w-md mx-auto">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary dark:text-inverse-primary text-2xl" data-icon="fitness_center" style="font-variation-settings: 'FILL' 1;">fitness_center</span>
+<span class="text-xl font-black font-headline text-primary dark:text-inverse-primary tracking-tight">FitBuddy</span>
+</div>
+<div class="flex items-center bg-surface-container-lowest px-3 py-1.5 rounded-full shadow-sm">
+<span class="font-headline font-bold text-sm text-on-surface">5🔥 320💎 4/5❤️</span>
+</div>
+</div>
+</header>
+<!-- Main Content Container -->
+<main class="max-w-md mx-auto px-4 pt-4 space-y-5">
+<!-- Top Header: Coconut League -->
+<section class="bg-surface-container-lowest rounded-xl border-2 border-outline-variant border-b-4 p-4 flex items-center justify-between gap-3">
+<div class="flex items-center gap-3.5">
+<div class="relative w-14 h-14 rounded-xl bg-tertiary-container border-2 border-tertiary border-b-4 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-on-tertiary-container text-3xl" data-icon="emoji_events" style="font-variation-settings: 'FILL' 1;">emoji_events</span>
+<span class="material-symbols-outlined text-primary text-base absolute -bottom-1.5 -right-1.5 bg-surface-container-lowest rounded-full p-0.5 border border-outline-variant" data-icon="park" style="font-variation-settings: 'FILL' 1;">park</span>
+</div>
+<div>
+<h1 class="font-headline font-extrabold text-xl text-on-surface leading-tight">Coconut League</h1>
+<p class="font-body font-semibold text-sm text-primary mt-0.5">Top 5 move up!</p>
+</div>
+</div>
+<div class="bg-secondary-container text-on-secondary-container px-3 py-1.5 rounded-full font-label font-bold text-xs shrink-0 border border-secondary/20">
+        3 days left
+      </div>
+</section>
+<!-- Top Turf Team Card -->
+<section class="bg-surface-container-lowest rounded-xl border-2 border-outline-variant border-b-4 p-4 space-y-3">
+<div class="flex items-center justify-between gap-2">
+<div class="flex items-center gap-2.5">
+<div class="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-on-primary-container text-xl" data-icon="groups" style="font-variation-settings: 'FILL' 1;">groups</span>
+</div>
+<p class="font-headline font-bold text-sm text-on-surface leading-snug">
+            Turf team: Kaloor Strikers · 860 squats this week
+          </p>
+</div>
+</div>
+<div class="space-y-1.5">
+<div class="w-full h-5 bg-surface-container rounded-full overflow-hidden border-2 border-outline-variant p-0.5">
+<div class="h-full bg-primary rounded-full transition-all duration-500" style="width: 86%;"></div>
+</div>
+<div class="flex justify-between items-center text-xs font-label font-bold text-on-surface-variant">
+<span>Weekly Goal</span>
+<span class="text-primary">860 / 1000 (86%)</span>
+</div>
+</div>
+</section>
+<!-- Ranked Leaderboard List (10 friends) -->
+<section class="space-y-2.5">
+<!-- Rank 1 (Gold) -->
+<div class="bg-surface-container-lowest rounded-xl border-2 border-outline-variant border-b-4 p-3 flex items-center justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-tertiary-container text-on-tertiary-container flex items-center justify-center font-headline font-black text-sm border border-tertiary/30 shrink-0">
+            1
+          </div>
+<img class="w-11 h-11 rounded-full object-cover border-2 border-tertiary-container shrink-0" data-alt="A cheerful young Indian woman smiling brightly after a morning workout, wearing a teal athletic jersey, soft natural daylight, warm coconut-cream background tones, playful modern mobile fitness app portrait style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAVgV5XCi9osSKH_uTohdoib5G1FJYuNH-4OVVXzIINVmvIelYzPsPDB90mauPIPvBKJFBSYazo5MbLWKk0JgS571X01hXoSVDLQVZoMq4jTSTfxWdvlDfu5H0t_ItYTf8vUXePO3TXxh2YfDeAy9rOlXPp9SO_u-CwwkfQozDLGpTVA_WJqKArstHjsjhOLwUQMFN_sQMBIIE7dYYJYxQdcnKtdOY3gG0xYZJWEXrFGrdOnWkf_JVtnduiRl_A5yU"/>
+<div>
+<p class="font-headline font-bold text-sm text-on-surface">Ananya</p>
+<p class="font-label text-xs text-on-surface-variant">Kochi</p>
+</div>
+</div>
+<div class="flex items-center gap-1.5 bg-tertiary-container/40 px-2.5 py-1 rounded-lg">
+<span class="material-symbols-outlined text-tertiary text-base" data-icon="military_tech" style="font-variation-settings: 'FILL' 1;">military_tech</span>
+<span class="font-headline font-extrabold text-sm text-on-surface">1,580 XP</span>
+</div>
+</div>
+<!-- Rank 2 (Silver) -->
+<div class="bg-surface-container-lowest rounded-xl border-2 border-outline-variant border-b-4 p-3 flex items-center justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-surface-container-high text-on-surface flex items-center justify-center font-headline font-black text-sm border border-outline-variant shrink-0">
+            2
+          </div>
+<img class="w-11 h-11 rounded-full object-cover border-2 border-outline-variant shrink-0" data-alt="A friendly young man with a big grin wearing a sporty marigold headband and teal t-shirt, bright outdoor Kerala morning light, warm coconut-cream background palette, clean circular avatar style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAn-cPKaBRlifX0wODbl7VyMFFWbvOBnhBXbdAnQmaLWgpJ-NGH8puyfTuNLb9-7M_4B_HEeuBWUWgXcNSzKZ5_nXf9Fz27WGcAh5Ooa6Bmrp1OGmCT-cVtwaxfFBfX6ZyEgiI60fIOiCKs4DG8ghV4xsfRIdLLePat8HjSngrky7u3_zAPRYAqgR1zNvzbliZrFrxUiwOTN2TqMlzbgrGO6I9H68fnax_W80NsDUixuSNoIyMo9XJ1E7AKHtfzk7I"/>
+<div>
+<p class="font-headline font-bold text-sm text-on-surface">Rohan</p>
+<p class="font-label text-xs text-on-surface-variant">Edappally</p>
+</div>
+</div>
+<div class="flex items-center gap-1.5 bg-surface-container px-2.5 py-1 rounded-lg">
+<span class="material-symbols-outlined text-on-surface-variant text-base" data-icon="military_tech" style="font-variation-settings: 'FILL' 1;">military_tech</span>
+<span class="font-headline font-extrabold text-sm text-on-surface">1,420 XP</span>
+</div>
+</div>
+<!-- Rank 3 (Bronze) -->
+<div class="bg-surface-container-lowest rounded-xl border-2 border-outline-variant border-b-4 p-3 flex items-center justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-headline font-black text-sm border border-secondary/30 shrink-0">
+            3
+          </div>
+<img class="w-11 h-11 rounded-full object-cover border-2 border-secondary-container shrink-0" data-alt="A smiling young woman in casual activewear with braided hair, warm sunlit portrait against a soft cream background, friendly and energetic expression, modern playful fitness app aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC8EUitz6lTOKr1XQuVwHt0e38KCPQDPTXFqj60nGl0Vnu8mUHjk0FxAR1F68rqsMCtvn8Ryvu2-Q47OmU3wJ28hMcG12RiT-0kDKtumEN61-rk2y6oSvhmcFGQPDVJGZKFpqZokqylS8ZpSNb0kF1sjU6LijVxPqN_Um1gOPC5-6OY1i5alyItv4GeTa94ZmlybmRjRa2EdLSN3NaXY2tIyIwcBrNmpllfp2IpgdUjiIybMvo0q91THUI5Ra28grc"/>
+<div>
+<p class="font-headline font-bold text-sm text-on-surface">Meera</p>
+<p class="font-label text-xs text-on-surface-variant">Kaloor</p>
+</div>
+</div>
+<div class="flex items-center gap-1.5 bg-secondary-container/40 px-2.5 py-1 rounded-lg">
+<span class="material-symbols-outlined text-secondary text-base" data-icon="military_tech" style="font-variation-settings: 'FILL' 1;">military_tech</span>
+<span class="font-headline font-extrabold text-sm text-on-surface">1,310 XP</span>
+</div>
+</div>
+<!-- Rank 4 (Current User: Shawn · 1,240 XP) -->
+<div class="bg-primary-container/40 rounded-xl border-2 border-primary border-b-4 p-3 flex items-center justify-between gap-3 shadow-sm">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline font-black text-sm shrink-0">
+            4
+          </div>
+<img class="w-11 h-11 rounded-full object-cover border-2 border-primary shrink-0" data-alt="A pumped young man giving a thumbs up in a bright teal FitBuddy jersey, big friendly smile, warm natural lighting, soft coconut-cream background, playful mobile fitness app avatar." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBwhT74C86dxDpGE0SpQE86PJkglfYWNQcYJ5hKjpcwBEsRQEfHDqewsf34WF7EZe1hsWSY7h2EeRSykW287nNVfLrZ2aOh3lSKSfO7EnYzYF_pyaqnwqME6vW1SxpnctpZuo4RVmR4wJDbhP0PK5hb4-cEhdD4Q4Hm4UdkwI7fWrNNp4rBCFY_2MYANpHKAdz3FA3hpV6rY2eSoiD_ayyjjHkgFJPEDmRIxklG910kdSVfVh1xLsC2PdCnEg2xpbA"/>
+<div>
+<div class="flex items-center gap-1.5">
+<p class="font-headline font-extrabold text-sm text-on-primary-container">Shawn</p>
+<span class="bg-primary text-on-primary text-[10px] font-label font-bold px-1.5 py-0.5 rounded-full">YOU</span>
+</div>
+<p class="font-label text-xs text-on-primary-container/80 font-semibold">Kaloor Strikers</p>
+</div>
+</div>
+<div class="bg-surface-container-lowest px-2.5 py-1 rounded-lg border border-primary/30">
+<span class="font-headline font-extrabold text-sm text-primary">1,240 XP</span>
+</div>
+</div>
+<!-- Rank 5 -->
+<div class="bg-surface-container-lowest rounded-xl border-2 border-outline-variant border-b-4 p-3 flex items-center justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center font-headline font-bold text-sm shrink-0">
+            5
+          </div>
+<img class="w-11 h-11 rounded-full object-cover border-2 border-outline-variant shrink-0" data-alt="A cheerful young man with curly hair and glasses wearing a casual sporty t-shirt, warm daylight portrait, soft cream background, friendly and approachable fitness buddy vibe." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBb084JR5qHjm6Vd6tnv6Jd9yGxW0FKIWzSbod_phl4uoHWvoaWs26zXH0e9e9qyxYVpKzVOCKRojiYK9DTjcftKi03AnrSwzHTkbOtzFdnNuCcT2KRYu0LNQTtlaSeTy7qpkVvzJNLeUgqTAmvLME5kLsHq8IsWRREtZqf7NGFBu-qTC_93c4AVenxZemVrxt9w8fKILH4hBfphGHUte703LI9yAenpXqJABRNmILeq5LH7fauvZYbZCLlDBoLUOM"/>
+<div>
+<p class="font-headline font-bold text-sm text-on-surface">Arjun</p>
+<p class="font-label text-xs text-on-surface-variant">Vyttila</p>
+</div>
+</div>
+<span class="font-headline font-bold text-sm text-on-surface-variant">1,180 XP</span>
+</div>
+<!-- Promotion Zone Divider -->
+<div class="py-2 flex items-center gap-2">
+<div class="flex-1 border-t-2 border-dashed border-primary"></div>
+<div class="flex items-center gap-1 bg-primary-container/60 text-on-primary-container px-3 py-1 rounded-full text-xs font-label font-bold">
+<span class="material-symbols-outlined text-sm" data-icon="arrow_upward">arrow_upward</span>
+<span>Promotion Zone</span>
+</div>
+<div class="flex-1 border-t-2 border-dashed border-primary"></div>
+</div>
+<!-- Rank 6 -->
+<div class="bg-surface-container-lowest rounded-xl border-2 border-outline-variant border-b-4 p-3 flex items-center justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center font-headline font-bold text-sm shrink-0">
+            6
+          </div>
+<img class="w-11 h-11 rounded-full object-cover border-2 border-outline-variant shrink-0" data-alt="A smiling young woman in a pastel orange workout top, natural daylight, warm coconut-cream background, friendly and relaxed portrait for a mobile habit app." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAsO8s4bVZsdU26S0oQEDmwnl5CUSqkSGmkMB7ao75T4_P9jMvLhj6X590oYQH58JAsY6Pf6-pHVBnW3JUg6QMDnEy8Qm6vhhOjcP5hdet7lrLlY2bg5f-A2G0Vj-s2_QIxtC6I1CXdKQVva49X3NbcpJuaMq3kq6pGquddz-skUiJVE786Tr8T8lEOgMTaQMGh8OsOgvizB8g0tN6_2XBI5d5DMfUzIMSW-EMJse_ovji2JkywCbNvkbD0YniZG0Q"/>
+<div>
+<p class="font-headline font-bold text-sm text-on-surface">Diya</p>
+<p class="font-label text-xs text-on-surface-variant">Palarivattom</p>
+</div>
+</div>
+<span class="font-headline font-bold text-sm text-on-surface-variant">1,090 XP</span>
+</div>
+<!-- Rank 7 -->
+<div class="bg-surface-container-lowest rounded-xl border-2 border-outline-variant border-b-4 p-3 flex items-center justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center font-headline font-bold text-sm shrink-0">
+            7
+          </div>
+<img class="w-11 h-11 rounded-full object-cover border-2 border-outline-variant shrink-0" data-alt="A young man with a warm smile wearing a light green polo shirt, soft outdoor lighting, clean circular avatar portrait against a warm cream backdrop." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDBRo7f2oNXBMiB60myrD8Iv042sUI6mGMwCqpHLKJJMLwjE8vAenWxlmB5DKsqIrQ6-rdHJ-JqqimRRBeEYS8FsTCfTzgkxmXAoDxFvK5vcg7zmvZBvp5YNC7aowilwSaskDDwWu8EZOPb-iSw-oFPgDt1FO4oR9rPPlfmtmaOVvtUQ8W5JkBnuCUbroCc7xOub73RSeBtseflfI1aeYPLCztPLFqDITaxS2etnokLJbKzPRmk_5Y7Sj9ixIohkU8"/>
+<div>
+<p class="font-headline font-bold text-sm text-on-surface">Karthik</p>
+<p class="font-label text-xs text-on-surface-variant">Fort Kochi</p>
+</div>
+</div>
+<span class="font-headline font-bold text-sm text-on-surface-variant">980 XP</span>
+</div>
+<!-- Rank 8 -->
+<div class="bg-surface-container-lowest rounded-xl border-2 border-outline-variant border-b-4 p-3 flex items-center justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center font-headline font-bold text-sm shrink-0">
+            8
+          </div>
+<img class="w-11 h-11 rounded-full object-cover border-2 border-outline-variant shrink-0" data-alt="A cheerful young woman with short hair wearing a bright yellow athletic tee, sunny outdoor portrait, warm coconut-cream tones, playful fitness app style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDWkZOV4ZBAvZ5JhiZ6FcS1ODS5BG98JrxtltYAKeo9uM3x8MDQbQpWojHffeorY1_9mD101o9m1J3bVAfzgQgcPs1ad3_KcIpuaYzyYPKKAC6vokYLtn8INJAlBuXE3QuYJSH-RKAAmCEW5YhHLQqAlgkidryMM0Rj7lxm3ihUVgxQy6ADFQQZo1vIID9YffduUMONDjPjAFp3b5e07PHVcBz3zGKQtDK3Pvk8SBAlwuLyuKEcddzXyal5ySzfhlU"/>
+<div>
+<p class="font-headline font-bold text-sm text-on-surface">Neha</p>
+<p class="font-label text-xs text-on-surface-variant">Kakkanad</p>
+</div>
+</div>
+<span class="font-headline font-bold text-sm text-on-surface-variant">890 XP</span>
+</div>
+<!-- Rank 9 -->
+<div class="bg-surface-container-lowest rounded-xl border-2 border-outline-variant border-b-4 p-3 flex items-center justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center font-headline font-bold text-sm shrink-0">
+            9
+          </div>
+<img class="w-11 h-11 rounded-full object-cover border-2 border-outline-variant shrink-0" data-alt="A friendly young man with a beard smiling warmly, wearing a casual navy t-shirt, soft daylight, warm cream background, modern mobile app avatar." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDw6swHJfhmvHVCqo4-GVN0mE55IQuAYCIem4OyJAYOrnEV5KHkqm0lWPGVpB74j4q-tEyXyrf5sWyqP8xp62N6SogllT0jn3Rw1YgYk_t-xb20Fw5n97oxZmKm-Vi5mDNvRTZPiiObkCQKhR7hlEJZL9czietiWbzsdkAAHUNi58qQMr4Dy-MiK9VyDdqGyNbPt5_FAPq74ciskEk-tBvBljYZwIQ4skq0VMCaPi_7bfKpQ7oihN58EaTM7LxLG6M"/>
+<div>
+<p class="font-headline font-bold text-sm text-on-surface">Vishnu</p>
+<p class="font-label text-xs text-on-surface-variant">Aluva</p>
+</div>
+</div>
+<span class="font-headline font-bold text-sm text-on-surface-variant">760 XP</span>
+</div>
+<!-- Rank 10 -->
+<div class="bg-surface-container-lowest rounded-xl border-2 border-outline-variant border-b-4 p-3 flex items-center justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center font-headline font-bold text-sm shrink-0">
+            10
+          </div>
+<img class="w-11 h-11 rounded-full object-cover border-2 border-outline-variant shrink-0" data-alt="A smiling young woman in a comfortable coral hoodie, soft natural lighting, warm coconut-cream background, kind and welcoming expression for a habit-building app." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBnXPJK3wvZgss9DK4HTCcskHSBcvS4HiVciUN0mWojmVrpagtYtY2AhKxe3JbshVttBYjvnYntrtkzjLC8gu45OCL1S4vDEbOFutSXNCccHA0SKbz3tk1vGrWy-oRbuxw4RudmU6Q08Bb228cZoxUCPVzR5c9yFyUue6gp7vzo8_zmUI1KNMUjMx5brc-wqMcGvec7-Afl65x-JMnzRa25Cz3VFptorvMQ7DS4eePIzn3FtGrg-xZwz9QKv3BLDgM"/>
+<div>
+<p class="font-headline font-bold text-sm text-on-surface">Lakshmi</p>
+<p class="font-label text-xs text-on-surface-variant">Panampilly</p>
+</div>
+</div>
+<span class="font-headline font-bold text-sm text-on-surface-variant">640 XP</span>
+</div>
+</section>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-2 bg-surface-container-lowest dark:bg-inverse-surface shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-3 py-1.5 hover:bg-surface-container dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface active:translate-y-1 transition-all duration-150 rounded-xl" href="#">
+<span class="material-symbols-outlined text-2xl" data-icon="route" style="font-variation-settings: 'FILL' 1;">route</span>
+<span class="font-label font-bold text-xs mt-0.5">Path</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-3 py-1.5 hover:bg-surface-container dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface active:translate-y-1 transition-all duration-150 rounded-xl" href="#">
+<span class="material-symbols-outlined text-2xl" data-icon="map" style="font-variation-settings: 'FILL' 1;">map</span>
+<span class="font-label font-bold text-xs mt-0.5">Map</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary-container dark:bg-primary text-on-primary-container dark:text-on-primary rounded-xl px-3 py-1.5 font-bold hover:bg-surface-container dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface active:translate-y-1 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-2xl" data-icon="leaderboard" style="font-variation-settings: 'FILL' 1;">leaderboard</span>
+<span class="font-label font-bold text-xs mt-0.5">League</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-3 py-1.5 hover:bg-surface-container dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface active:translate-y-1 transition-all duration-150 rounded-xl" href="#">
+<span class="material-symbols-outlined text-2xl" data-icon="person" style="font-variation-settings: 'FILL' 1;">person</span>
+<span class="font-label font-bold text-xs mt-0.5">Profile</span>
+</a>
+</nav>
+</body></html>

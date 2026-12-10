@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>FitBuddy - Settings</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-error": "#ffefee",
+            "outline-variant": "#aeada8",
+            "on-primary": "#c0fff3",
+            "on-tertiary-fixed": "#433200",
+            "on-secondary-fixed-variant": "#7f3f00",
+            "primary-fixed": "#6bf2de",
+            "surface-container-lowest": "#ffffff",
+            "on-surface": "#2e2f2b",
+            "surface-variant": "#deddd6",
+            "secondary-fixed": "#ffc69f",
+            "on-secondary-container": "#723800",
+            "primary-container": "#6bf2de",
+            "primary-dim": "#005a50",
+            "secondary-dim": "#7e3e00",
+            "outline": "#777772",
+            "error-container": "#fb5151",
+            "secondary-fixed-dim": "#ffb37c",
+            "tertiary-fixed": "#fdcb4b",
+            "primary": "#00675c",
+            "inverse-on-surface": "#9e9d98",
+            "on-secondary-fixed": "#552800",
+            "surface-dim": "#d5d5cd",
+            "surface-tint": "#00675c",
+            "surface-container-high": "#e4e3db",
+            "on-primary-fixed-variant": "#006359",
+            "tertiary-fixed-dim": "#eebd3e",
+            "surface-container": "#eae8e1",
+            "surface-container-low": "#f2f1ea",
+            "inverse-surface": "#0e0f0b",
+            "secondary-container": "#ffc69f",
+            "primary-fixed-dim": "#5be4d0",
+            "inverse-primary": "#78feea",
+            "surface-bright": "#f8f6f0",
+            "on-surface-variant": "#5c5c57",
+            "secondary": "#904800",
+            "on-tertiary": "#fff1da",
+            "on-background": "#2e2f2b",
+            "on-error-container": "#570008",
+            "surface": "#f8f6f0",
+            "on-secondary": "#fff0e8",
+            "on-primary-fixed": "#00443c",
+            "on-tertiary-container": "#5b4400",
+            "tertiary-container": "#fdcb4b",
+            "error": "#b31b25",
+            "background": "#f8f6f0",
+            "on-tertiary-fixed-variant": "#664d00",
+            "error-dim": "#9f0519",
+            "tertiary-dim": "#654c00",
+            "surface-container-highest": "#deddd6",
+            "on-primary-container": "#00594f",
+            "tertiary": "#745700"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Lexend"
+            ],
+            "display": [
+              "Lexend"
+            ],
+            "body": [
+              "Lexend"
+            ],
+            "label": [
+              "Lexend"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Lexend', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 1, 'wght' 600, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface min-h-screen flex flex-col items-center">
+<div class="w-full max-w-md min-h-screen flex flex-col bg-surface">
+<!-- Top Header -->
+<header class="sticky top-0 z-30 bg-surface/95 backdrop-blur-sm px-4 py-3 flex items-center gap-3">
+<button aria-label="Back" class="w-11 h-11 rounded-xl bg-surface-container-lowest border-2 border-outline-variant border-b-4 flex items-center justify-center text-on-surface hover:bg-surface-container active:translate-y-1 active:border-b-2 transition-all duration-150" onclick="history.back()" type="button">
+<span class="material-symbols-outlined text-2xl">arrow_back</span>
+</button>
+<h1 class="font-headline font-extrabold text-2xl tracking-tight text-on-surface">Settings</h1>
+</header>
+<!-- Main Content -->
+<main class="flex-1 px-4 pt-2 pb-10 flex flex-col gap-5">
+<!-- 1. Audio & Coach Group Card -->
+<section class="flex flex-col gap-2">
+<h2 class="font-headline font-bold text-sm text-on-surface-variant px-2 tracking-wide">Audio &amp; Coach</h2>
+<div class="bg-surface-container-lowest rounded-xl border-2 border-outline-variant border-b-4 overflow-hidden divide-y-2 divide-surface-container">
+<!-- Voice coach -->
+<div class="p-4 flex items-center justify-between gap-3">
+<div class="flex items-center gap-3.5">
+<div class="w-11 h-11 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-2xl">record_voice_over</span>
+</div>
+<span class="font-body font-bold text-base text-on-surface">Voice coach</span>
+</div>
+<button aria-checked="true" class="toggle-btn w-14 h-8 rounded-full bg-primary border-2 border-primary-dim border-b-4 p-0.5 flex items-center justify-end transition-all duration-150 active:translate-y-0.5" onclick="toggleSwitch(this)" role="switch" type="button">
+<span class="w-6 h-6 rounded-full bg-surface-container-lowest shadow-sm transition-transform duration-150"></span>
+</button>
+</div>
+<!-- Coach language -->
+<div class="p-4 flex flex-col gap-3">
+<div class="flex items-center gap-3.5">
+<div class="w-11 h-11 rounded-xl bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-2xl">translate</span>
+</div>
+<span class="font-body font-bold text-base text-on-surface">Coach language</span>
+</div>
+<div class="grid grid-cols-3 gap-1.5 bg-surface-container p-1.5 rounded-xl border-2 border-surface-container-highest" id="lang-segmented">
+<button class="lang-opt py-2 px-2 rounded-lg font-label font-bold text-xs text-on-surface-variant hover:text-on-surface transition-all duration-150" onclick="selectLang(this)" type="button">English</button>
+<button class="lang-opt py-2 px-2 rounded-lg font-label font-bold text-xs bg-primary text-on-primary border-b-4 border-primary-dim shadow-sm transition-all duration-150" onclick="selectLang(this)" type="button">Manglish</button>
+<button class="lang-opt py-2 px-2 rounded-lg font-label font-bold text-xs text-on-surface-variant hover:text-on-surface transition-all duration-150" onclick="selectLang(this)" type="button">Malayalam</button>
+</div>
+</div>
+<!-- Sounds (chenda beat) -->
+<div class="p-4 flex items-center justify-between gap-3">
+<div class="flex items-center gap-3.5">
+<div class="w-11 h-11 rounded-xl bg-tertiary-container text-on-tertiary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-2xl">music_note</span>
+</div>
+<span class="font-body font-bold text-base text-on-surface">Sounds (chenda beat)</span>
+</div>
+<button aria-checked="true" class="toggle-btn w-14 h-8 rounded-full bg-primary border-2 border-primary-dim border-b-4 p-0.5 flex items-center justify-end transition-all duration-150 active:translate-y-0.5" onclick="toggleSwitch(this)" role="switch" type="button">
+<span class="w-6 h-6 rounded-full bg-surface-container-lowest shadow-sm transition-transform duration-150"></span>
+</button>
+</div>
+<!-- Vibration -->
+<div class="p-4 flex items-center justify-between gap-3">
+<div class="flex items-center gap-3.5">
+<div class="w-11 h-11 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-2xl">vibration</span>
+</div>
+<span class="font-body font-bold text-base text-on-surface">Vibration</span>
+</div>
+<button aria-checked="true" class="toggle-btn w-14 h-8 rounded-full bg-primary border-2 border-primary-dim border-b-4 p-0.5 flex items-center justify-end transition-all duration-150 active:translate-y-0.5" onclick="toggleSwitch(this)" role="switch" type="button">
+<span class="w-6 h-6 rounded-full bg-surface-container-lowest shadow-sm transition-transform duration-150"></span>
+</button>
+</div>
+</div>
+</section>
+<!-- 2. Habits & Goals Group Card -->
+<section class="flex flex-col gap-2">
+<h2 class="font-headline font-bold text-sm text-on-surface-variant px-2 tracking-wide">Habits &amp; Goals</h2>
+<div class="bg-surface-container-lowest rounded-xl border-2 border-outline-variant border-b-4 overflow-hidden divide-y-2 divide-surface-container">
+<!-- Move nudges -->
+<div class="p-4 flex items-center justify-between gap-3">
+<div class="flex items-center gap-3.5">
+<div class="w-11 h-11 rounded-xl bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-2xl">notifications_active</span>
+</div>
+<div class="flex flex-col">
+<span class="font-body font-bold text-base text-on-surface">Move nudges</span>
+<span class="font-body font-medium text-xs text-on-surface-variant">After 1 hour sitting: 10 squats?</span>
+</div>
+</div>
+<button aria-checked="true" class="toggle-btn shrink-0 w-14 h-8 rounded-full bg-primary border-2 border-primary-dim border-b-4 p-0.5 flex items-center justify-end transition-all duration-150 active:translate-y-0.5" onclick="toggleSwitch(this)" role="switch" type="button">
+<span class="w-6 h-6 rounded-full bg-surface-container-lowest shadow-sm transition-transform duration-150"></span>
+</button>
+</div>
+<!-- Daily goal -->
+<button class="w-full p-4 flex items-center justify-between gap-3 hover:bg-surface-container-low active:bg-surface-container transition-colors text-left" onclick="cycleGoal(this)" type="button">
+<div class="flex items-center gap-3.5">
+<div class="w-11 h-11 rounded-xl bg-tertiary-container text-on-tertiary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-2xl">timer</span>
+</div>
+<span class="font-body font-bold text-base text-on-surface">Daily goal</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label font-bold text-sm" id="goal-pill">2 min</span>
+<span class="material-symbols-outlined text-on-surface-variant">chevron_right</span>
+</div>
+</button>
+</div>
+</section>
+<!-- 3. Privacy Card -->
+<section class="bg-surface-container-lowest rounded-xl border-2 border-outline-variant border-b-4 p-4 flex items-center gap-3.5">
+<div class="w-11 h-11 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-2xl">lock</span>
+</div>
+<p class="font-body font-semibold text-sm text-on-surface leading-snug">Video and selfies stay on your phone</p>
+</section>
+<!-- 4. Bottom Action -->
+<div class="pt-2 pb-4 flex justify-center">
+<button class="px-6 py-3 rounded-xl font-label font-bold text-sm text-error hover:bg-on-error active:translate-y-0.5 transition-all duration-150" onclick="confirmReset(this)" type="button">
+          Reset buddy
+        </button>
+</div>
+</main>
+</div>
+<script>
+    function toggleSwitch(btn) {
+      const isChecked = btn.getAttribute('aria-checked') === 'true';
+      const nextState = !isChecked;
+      btn.setAttribute('aria-checked', String(nextState));
+
+      if (nextState) {
+        btn.classList.remove('bg-surface-container-highest', 'border-outline-variant', 'justify-start');
+        btn.classList.add('bg-primary', 'border-primary-dim', 'justify-end');
+      } else {
+        btn.classList.remove('bg-primary', 'border-primary-dim', 'justify-end');
+        btn.classList.add('bg-surface-container-highest', 'border-outline-variant', 'justify-start');
+      }
+    }
+
+    function selectLang(btn) {
+      const buttons = document.querySelectorAll('#lang-segmented .lang-opt');
+      buttons.forEach(b => {
+        b.classList.remove('bg-primary', 'text-on-primary', 'border-b-4', 'border-primary-dim', 'shadow-sm');
+        b.classList.add('text-on-surface-variant', 'hover:text-on-surface');
+      });
+      btn.classList.remove('text-on-surface-variant', 'hover:text-on-surface');
+      btn.classList.add('bg-primary', 'text-on-primary', 'border-b-4', 'border-primary-dim', 'shadow-sm');
+    }
+
+    const goals = ['2 min', '5 min', '10 min', '15 min'];
+    let goalIndex = 0;
+    function cycleGoal() {
+      goalIndex = (goalIndex + 1) % goals.length;
+      document.getElementById('goal-pill').textContent = goals[goalIndex];
+    }
+
+    function confirmReset(btn) {
+      const original = btn.textContent.trim();
+      if (original === 'Reset buddy') {
+        btn.textContent = 'Tap again to confirm';
+        setTimeout(() => {
+          btn.textContent = 'Reset buddy';
+        }, 3000);
+      } else {
+        btn.textContent = 'Buddy refreshed!';
+        setTimeout(() => {
+          btn.textContent = 'Reset buddy';
+        }, 2000);
+      }
+    }
+  </script>
+</body></html>

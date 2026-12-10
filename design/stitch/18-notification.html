@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>FitBuddy — Android Lock Screen</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "error-container": "#ffdad6",
+            "inverse-primary": "#51dbc8",
+            "surface-dim": "#dcdad4",
+            "secondary-fixed": "#ffdcc5",
+            "tertiary-fixed-dim": "#f1c041",
+            "outline-variant": "#bbcac6",
+            "surface-variant": "#e4e2dd",
+            "surface-tint": "#006b5f",
+            "on-tertiary-fixed": "#251a00",
+            "on-background": "#1b1c18",
+            "surface": "#fbf9f3",
+            "on-tertiary-container": "#483500",
+            "on-secondary-fixed": "#301400",
+            "on-primary": "#ffffff",
+            "surface-container-highest": "#e4e2dd",
+            "on-primary-container": "#004039",
+            "surface-container-lowest": "#ffffff",
+            "inverse-on-surface": "#f3f1eb",
+            "inverse-surface": "#30312d",
+            "primary-fixed-dim": "#51dbc8",
+            "surface-container": "#f0eee8",
+            "surface-container-high": "#eae8e2",
+            "tertiary-fixed": "#ffdf9a",
+            "error": "#ba1a1a",
+            "primary-fixed": "#72f8e4",
+            "secondary-fixed-dim": "#ffb783",
+            "outline": "#6c7a77",
+            "background": "#fbf9f3",
+            "surface-container-low": "#f5f3ed",
+            "on-secondary-fixed-variant": "#713700",
+            "secondary-container": "#ff8a1f",
+            "on-primary-fixed": "#00201c",
+            "on-error": "#ffffff",
+            "on-surface": "#1b1c18",
+            "on-error-container": "#93000a",
+            "tertiary": "#775a00",
+            "on-primary-fixed-variant": "#005047",
+            "on-secondary": "#ffffff",
+            "on-tertiary-fixed-variant": "#5a4300",
+            "on-surface-variant": "#3c4947",
+            "on-secondary-container": "#633000",
+            "primary": "#006b5f",
+            "primary-container": "#0fb5a3",
+            "tertiary-container": "#c89b1a",
+            "secondary": "#944a00",
+            "surface-bright": "#fbf9f3",
+            "on-tertiary": "#ffffff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1rem",
+            "space-xl": "2rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1.5rem",
+            "space-xs": "0.25rem",
+            "space-md": "1rem",
+            "margin": "1.25rem"
+          },
+          "fontFamily": {
+            "headline-md": [
+              "Lexend"
+            ],
+            "body-md": [
+              "Lexend"
+            ],
+            "label-md": [
+              "Lexend"
+            ],
+            "label-lg": [
+              "Lexend"
+            ],
+            "headline-lg": [
+              "Lexend"
+            ],
+            "body-lg": [
+              "Lexend"
+            ],
+            "title-lg": [
+              "Lexend"
+            ],
+            "headline-sm": [
+              "Lexend"
+            ],
+            "title-md": [
+              "Lexend"
+            ]
+          },
+          "fontSize": {
+            "headline-md": [
+              "24px",
+              {
+                "lineHeight": "32px",
+                "fontWeight": "800"
+              }
+            ],
+            "body-md": [
+              "14px",
+              {
+                "lineHeight": "20px",
+                "fontWeight": "400"
+              }
+            ],
+            "label-md": [
+              "12px",
+              {
+                "lineHeight": "16px",
+                "letterSpacing": "0.05em",
+                "fontWeight": "700"
+              }
+            ],
+            "label-lg": [
+              "14px",
+              {
+                "lineHeight": "20px",
+                "letterSpacing": "0.05em",
+                "fontWeight": "700"
+              }
+            ],
+            "headline-lg": [
+              "32px",
+              {
+                "lineHeight": "40px",
+                "fontWeight": "800"
+              }
+            ],
+            "body-lg": [
+              "16px",
+              {
+                "lineHeight": "24px",
+                "fontWeight": "400"
+              }
+            ],
+            "title-lg": [
+              "18px",
+              {
+                "lineHeight": "24px",
+                "fontWeight": "700"
+              }
+            ],
+            "headline-sm": [
+              "20px",
+              {
+                "lineHeight": "28px",
+                "fontWeight": "800"
+              }
+            ],
+            "title-md": [
+              "16px",
+              {
+                "lineHeight": "22px",
+                "fontWeight": "700"
+              }
+            ]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    @keyframes wobble {
+      0%, 100% { transform: rotate(-4deg); }
+      50% { transform: rotate(4deg); }
+    }
+    .wobble-head {
+      animation: wobble 2.8s ease-in-out infinite;
+      transform-origin: bottom center;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface-dim min-h-screen flex items-center justify-center p-0 sm:p-6 font-body-md text-body-md">
+<!-- S23 Ultra Phone Canvas (412px wide) -->
+<main class="relative w-full max-w-[412px] min-h-[880px] sm:rounded-[40px] overflow-hidden shadow-2xl bg-gradient-to-b from-primary via-on-primary-fixed-variant to-on-primary-fixed flex flex-col justify-between select-none">
+<!-- Ambient Blurred Wallpaper Glows -->
+<div class="pointer-events-none absolute -top-24 -left-20 w-80 h-80 rounded-full bg-primary-container opacity-40 blur-3xl"></div>
+<div class="pointer-events-none absolute top-1/3 -right-24 w-72 h-72 rounded-full bg-primary-fixed-dim opacity-25 blur-3xl"></div>
+<div class="pointer-events-none absolute bottom-10 -left-16 w-64 h-64 rounded-full bg-secondary-container opacity-20 blur-3xl"></div>
+<!-- Top Content Wrapper -->
+<div class="relative z-10 flex flex-col">
+<!-- Android Status Bar -->
+<header class="flex items-center justify-between px-6 pt-4 pb-2 text-on-primary">
+<span class="font-label-md text-label-md tracking-normal opacity-95">3:12</span>
+<!-- Top Center Lock Icon -->
+<div class="flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px] opacity-95" style="font-variation-settings: 'FILL' 1;">lock</span>
+</div>
+<!-- Signal, Wifi, Battery -->
+<div class="flex items-center gap-1.5 opacity-95">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">signal_cellular_alt</span>
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">wifi</span>
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">battery_full</span>
+</div>
+</header>
+<!-- Lock Screen Clock & Date -->
+<section class="flex flex-col items-center justify-center pt-8 pb-7 text-on-primary">
+<div class="font-headline-lg text-[72px] leading-none font-extrabold tracking-tight drop-shadow-sm">
+          3:12
+        </div>
+<p class="mt-2 font-title-md text-title-md text-primary-fixed opacity-95 tracking-wide">
+          Wed, Oct 14
+        </p>
+</section>
+<!-- Notification Stack -->
+<section class="px-4 space-y-3.5">
+<!-- 1. Expanded FitBuddy Notification 1 -->
+<article class="bg-surface-container-lowest rounded-[20px] border-2 border-outline-variant border-b-4 p-4 text-on-surface transition-all duration-200">
+<!-- App Header -->
+<div class="flex items-center justify-between mb-2.5">
+<div class="flex items-center gap-2.5">
+<!-- Wobble-Head Mascot App Icon -->
+<div class="relative w-8 h-8 rounded-xl bg-primary-fixed flex items-center justify-center overflow-hidden border border-outline-variant shrink-0">
+<!-- Tiny Cartoon Body in Teal Jersey -->
+<div class="absolute bottom-0 w-5 h-3 bg-primary-container rounded-t-full border-t border-primary"></div>
+<!-- Big Selfie Head -->
+<img class="wobble-head relative z-10 w-5 h-5 rounded-full object-cover border border-on-primary shadow-sm -mt-1.5" data-alt="A cheerful circular cutout selfie portrait of a friendly young South Asian person smiling warmly, styled as a playful wobble-head mascot sticker. Bright, clean studio lighting with soft warm highlights, vibrant teal and coconut-cream FitBuddy palette, crisp edges, joyful and encouraging expression." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBkby6MyFKLAoYtyulzZYxm_vvyxyPH7XooVJhGiq4Ov-E_jYjOqNVodO8Rq1bDvyqNRPbVg9HIh1J1VwYo5XIpKyr00kmQix3ajWaeNcRlN2Ze0MRoqpTjAVTkCl1c-r2KwVoG1bT9FFQVLwXRXrsUxpj8RuJv4OyFCwsfq3cc42k9hvMQ2jmZtMsY5GN1fuZV510Vj_dYNPNUtekt_uVqwmrOJhVpdP_DpIs8MZBO0glzF8AG23ljSq683Hq3_9g"/>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant tracking-normal">
+                FitBuddy • now
+              </span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">expand_less</span>
+</div>
+<!-- Title & Body -->
+<div class="pl-0.5">
+<h2 class="font-title-lg text-title-lg text-on-surface">
+              Water break, eda?
+            </h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5" id="water-progress-text">
+              You are at 3 of 8 today
+            </p>
+</div>
+<!-- Two Chunky 3D Action Buttons -->
+<div class="grid grid-cols-2 gap-2.5 mt-3.5">
+<button class="h-11 rounded-xl bg-primary-container text-on-primary border-b-4 border-primary font-label-lg text-label-lg flex items-center justify-center gap-1.5 active:translate-y-1 active:border-b-0 transition-all duration-150" id="btn-water" onclick="incrementWater()" type="button">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">water_drop</span>
+<span>Water +1</span>
+</button>
+<button class="h-11 rounded-xl bg-secondary-container text-on-secondary border-b-4 border-secondary font-label-lg text-label-lg flex items-center justify-center gap-1.5 active:translate-y-1 active:border-b-0 transition-all duration-150" id="btn-snack" onclick="logSnack()" type="button">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">cookie</span>
+<span>Snack +1</span>
+</button>
+</div>
+</article>
+<!-- 2. Expanded FitBuddy Notification 2 -->
+<article class="bg-surface-container-lowest rounded-[20px] border-2 border-outline-variant border-b-4 p-4 text-on-surface transition-all duration-200" id="notif-sitting">
+<!-- App Header -->
+<div class="flex items-center justify-between mb-2.5">
+<div class="flex items-center gap-2.5">
+<!-- Wobble-Head Mascot App Icon -->
+<div class="relative w-8 h-8 rounded-xl bg-tertiary-fixed flex items-center justify-center overflow-hidden border border-outline-variant shrink-0">
+<div class="absolute bottom-0 w-5 h-3 bg-primary-container rounded-t-full border-t border-primary"></div>
+<img class="wobble-head relative z-10 w-5 h-5 rounded-full object-cover border border-on-primary shadow-sm -mt-1.5" data-alt="A cheerful circular cutout selfie portrait of a friendly young South Asian person smiling warmly, styled as a playful wobble-head mascot sticker. Bright, clean studio lighting with soft warm highlights, vibrant teal and kasavu gold FitBuddy palette, crisp edges, energetic expression." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCfKD1vNxyUz3iz7fiwPHUFl6t3dyQBu7KZ0l2qWss9YBFpkXqmcdX_l8mB7u3ePtlNO0-F0u6Qc5aluuBHnEsnKln2JE4sLhfqf-s4j5TmSSQC7XmhzeJkz4GSjlZEkUG3PxJpx9aq5oPDgQJ4QSULH9TN4MlzqL-CplbSvAtERnJul60buXMjfrcLRcuoic-KVTLtlae5mKYd1fK1PbdLpkGa8E3rrbFNw-DNwuoK59-k0GDyLlsMdhxFcSFzTH8"/>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant tracking-normal">
+                FitBuddy • 2m ago
+              </span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">expand_less</span>
+</div>
+<!-- Title & Body -->
+<div class="pl-0.5">
+<h2 class="font-title-lg text-title-lg text-on-surface">
+              52 min sitting
+            </h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">
+              1-min neck snack? Your buddy is waiting
+            </p>
+</div>
+<!-- Two Chunky 3D Action Buttons -->
+<div class="grid grid-cols-2 gap-2.5 mt-3.5">
+<button class="h-11 rounded-xl bg-primary-container text-on-primary border-b-4 border-primary font-label-lg text-label-lg flex items-center justify-center gap-1.5 active:translate-y-1 active:border-b-0 transition-all duration-150" onclick="startNeckSnack()" type="button">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+<span>Start</span>
+</button>
+<button class="h-11 rounded-xl bg-surface-container text-on-surface-variant border-b-4 border-outline-variant font-label-lg text-label-lg flex items-center justify-center gap-1.5 active:translate-y-1 active:border-b-0 transition-all duration-150" onclick="dismissSitting()" type="button">
+<span>Later</span>
+</button>
+</div>
+</article>
+<!-- 3. Faded Generic System Notifications -->
+<div class="space-y-2.5 pt-1">
+<!-- Muted Gmail Notification -->
+<div class="bg-surface-container-lowest/70 backdrop-blur-md rounded-[20px] border border-outline-variant/60 px-4 py-3 text-on-surface opacity-70 flex items-center justify-between">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-7 h-7 rounded-full bg-surface-container-high flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-on-surface-variant text-[16px]" style="font-variation-settings: 'FILL' 1;">mail</span>
+</div>
+<div class="truncate">
+<div class="flex items-center gap-1.5">
+<span class="font-label-md text-label-md text-on-surface-variant tracking-normal">Gmail</span>
+<span class="font-label-md text-label-md text-on-surface-variant/70 tracking-normal">• 18m</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant truncate">
+                  Design sync notes &amp; updated sprint board
+                </p>
+</div>
+</div>
+</div>
+<!-- Muted Calendar Notification -->
+<div class="bg-surface-container-lowest/55 backdrop-blur-md rounded-[20px] border border-outline-variant/40 px-4 py-3 text-on-surface opacity-50 flex items-center justify-between">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-7 h-7 rounded-full bg-surface-container-high flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-on-surface-variant text-[16px]" style="font-variation-settings: 'FILL' 1;">calendar_today</span>
+</div>
+<div class="truncate">
+<div class="flex items-center gap-1.5">
+<span class="font-label-md text-label-md text-on-surface-variant tracking-normal">Calendar</span>
+<span class="font-label-md text-label-md text-on-surface-variant/70 tracking-normal">• 4:00 PM</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant truncate">
+                  Evening walk &amp; stretch reminder
+                </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+<!-- Bottom Lock Screen Shortcuts & Fingerprint/Swipe Indicator -->
+<footer class="relative z-10 px-6 pb-6 pt-8 flex flex-col items-center gap-5">
+<div class="w-full flex items-center justify-between">
+<!-- Flashlight Shortcut -->
+<button aria-label="Flashlight" class="w-12 h-12 rounded-full bg-on-primary/15 backdrop-blur-md border border-on-primary/20 flex items-center justify-center text-on-primary active:scale-95 transition-transform" type="button">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">flashlight_on</span>
+</button>
+<!-- Fingerprint Indicator -->
+<div class="w-14 h-14 rounded-full bg-on-primary/10 backdrop-blur-md border border-on-primary/25 flex items-center justify-center text-on-primary/90">
+<span class="material-symbols-outlined text-[30px]">fingerprint</span>
+</div>
+<!-- Camera Shortcut -->
+<button aria-label="Camera" class="w-12 h-12 rounded-full bg-on-primary/15 backdrop-blur-md border border-on-primary/20 flex items-center justify-center text-on-primary active:scale-95 transition-transform" type="button">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">photo_camera</span>
+</button>
+</div>
+<!-- Android Gesture Pill -->
+<div class="w-28 h-1 rounded-full bg-on-primary/60"></div>
+</footer>
+</main>
+<script>
+    let waterCount = 3;
+    const waterGoal = 8;
+
+    function incrementWater() {
+      if (waterCount < waterGoal) {
+        waterCount++;
+      }
+      const textEl = document.getElementById('water-progress-text');
+      textEl.textContent = `You are at ${waterCount} of ${waterGoal} today`;
+    }
+
+    function logSnack() {
+      const btn = document.getElementById('btn-snack');
+      const original = btn.innerHTML;
+      btn.innerHTML = `<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">check_circle</span><span>Logged!</span>`;
+      setTimeout(() => {
+        btn.innerHTML = original;
+      }, 1200);
+    }
+
+    function startNeckSnack() {
+      const card = document.getElementById('notif-sitting');
+      card.querySelector('h2').textContent = '1-min neck snack ready!';
+      card.querySelector('p').textContent = 'Unlocking FitBuddy Desk mode...';
+    }
+
+    function dismissSitting() {
+      const card = document.getElementById('notif-sitting');
+      card.style.opacity = '0.45';
+      card.querySelector('p').textContent = 'Snoozed for 15 minutes';
+    }
+  </script>
+</body></html>

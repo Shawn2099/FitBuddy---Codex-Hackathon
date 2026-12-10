@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>FitBuddy - Snap Your Buddy Face</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "inverse-on-surface": "#9e9d98",
+            "on-secondary": "#fff0e8",
+            "outline-variant": "#aeada8",
+            "on-primary-container": "#00594f",
+            "on-tertiary-fixed-variant": "#664d00",
+            "surface-container-highest": "#deddd6",
+            "error-dim": "#9f0519",
+            "surface": "#f8f6f0",
+            "primary-fixed": "#6bf2de",
+            "on-error-container": "#570008",
+            "on-primary-fixed": "#00443c",
+            "secondary": "#904800",
+            "primary-fixed-dim": "#5be4d0",
+            "primary": "#00675c",
+            "secondary-fixed": "#ffc69f",
+            "inverse-surface": "#0e0f0b",
+            "surface-dim": "#d5d5cd",
+            "on-background": "#2e2f2b",
+            "on-tertiary-container": "#5b4400",
+            "tertiary-fixed": "#fdcb4b",
+            "on-primary": "#c0fff3",
+            "on-tertiary": "#fff1da",
+            "primary-container": "#6bf2de",
+            "surface-container": "#eae8e1",
+            "tertiary": "#745700",
+            "primary-dim": "#005a50",
+            "surface-bright": "#f8f6f0",
+            "secondary-container": "#ffc69f",
+            "on-surface-variant": "#5c5c57",
+            "tertiary-dim": "#654c00",
+            "on-secondary-fixed-variant": "#7f3f00",
+            "on-primary-fixed-variant": "#006359",
+            "surface-tint": "#00675c",
+            "surface-container-low": "#f2f1ea",
+            "secondary-fixed-dim": "#ffb37c",
+            "inverse-primary": "#78feea",
+            "tertiary-fixed-dim": "#eebd3e",
+            "secondary-dim": "#7e3e00",
+            "error-container": "#fb5151",
+            "tertiary-container": "#fdcb4b",
+            "surface-variant": "#deddd6",
+            "surface-container-high": "#e4e3db",
+            "on-secondary-fixed": "#552800",
+            "on-error": "#ffefee",
+            "surface-container-lowest": "#ffffff",
+            "error": "#b31b25",
+            "on-secondary-container": "#723800",
+            "on-tertiary-fixed": "#433200",
+            "outline": "#777772",
+            "background": "#f8f6f0",
+            "on-surface": "#2e2f2b"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": ["Lexend"],
+            "display": ["Lexend"],
+            "body": ["Lexend"],
+            "label": ["Lexend"]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    @keyframes wobble {
+      0%, 100% { transform: rotate(-4deg) translateY(0px); }
+      50% { transform: rotate(4deg) translateY(-2px); }
+    }
+    .animate-wobble {
+      animation: wobble 2.4s ease-in-out infinite;
+      transform-origin: bottom center;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+<main class="max-w-[412px] mx-auto min-h-screen flex flex-col justify-between px-5 py-6">
+<!-- Top: Chunky Progress Bar (Step 2 of 3) -->
+<header class="w-full pt-1">
+<div class="flex items-center gap-3">
+<div class="flex-1 h-4 bg-surface-container-highest rounded-full overflow-hidden border-2 border-outline-variant/40 p-0.5">
+<div class="h-full w-2/3 bg-primary rounded-full transition-all duration-500"></div>
+</div>
+<span class="bg-tertiary-container text-on-tertiary-container font-headline font-extrabold text-sm px-3 py-1 rounded-full border-b-2 border-tertiary-fixed-dim">
+          2/3
+        </span>
+</div>
+</header>
+<!-- Headline & Kind Subtitle -->
+<section class="text-center mt-5 mb-4">
+<h1 class="font-headline font-extrabold text-3xl text-on-surface tracking-tight leading-tight">
+        Snap your buddy face!
+      </h1>
+<p class="font-body text-base text-on-surface-variant mt-2 font-medium">
+        Make your wobble-head workout pal.
+      </p>
+</section>
+<!-- Centre: Circular Camera Viewfinder + Wobble-Head Buddy Preview Card -->
+<section class="flex items-center justify-center gap-3 my-auto py-2">
+<!-- Circular Camera Viewfinder -->
+<div class="relative flex-shrink-0">
+<div class="w-44 h-44 rounded-full bg-surface-container-lowest border-4 border-primary shadow-sm flex items-center justify-center relative overflow-hidden">
+<!-- Subtle viewfinder tint -->
+<div class="absolute inset-0 bg-primary-container/15"></div>
+<!-- Dashed Face Outline Guide -->
+<div class="w-24 h-32 rounded-full border-4 border-dashed border-primary/70 flex flex-col items-center justify-center relative z-10">
+<div class="flex gap-4 mb-2">
+<span class="w-2 h-2 rounded-full bg-primary/50"></span>
+<span class="w-2 h-2 rounded-full bg-primary/50"></span>
+</div>
+<div class="w-6 h-3 border-b-2 border-primary/50 rounded-b-full"></div>
+</div>
+<!-- Corner viewfinder ticks -->
+<span class="material-symbols-outlined text-primary/40 text-xl absolute bottom-3" style="font-variation-settings: 'FILL' 1;">face</span>
+</div>
+<!-- Live badge -->
+<div class="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-secondary-container text-on-secondary-container text-xs font-extrabold px-3 py-0.5 rounded-full border-2 border-surface shadow-sm whitespace-nowrap">
+          Align face
+        </div>
+</div>
+<!-- Wobble-Head Buddy Preview Card -->
+<div class="flex-1 bg-surface-container-lowest rounded-2xl border-2 border-outline-variant/40 border-b-4 border-b-outline-variant p-3 flex flex-col items-center justify-center text-center">
+<span class="text-xs font-extrabold text-primary uppercase tracking-wide mb-2">Preview</span>
+<!-- Wobble-Head Mascot -->
+<div class="relative flex flex-col items-center my-1">
+<!-- Big Selfie Head -->
+<div class="w-16 h-16 rounded-full border-4 border-tertiary-container overflow-hidden bg-surface-container shadow-sm z-10 animate-wobble">
+<img class="w-full h-full object-cover" data-alt="A cheerful close-up portrait of a smiling young person with warm lighting, circularly framed for a playful fitness app avatar. The background is soft coconut-cream white, matching a bright, friendly, and energetic mobile UI aesthetic with backwater teal and kasavu gold accents." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCYmkMU8k-Il318iTxl-k2fgtddPywqfww9wnpFPPHAHZauY_lVf3vq0cj36hlgKwAPz7Uvj1fT3pnQ_-KMdrUn-vyU9-3Px1B2skdGZIi0oyWAm5P_yBYf3XhJW8ik5ZWTw62DlM8bHOnujyh-EiDtT7qRCf1KP01NI5dsIH5UgjDKlg7j6V3OWMgmNnkLaJfpl6UD2BHBFk9_uL2ikx38OL6zOyRLlqRjI6Pxqnu0ypHLIzw90fAzWNkdTIrupek"/>
+</div>
+<!-- Tiny Cartoon Body in Teal Jersey -->
+<div class="-mt-2 flex flex-col items-center">
+<div class="w-10 h-9 bg-primary rounded-t-xl rounded-b-lg border-b-4 border-primary-dim flex items-center justify-center relative">
+<!-- Jersey stripe -->
+<div class="w-6 h-1.5 bg-tertiary-container rounded-full"></div>
+</div>
+<!-- Tiny legs -->
+<div class="flex gap-2 -mt-0.5">
+<div class="w-2.5 h-3 bg-on-surface rounded-b-full"></div>
+<div class="w-2.5 h-3 bg-on-surface rounded-b-full"></div>
+</div>
+</div>
+</div>
+<p class="text-xs font-bold text-on-surface-variant mt-2 leading-tight">
+          Wobble Buddy
+        </p>
+</div>
+</section>
+<!-- Privacy Chip -->
+<div class="flex justify-center my-4">
+<div class="inline-flex items-center gap-2 bg-surface-container-low border-2 border-outline-variant/40 rounded-full px-4 py-2">
+<span class="material-symbols-outlined text-primary text-lg" style="font-variation-settings: 'FILL' 1;">lock</span>
+<span class="font-label text-xs font-bold text-on-surface-variant">
+          Your photo stays on your phone
+        </span>
+</div>
+</div>
+<!-- Bottom: Chunky 3D Teal Button & Skip Action -->
+<footer class="w-full flex flex-col gap-3 pt-2">
+<button class="w-full h-14 bg-primary text-on-primary rounded-2xl border-b-4 border-primary-dim font-headline font-extrabold text-base tracking-wide flex items-center justify-center gap-2.5 active:translate-y-1 active:border-b-0 transition-all duration-100" type="button">
+<span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 1;">photo_camera</span>
+<span>TAKE SELFIE</span>
+</button>
+<button class="w-full py-2.5 text-on-surface-variant font-headline font-bold text-sm hover:text-on-surface transition-colors" type="button">
+        Skip for now
+      </button>
+</footer>
+</main>
+</body></html>

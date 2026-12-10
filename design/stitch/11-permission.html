@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>FitBuddy — Camera Blocked</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface-variant": "#5c5c57",
+            "on-surface": "#2e2f2b",
+            "on-error": "#ffefee",
+            "on-primary-fixed": "#00443c",
+            "on-tertiary-fixed-variant": "#664d00",
+            "error": "#b31b25",
+            "on-secondary-container": "#723800",
+            "secondary-fixed": "#ffc69f",
+            "outline": "#777772",
+            "surface-variant": "#deddd6",
+            "secondary-dim": "#7e3e00",
+            "secondary-container": "#ffc69f",
+            "surface-container": "#eae8e1",
+            "primary-dim": "#005a50",
+            "on-secondary-fixed": "#552800",
+            "surface-dim": "#d5d5cd",
+            "tertiary-fixed": "#fdcb4b",
+            "outline-variant": "#aeada8",
+            "on-tertiary": "#fff1da",
+            "error-container": "#fb5151",
+            "primary-container": "#6bf2de",
+            "primary-fixed": "#6bf2de",
+            "on-secondary-fixed-variant": "#7f3f00",
+            "surface-tint": "#00675c",
+            "tertiary-container": "#fdcb4b",
+            "surface-container-low": "#f2f1ea",
+            "tertiary-fixed-dim": "#eebd3e",
+            "primary-fixed-dim": "#5be4d0",
+            "secondary-fixed-dim": "#ffb37c",
+            "on-primary": "#c0fff3",
+            "on-secondary": "#fff0e8",
+            "surface-bright": "#f8f6f0",
+            "surface": "#f8f6f0",
+            "inverse-surface": "#0e0f0b",
+            "on-primary-container": "#00594f",
+            "on-tertiary-fixed": "#433200",
+            "tertiary": "#745700",
+            "on-error-container": "#570008",
+            "error-dim": "#9f0519",
+            "tertiary-dim": "#654c00",
+            "secondary": "#904800",
+            "background": "#f8f6f0",
+            "surface-container-lowest": "#ffffff",
+            "inverse-primary": "#78feea",
+            "surface-container-highest": "#deddd6",
+            "on-primary-fixed-variant": "#006359",
+            "on-background": "#2e2f2b",
+            "surface-container-high": "#e4e3db",
+            "on-tertiary-container": "#5b4400",
+            "inverse-on-surface": "#9e9d98",
+            "primary": "#00675c"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Lexend"
+            ],
+            "display": [
+              "Lexend"
+            ],
+            "body": [
+              "Lexend"
+            ],
+            "label": [
+              "Lexend"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    @keyframes wobbleHead {
+      0%, 100% { transform: rotate(-6deg); }
+      50% { transform: rotate(5deg); }
+    }
+    .animate-wobble {
+      animation: wobbleHead 2.8s ease-in-out infinite;
+      transform-origin: bottom center;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body min-h-screen flex flex-col items-center justify-between antialiased selection:bg-primary-container selection:text-on-primary-container">
+<main class="w-full max-w-md min-h-screen flex flex-col justify-between px-5 pt-4 pb-8">
+<!-- Top Area: Minimal Back Button -->
+<header class="flex items-center justify-between">
+<button aria-label="Go back" class="w-11 h-11 rounded-xl bg-surface-container-lowest border-2 border-surface-variant border-b-4 border-b-outline-variant flex items-center justify-center text-on-surface hover:bg-surface-container active:translate-y-0.5 active:border-b-2 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-2xl" data-icon="arrow_back">arrow_back</span>
+</button>
+<span class="px-3 py-1 rounded-full bg-tertiary-container text-on-tertiary-container font-label font-bold text-xs tracking-wide">
+        CAMERA HELP
+      </span>
+</header>
+<!-- Centerpiece: Wobble-head FitBuddy Mascot + Camera Off Badge -->
+<section class="flex flex-col items-center text-center mt-4 mb-5">
+<div class="relative flex items-center justify-center mb-5">
+<!-- Soft Kasavu Gold & Teal Halo -->
+<div class="w-36 h-36 rounded-full bg-surface-container flex items-center justify-center border-2 border-surface-variant">
+<!-- Mascot Container -->
+<div class="relative flex flex-col items-center mt-2">
+<!-- Wobble Head -->
+<div class="animate-wobble w-20 h-20 rounded-full bg-secondary-container border-4 border-on-surface flex flex-col items-center justify-center shadow-sm z-10 relative">
+<!-- Friendly Confused Eyes -->
+<div class="flex items-center gap-3.5 mb-1">
+<div class="w-2.5 h-2.5 rounded-full bg-on-surface"></div>
+<div class="w-2.5 h-3 rounded-full bg-on-surface -translate-y-0.5"></div>
+</div>
+<!-- Friendly Smile -->
+<div class="w-5 h-2.5 border-b-2 border-on-surface rounded-b-full"></div>
+<!-- Cute Sweatband -->
+<div class="absolute -top-1 left-1/2 -translate-x-1/2 w-16 h-3 bg-primary rounded-full border-2 border-on-surface"></div>
+</div>
+<!-- Tiny Teal Jersey Body -->
+<div class="w-14 h-9 bg-primary rounded-t-2xl rounded-b-xl border-2 border-on-surface -mt-2 flex items-center justify-center">
+<div class="w-5 h-1.5 rounded-full bg-tertiary-container"></div>
+</div>
+</div>
+</div>
+<!-- Prominent Camera-Off Slash Badge -->
+<div class="absolute -bottom-1 -right-1 w-14 h-14 rounded-2xl bg-error-container text-on-error border-2 border-surface-container-lowest border-b-4 border-b-error flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-3xl" data-icon="videocam_off" style="font-variation-settings: 'FILL' 1;">videocam_off</span>
+</div>
+</div>
+<h1 class="font-headline font-extrabold text-3xl text-on-surface tracking-tight mb-2">
+        I can't see you yet!
+      </h1>
+<p class="font-body text-base text-on-surface-variant max-w-xs leading-relaxed">
+        Let FitBuddy use the camera so I can count your reps.
+      </p>
+</section>
+<!-- Three Numbered Steps (Chrome on Android) -->
+<section aria-label="How to enable camera" class="flex flex-col gap-3 mb-6">
+<!-- Step 1 -->
+<div class="bg-surface-container-lowest rounded-2xl border-2 border-surface-variant border-b-4 border-b-outline-variant p-4 flex items-center gap-4">
+<div class="w-12 h-12 shrink-0 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center relative">
+<span class="material-symbols-outlined text-2xl" data-icon="lock" style="font-variation-settings: 'FILL' 1;">lock</span>
+<span class="absolute -top-1.5 -left-1.5 w-6 h-6 rounded-full bg-tertiary-container text-on-tertiary-container font-headline font-extrabold text-xs flex items-center justify-center border-2 border-surface-container-lowest">1</span>
+</div>
+<p class="font-headline font-bold text-base text-on-surface leading-snug">
+          Tap the lock icon in the address bar
+        </p>
+</div>
+<!-- Step 2 -->
+<div class="bg-surface-container-lowest rounded-2xl border-2 border-surface-variant border-b-4 border-b-outline-variant p-4 flex items-center gap-4">
+<div class="w-12 h-12 shrink-0 rounded-xl bg-secondary-container text-on-secondary-container flex items-center justify-center relative">
+<span class="material-symbols-outlined text-2xl" data-icon="tune" style="font-variation-settings: 'FILL' 1;">tune</span>
+<span class="absolute -top-1.5 -left-1.5 w-6 h-6 rounded-full bg-tertiary-container text-on-tertiary-container font-headline font-extrabold text-xs flex items-center justify-center border-2 border-surface-container-lowest">2</span>
+</div>
+<p class="font-headline font-bold text-base text-on-surface leading-snug">
+          Tap Permissions
+        </p>
+</div>
+<!-- Step 3 -->
+<div class="bg-surface-container-lowest rounded-2xl border-2 border-surface-variant border-b-4 border-b-outline-variant p-4 flex items-center gap-4">
+<div class="w-12 h-12 shrink-0 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center relative">
+<span class="material-symbols-outlined text-2xl" data-icon="videocam" style="font-variation-settings: 'FILL' 1;">videocam</span>
+<span class="absolute -top-1.5 -left-1.5 w-6 h-6 rounded-full bg-tertiary-container text-on-tertiary-container font-headline font-extrabold text-xs flex items-center justify-center border-2 border-surface-container-lowest">3</span>
+</div>
+<p class="font-headline font-bold text-base text-on-surface leading-snug">
+          Turn Camera and Mic on
+        </p>
+</div>
+</section>
+<!-- Bottom Actions -->
+<footer class="flex flex-col items-center gap-3 mt-auto">
+<button class="w-full h-14 rounded-2xl bg-primary text-on-primary font-headline font-extrabold text-lg tracking-wide border-b-4 border-primary-dim hover:bg-primary-dim active:translate-y-1 active:border-b-0 transition-all duration-150 flex items-center justify-center gap-2" type="button">
+<span class="material-symbols-outlined text-2xl" data-icon="refresh">refresh</span>
+<span>TRY AGAIN</span>
+</button>
+<button class="py-2.5 px-4 rounded-xl font-headline font-bold text-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container active:translate-y-0.5 transition-all duration-150" type="button">
+        Use without camera (tap to count)
+      </button>
+</footer>
+</main>
+</body></html>

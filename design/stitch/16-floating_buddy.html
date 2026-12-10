@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>FitBuddy — Floating Desk Buddy</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-primary-container": "#004039",
+            "tertiary-container": "#c89b1a",
+            "on-primary-fixed": "#00201c",
+            "surface-container-lowest": "#ffffff",
+            "surface-bright": "#fbf9f3",
+            "on-primary": "#ffffff",
+            "on-tertiary": "#ffffff",
+            "secondary-container": "#ff8a1f",
+            "on-error": "#ffffff",
+            "primary-container": "#0fb5a3",
+            "on-error-container": "#93000a",
+            "surface-container-highest": "#e4e2dd",
+            "outline": "#6c7a77",
+            "on-tertiary-fixed-variant": "#5a4300",
+            "outline-variant": "#bbcac6",
+            "on-primary-fixed-variant": "#005047",
+            "on-tertiary-container": "#483500",
+            "on-surface-variant": "#3c4947",
+            "error-container": "#ffdad6",
+            "surface-variant": "#e4e2dd",
+            "secondary-fixed": "#ffdcc5",
+            "on-secondary-container": "#633000",
+            "surface-container-high": "#eae8e2",
+            "inverse-surface": "#30312d",
+            "on-background": "#1b1c18",
+            "on-tertiary-fixed": "#251a00",
+            "primary-fixed": "#72f8e4",
+            "inverse-on-surface": "#f3f1eb",
+            "surface-container": "#f0eee8",
+            "inverse-primary": "#51dbc8",
+            "tertiary-fixed": "#ffdf9a",
+            "error": "#ba1a1a",
+            "primary-fixed-dim": "#51dbc8",
+            "primary": "#006b5f",
+            "secondary": "#944a00",
+            "on-secondary-fixed-variant": "#713700",
+            "surface-dim": "#dcdad4",
+            "tertiary": "#775a00",
+            "surface-tint": "#006b5f",
+            "secondary-fixed-dim": "#ffb783",
+            "on-surface": "#1b1c18",
+            "on-secondary": "#ffffff",
+            "surface": "#fbf9f3",
+            "surface-container-low": "#f5f3ed",
+            "background": "#fbf9f3",
+            "tertiary-fixed-dim": "#f1c041",
+            "on-secondary-fixed": "#301400"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-lg": "1.5rem",
+            "space-xl": "2rem",
+            "margin": "1.25rem",
+            "gutter": "1rem",
+            "space-xs": "0.25rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "headline-md": ["Lexend"],
+            "headline-sm": ["Lexend"],
+            "body-md": ["Lexend"],
+            "label-lg": ["Lexend"],
+            "label-md": ["Lexend"],
+            "title-md": ["Lexend"],
+            "headline-lg": ["Lexend"],
+            "body-lg": ["Lexend"],
+            "title-lg": ["Lexend"]
+          },
+          "fontSize": {
+            "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "800" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "800" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "700" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "700" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "800" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    }
+    .font-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    @keyframes wobbleHead {
+      0%, 100% { transform: rotate(-4deg) translateY(0px); }
+      50% { transform: rotate(4deg) translateY(-2px); }
+    }
+    .animate-wobble {
+      animation: wobbleHead 2.8s ease-in-out infinite;
+      transform-origin: bottom center;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.92) translateY(12px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .animate-pop-in {
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-inverse-surface text-inverse-on-surface w-full min-h-screen overflow-hidden select-none relative">
+<!-- Full-Screen VS Code-Style Dark Editor (Slightly Dimmed) -->
+<div class="w-full h-screen flex flex-col bg-inverse-surface opacity-75 pointer-events-none">
+<!-- VS Code Top Title Bar -->
+<div class="h-9 bg-on-background flex items-center justify-between px-4 border-b border-on-surface-variant/40">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full bg-error"></span>
+<span class="w-3 h-3 rounded-full bg-tertiary-fixed-dim"></span>
+<span class="w-3 h-3 rounded-full bg-primary-container"></span>
+</div>
+<div class="font-code text-xs text-outline-variant">
+        DeskBuddy.tsx — fitbuddy-desktop — Visual Studio Code
+      </div>
+<div class="w-16"></div>
+</div>
+<!-- Main Editor Area -->
+<div class="flex-1 flex overflow-hidden">
+<!-- Activity Bar -->
+<div class="w-12 bg-on-background border-r border-on-surface-variant/30 flex flex-col items-center py-3 gap-5 text-outline">
+<span class="material-symbols-outlined text-inverse-on-surface text-xl">file_copy</span>
+<span class="material-symbols-outlined text-xl">search</span>
+<span class="material-symbols-outlined text-xl">account_tree</span>
+<span class="material-symbols-outlined text-xl">bug_report</span>
+<span class="material-symbols-outlined text-xl">extension</span>
+</div>
+<!-- Explorer Sidebar -->
+<div class="w-60 bg-inverse-surface border-r border-on-surface-variant/30 flex flex-col">
+<div class="px-4 py-2.5 text-xs font-code uppercase tracking-wider text-outline-variant">Explorer</div>
+<div class="px-2 py-1 text-xs font-code text-inverse-on-surface flex items-center gap-1.5 font-semibold">
+<span class="material-symbols-outlined text-sm">expand_more</span>
+          FITBUDDY-DESKTOP
+        </div>
+<div class="pl-5 pr-2 py-1 text-xs font-code text-outline-variant flex items-center gap-1.5">
+<span class="material-symbols-outlined text-sm text-tertiary-fixed-dim">folder</span>
+          src
+        </div>
+<div class="pl-8 pr-2 py-1 text-xs font-code text-outline-variant flex items-center gap-1.5">
+<span class="material-symbols-outlined text-sm text-primary-fixed-dim">folder</span>
+          components
+        </div>
+<div class="pl-11 pr-2 py-1.5 text-xs font-code bg-on-surface-variant/40 text-inverse-on-surface rounded flex items-center gap-2">
+<span class="text-primary-fixed-dim font-bold">TS</span>
+          DeskBuddy.tsx
+        </div>
+<div class="pl-11 pr-2 py-1 text-xs font-code text-outline-variant flex items-center gap-2">
+<span class="text-primary-fixed-dim font-bold">TS</span>
+          WobbleMascot.tsx
+        </div>
+<div class="pl-11 pr-2 py-1 text-xs font-code text-outline-variant flex items-center gap-2">
+<span class="text-tertiary-fixed-dim font-bold">TS</span>
+          QuickLogRow.tsx
+        </div>
+<div class="pl-8 pr-2 py-1 text-xs font-code text-outline-variant flex items-center gap-1.5">
+<span class="material-symbols-outlined text-sm text-secondary-fixed-dim">folder</span>
+          hooks
+        </div>
+<div class="pl-11 pr-2 py-1 text-xs font-code text-outline-variant flex items-center gap-2">
+<span class="text-primary-fixed-dim font-bold">TS</span>
+          useSittingTimer.ts
+        </div>
+<div class="pl-5 pr-2 py-1 text-xs font-code text-outline-variant flex items-center gap-2">
+<span class="text-tertiary-fixed-dim font-bold">{}</span>
+          package.json
+        </div>
+</div>
+<!-- Code Canvas -->
+<div class="flex-1 flex flex-col bg-on-background">
+<!-- Editor Tabs -->
+<div class="h-9 bg-inverse-surface flex items-center border-b border-on-surface-variant/30">
+<div class="h-full px-4 bg-on-background border-t-2 border-primary-container flex items-center gap-2 text-xs font-code text-inverse-on-surface">
+<span class="text-primary-fixed-dim font-bold">TS</span>
+            DeskBuddy.tsx
+            <span class="material-symbols-outlined text-xs text-outline">close</span>
+</div>
+<div class="h-full px-4 flex items-center gap-2 text-xs font-code text-outline-variant border-r border-on-surface-variant/20">
+<span class="text-primary-fixed-dim font-bold">TS</span>
+            useSittingTimer.ts
+          </div>
+<div class="h-full px-4 flex items-center gap-2 text-xs font-code text-outline-variant border-r border-on-surface-variant/20">
+<span class="text-tertiary-fixed-dim font-bold">TS</span>
+            QuickLogRow.tsx
+          </div>
+</div>
+<!-- Syntax-Highlighted Code -->
+<div class="flex-1 p-5 font-code text-sm leading-7 overflow-hidden">
+<div class="flex gap-6"><span class="text-outline w-6 text-right">1</span><span><span class="text-secondary-fixed-dim">import</span> React, { useState, useEffect } <span class="text-secondary-fixed-dim">from</span> <span class="text-tertiary-fixed-dim">'react'</span>;</span></div>
+<div class="flex gap-6"><span class="text-outline w-6 text-right">2</span><span><span class="text-secondary-fixed-dim">import</span> { useSittingTimer } <span class="text-secondary-fixed-dim">from</span> <span class="text-tertiary-fixed-dim">'../hooks/useSittingTimer'</span>;</span></div>
+<div class="flex gap-6"><span class="text-outline w-6 text-right">3</span><span><span class="text-secondary-fixed-dim">import</span> { WobbleMascot } <span class="text-secondary-fixed-dim">from</span> <span class="text-tertiary-fixed-dim">'./WobbleMascot'</span>;</span></div>
+<div class="flex gap-6"><span class="text-outline w-6 text-right">4</span><span></span></div>
+<div class="flex gap-6"><span class="text-outline w-6 text-right">5</span><span><span class="text-primary-fixed-dim">export const</span> <span class="text-tertiary-fixed">DeskBuddy</span> = () =&gt; {</span></div>
+<div class="flex gap-6"><span class="text-outline w-6 text-right">6</span><span class="pl-4"><span class="text-primary-fixed-dim">const</span> { minutesSat, resetTimer } = <span class="text-tertiary-fixed">useSittingTimer</span>({ threshold: <span class="text-secondary-container">50</span> });</span></div>
+<div class="flex gap-6"><span class="text-outline w-6 text-right">7</span><span class="pl-4"><span class="text-primary-fixed-dim">const</span> [snackActive, setSnackActive] = <span class="text-tertiary-fixed">useState</span>(<span class="text-secondary-fixed-dim">false</span>);</span></div>
+<div class="flex gap-6"><span class="text-outline w-6 text-right">8</span><span></span></div>
+<div class="flex gap-6"><span class="text-outline w-6 text-right">9</span><span class="pl-4"><span class="text-outline">// Gentle Manglish nudge — never guilt, always kind</span></span></div>
+<div class="flex gap-6"><span class="text-outline w-6 text-right">10</span><span class="pl-4"><span class="text-primary-fixed-dim">const</span> message = minutesSat &gt;= <span class="text-secondary-container">50</span></span></div>
+<div class="flex gap-6"><span class="text-outline w-6 text-right">11</span><span class="pl-8">? <span class="text-tertiary-fixed-dim">`Eda, ${minutesSat} min sitting! 1-min neck snack?`</span></span></div>
+<div class="flex gap-6"><span class="text-outline w-6 text-right">12</span><span class="pl-8">: <span class="text-tertiary-fixed-dim">'Smooth sailing, machane! Keep hydrated.'</span>;</span></div>
+<div class="flex gap-6"><span class="text-outline w-6 text-right">13</span><span></span></div>
+<div class="flex gap-6"><span class="text-outline w-6 text-right">14</span><span class="pl-4"><span class="text-secondary-fixed-dim">return</span> (</span></div>
+<div class="flex gap-6"><span class="text-outline w-6 text-right">15</span><span class="pl-8">&lt;<span class="text-primary-fixed-dim">FloatingWindow</span> width={<span class="text-secondary-container">280</span>} height={<span class="text-secondary-container">320</span>}&gt;</span></div>
+<div class="flex gap-6"><span class="text-outline w-6 text-right">16</span><span class="pl-12">&lt;<span class="text-tertiary-fixed">WobbleMascot</span> mood=<span class="text-tertiary-fixed-dim">"happy"</span> sittingMinutes={minutesSat} /&gt;</span></div>
+<div class="flex gap-6"><span class="text-outline w-6 text-right">17</span><span class="pl-12">&lt;<span class="text-tertiary-fixed">QuickLogRow</span> items={[<span class="text-tertiary-fixed-dim">'water'</span>, <span class="text-tertiary-fixed-dim">'chai'</span>, <span class="text-tertiary-fixed-dim">'chips'</span>, <span class="text-tertiary-fixed-dim">'banana'</span>, <span class="text-tertiary-fixed-dim">'plate'</span>, <span class="text-tertiary-fixed-dim">'walk'</span>]} /&gt;</span></div>
+<div class="flex gap-6"><span class="text-outline w-6 text-right">18</span><span class="pl-12">&lt;<span class="text-tertiary-fixed">SpeechBubble</span> text={message} /&gt;</span></div>
+<div class="flex gap-6"><span class="text-outline w-6 text-right">19</span><span class="pl-12">&lt;<span class="text-tertiary-fixed">ActionRow</span> onStart={() =&gt; setSnackActive(<span class="text-secondary-fixed-dim">true</span>)} onLater={resetTimer} /&gt;</span></div>
+<div class="flex gap-6"><span class="text-outline w-6 text-right">20</span><span class="pl-8">&lt;/<span class="text-primary-fixed-dim">FloatingWindow</span>&gt;</span></div>
+<div class="flex gap-6"><span class="text-outline w-6 text-right">21</span><span class="pl-4">);</span></div>
+<div class="flex gap-6"><span class="text-outline w-6 text-right">22</span><span>};</span></div>
+</div>
+</div>
+</div>
+<!-- VS Code Status Bar -->
+<div class="h-6 bg-primary text-on-primary px-3 flex items-center justify-between text-xs font-code">
+<div class="flex items-center gap-4">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-xs">account_tree</span> main*</span>
+<span>0 errors, 0 warnings</span>
+</div>
+<div class="flex items-center gap-4">
+<span>Ln 18, Col 42</span>
+<span>TypeScript React</span>
+<span>UTF-8</span>
+</div>
+</div>
+</div>
+<!-- Always-On-Top Floating Desk Buddy Window (Bottom-Right Corner) -->
+<div class="fixed bottom-6 right-6 z-50 w-[288px] rounded-[20px] bg-surface-container-lowest border-2 border-surface-container-highest border-b-4 shadow-2xl p-4 flex flex-col items-center gap-3 animate-pop-in" id="desk-buddy-window">
+<!-- 1) Wobble-Head Buddy Mascot + Sitting Ring Badge -->
+<div class="relative flex items-center justify-center w-full pt-1">
+<!-- Sitting Ring Badge '52 min' -->
+<div class="absolute top-0 right-1 flex items-center gap-1 bg-tertiary-fixed text-on-tertiary-fixed px-2.5 py-1 rounded-full border-2 border-tertiary-fixed-dim shadow-sm">
+<span class="material-symbols-outlined text-tertiary text-sm">timer</span>
+<span class="font-label-md text-label-md font-extrabold">52 min</span>
+</div>
+<!-- Mascot: Big Selfie Head on Tiny Cartoon Body in Teal Jersey -->
+<div class="flex flex-col items-center">
+<!-- Big Circular Selfie Head -->
+<div class="w-16 h-16 rounded-full border-4 border-primary-container bg-surface-container overflow-hidden shadow-md z-10 animate-wobble">
+<img class="w-full h-full object-cover" data-alt="A cheerful, warm close-up selfie portrait of a young Indian developer smiling brightly in soft natural daylight, framed cleanly as a circular avatar. The mood is friendly, energetic, and welcoming, with a clean light-mode aesthetic and subtle warm coconut-cream and teal tones in the background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDRBw_l9nxTpLJSdzpwuYu1RspKGSMATRfoQ4rvD2w2CuhByH2XezKXWO0HqRsvBTQ92uxuNUUadJ3y8Xj71jyXAukW2D_jRDKe6a1om3J0XOb26vxxDBfz1qBqvn-Gm-FnY_f6bVvRYHz7Hb19tIk7dCAciP7cR5YJ4m4LbpVsnXr_I-NlaSBgCsJR7QVem7ShQbYENp5jzhJtQJQ7N-QhT_s15Lf1-aEzaTaQ32O5b4gn1ro7_O0elKoDcz7V9V0"/>
+</div>
+<!-- Tiny Cartoon Body in Teal Jersey -->
+<div class="w-10 h-6 bg-primary-container rounded-t-xl rounded-b-lg -mt-2 border-2 border-primary flex items-center justify-center shadow-sm">
+<div class="w-2.5 h-2.5 rounded-full bg-tertiary-fixed-dim border border-tertiary"></div>
+</div>
+</div>
+</div>
+<!-- 2) Quick-Log Icons Row -->
+<div class="w-full flex items-center justify-between bg-surface-container-low rounded-xl px-2 py-1.5 border border-surface-container-highest" id="quick-log-row">
+<button class="quick-log-btn w-9 h-9 rounded-lg flex items-center justify-center text-lg hover:bg-surface-container-lowest active:scale-90 transition-transform" data-log="Water" title="Log Water" type="button">
+        💧
+      </button>
+<button class="quick-log-btn w-9 h-9 rounded-lg flex items-center justify-center text-lg hover:bg-surface-container-lowest active:scale-90 transition-transform" data-log="Chai" title="Log Chai" type="button">
+        ☕
+      </button>
+<button class="quick-log-btn w-9 h-9 rounded-lg flex items-center justify-center text-lg hover:bg-surface-container-lowest active:scale-90 transition-transform" data-log="Chips" title="Log Chips" type="button">
+        🍟
+      </button>
+<button class="quick-log-btn w-9 h-9 rounded-lg flex items-center justify-center text-lg hover:bg-surface-container-lowest active:scale-90 transition-transform" data-log="Banana" title="Log Banana" type="button">
+        🍌
+      </button>
+<button class="quick-log-btn w-9 h-9 rounded-lg flex items-center justify-center text-lg hover:bg-surface-container-lowest active:scale-90 transition-transform" data-log="Plate" title="Log Meal" type="button">
+        🍽️
+      </button>
+<button class="quick-log-btn w-9 h-9 rounded-lg flex items-center justify-center text-lg hover:bg-surface-container-lowest active:scale-90 transition-transform" data-log="Walk" title="Log Walk" type="button">
+        🚶
+      </button>
+</div>
+<!-- 3) Speech Bubble -->
+<div class="relative w-full bg-surface-container-low border-2 border-surface-container-highest rounded-2xl px-3.5 py-2.5 text-center" id="speech-bubble">
+<p class="font-body-md text-body-md font-semibold text-on-surface" id="bubble-text">
+        Eda, 52 min sitting! 1-min neck snack?
+      </p>
+</div>
+<!-- 4) Two Chunky 3D Buttons -->
+<div class="w-full grid grid-cols-2 gap-2.5 pt-0.5">
+<button class="h-12 rounded-2xl bg-primary-container text-on-primary font-label-lg text-label-lg uppercase tracking-wider border-2 border-primary border-b-4 active:translate-y-1 active:border-b-2 transition-all duration-100 flex items-center justify-center" id="btn-start" type="button">
+        START
+      </button>
+<button class="h-12 rounded-2xl bg-surface-container-lowest text-on-surface font-label-lg text-label-lg uppercase tracking-wider border-2 border-surface-container-highest border-b-4 active:translate-y-1 active:border-b-2 transition-all duration-100 flex items-center justify-center" id="btn-later" type="button">
+        LATER
+      </button>
+</div>
+</div>
+<script>
+    const bubbleText = document.getElementById('bubble-text');
+    const quickLogBtns = document.querySelectorAll('.quick-log-btn');
+    const btnStart = document.getElementById('btn-start');
+    const btnLater = document.getElementById('btn-later');
+
+    quickLogBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = btn.getAttribute('data-log');
+        bubbleText.textContent = `${item} logged! Nice one, machane ✨`;
+        btn.classList.add('bg-primary-fixed');
+        setTimeout(() => btn.classList.remove('bg-primary-fixed'), 500);
+      });
+    });
+
+    btnStart.addEventListener('click', () => {
+      bubbleText.textContent = 'Slow neck rolls — 60s on the clock! 💛';
+    });
+
+    btnLater.addEventListener('click', () => {
+      bubbleText.textContent = 'No worries! Ping you in 15 min 👍';
+    });
+  </script>
+</body></html>

@@ -1,0 +1,26 @@
+# Project-level Codex config. Loaded only when this project is trusted
+# (Codex asks on first run, or add [projects."/home/shawn/Desktop/codex"] trust_level = "trusted" to ~/.codex/config.toml).
+
+[mcp_servers.context7]
+command = "context7-mcp"
+
+[mcp_servers.playwright]
+command = "playwright-mcp"
+
+# Supabase hosted MCP (OAuth). Authenticate once: `codex mcp login supabase`.
+# After creating the project, scope it: append ?project_ref=<ref>&read_only=true to the url.
+[mcp_servers.supabase]
+url = "https://mcp.supabase.com/mcp"
+
+# Official OpenAI developer docs (no auth).
+[mcp_servers.openaiDeveloperDocs]
+url = "https://developers.openai.com/mcp"
+
+# Vercel hosted MCP (OAuth). Authenticate once: `codex mcp login vercel`.
+[mcp_servers.vercel]
+url = "https://mcp.vercel.com"
+
+# shadcn registry browser/installer. Needs components.json (after shadcn init) for project tools.
+[mcp_servers.shadcn]
+command = "npx"
+args = ["-y", "shadcn@latest", "mcp"]

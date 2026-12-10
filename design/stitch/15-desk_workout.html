@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>FitBuddy - Desk Mode Live Workout</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "inverse-primary": "#51dbc8",
+            "error": "#ba1a1a",
+            "on-tertiary-container": "#483500",
+            "primary-fixed-dim": "#51dbc8",
+            "inverse-on-surface": "#f3f1eb",
+            "on-primary-container": "#004039",
+            "tertiary-container": "#c89b1a",
+            "on-surface-variant": "#3c4947",
+            "on-secondary-container": "#633000",
+            "surface-variant": "#e4e2dd",
+            "tertiary": "#775a00",
+            "background": "#fbf9f3",
+            "on-secondary": "#ffffff",
+            "on-primary-fixed": "#00201c",
+            "secondary-fixed": "#ffdcc5",
+            "secondary-container": "#ff8a1f",
+            "on-primary": "#ffffff",
+            "on-primary-fixed-variant": "#005047",
+            "surface-tint": "#006b5f",
+            "on-tertiary-fixed": "#251a00",
+            "surface-container": "#f0eee8",
+            "on-secondary-fixed": "#301400",
+            "tertiary-fixed-dim": "#f1c041",
+            "outline": "#6c7a77",
+            "on-tertiary-fixed-variant": "#5a4300",
+            "on-error": "#ffffff",
+            "on-tertiary": "#ffffff",
+            "error-container": "#ffdad6",
+            "surface-bright": "#fbf9f3",
+            "on-error-container": "#93000a",
+            "primary": "#006b5f",
+            "on-secondary-fixed-variant": "#713700",
+            "surface-container-highest": "#e4e2dd",
+            "surface-dim": "#dcdad4",
+            "secondary-fixed-dim": "#ffb783",
+            "primary-fixed": "#72f8e4",
+            "on-surface": "#1b1c18",
+            "outline-variant": "#bbcac6",
+            "inverse-surface": "#30312d",
+            "tertiary-fixed": "#ffdf9a",
+            "primary-container": "#0fb5a3",
+            "surface-container-high": "#eae8e2",
+            "surface-container-low": "#f5f3ed",
+            "secondary": "#944a00",
+            "surface": "#fbf9f3",
+            "surface-container-lowest": "#ffffff",
+            "on-background": "#1b1c18"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin": "1.25rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem",
+            "space-md": "1rem",
+            "space-xl": "2rem",
+            "gutter": "1rem"
+          },
+          "fontFamily": {
+            "headline-md": ["Lexend"],
+            "body-lg": ["Lexend"],
+            "title-md": ["Lexend"],
+            "title-lg": ["Lexend"],
+            "headline-sm": ["Lexend"],
+            "label-lg": ["Lexend"],
+            "headline-lg": ["Lexend"],
+            "label-md": ["Lexend"],
+            "body-md": ["Lexend"]
+          },
+          "fontSize": {
+            "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "800" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "700" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "700" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "800" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "700" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "800" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 1, 'wght' 600, 'GRAD' 0, 'opsz' 24;
+    }
+    @keyframes wobble {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(3deg); }
+    }
+    .animate-wobble {
+      animation: wobble 2.6s ease-in-out infinite;
+      transform-origin: bottom center;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { filter: drop-shadow(0 0 8px rgba(74, 222, 128, 0.9)); opacity: 1; }
+      50% { filter: drop-shadow(0 0 16px rgba(74, 222, 128, 1)); opacity: 0.85; }
+    }
+    .shoulder-glow {
+      animation: pulseGlow 1.6s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex items-center justify-center p-6">
+<main class="w-full max-w-[1440px] h-[860px] flex gap-6">
+<!-- Left 65%: Video Feed Panel -->
+<section class="w-[65%] h-full relative rounded-[24px] overflow-hidden border-2 border-surface-variant border-b-4 bg-inverse-surface shadow-sm">
+<!-- Webcam Feed -->
+<img alt="Desk mode live workout webcam feed" class="w-full h-full object-cover object-center" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAhu22kWphc3ftlvIVGC5K7KmHxa-JNdoMzabuWU8VxVQyg69qAQ6ykCUe-FU8rt-9UJnA_-knG0rH4-yyxg7_URzLOwdu6k9ajiAAJaVokTI0lohxAtWE-HgsTi9HH1T9cAD5QJ9CxGz99nLz2ySQR58f5Upia-kR6cR3dXhduhydDItwiOJAK-XC8RA8gjJSOIaijLxQSvcO9ogZD9kBu-Aei2nvKMUeagUFjxc3wc70QZx14tJNWDxJsQwxwYSk"/>
+<!-- Subtle dark vignette for overlay legibility -->
+<div class="absolute inset-0 bg-gradient-to-b from-on-background/40 via-transparent to-on-background/55 pointer-events-none"></div>
+<!-- Glowing Pose Skeleton SVG Overlay -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none" fill="none" viewbox="0 0 900 860" xmlns="http://www.w3.org/2000/svg">
+<!-- Skeleton Bones -->
+<!-- Neck / Spine -->
+<line opacity="0.85" stroke="#51dbc8" stroke-linecap="round" stroke-width="5" x1="450" x2="450" y1="210" y2="335"></line>
+<!-- Shoulders -->
+<line class="shoulder-glow" stroke="#4ade80" stroke-linecap="round" stroke-width="6" x1="335" x2="565" y1="315" y2="315"></line>
+<!-- Left Arm: Shoulder -> Elbow -> Wrist -->
+<line opacity="0.85" stroke="#51dbc8" stroke-linecap="round" stroke-width="5" x1="335" x2="275" y1="315" y2="475"></line>
+<line opacity="0.85" stroke="#51dbc8" stroke-linecap="round" stroke-width="5" x1="275" x2="315" y1="475" y2="610"></line>
+<!-- Right Arm: Shoulder -> Elbow -> Wrist -->
+<line opacity="0.85" stroke="#51dbc8" stroke-linecap="round" stroke-width="5" x1="565" x2="625" y1="315" y2="475"></line>
+<line opacity="0.85" stroke="#51dbc8" stroke-linecap="round" stroke-width="5" x1="625" x2="585" y1="475" y2="610"></line>
+<!-- Head Joint -->
+<circle cx="450" cy="200" fill="#ffffff" r="12" stroke="#0fb5a3" stroke-width="4"></circle>
+<!-- Glowing Green Shoulder Joints -->
+<g class="shoulder-glow">
+<circle cx="335" cy="315" fill="#4ade80" fill-opacity="0.3" r="22"></circle>
+<circle cx="335" cy="315" fill="#4ade80" r="12" stroke="#ffffff" stroke-width="3"></circle>
+<circle cx="565" cy="315" fill="#4ade80" fill-opacity="0.3" r="22"></circle>
+<circle cx="565" cy="315" fill="#4ade80" r="12" stroke="#ffffff" stroke-width="3"></circle>
+</g>
+<!-- Elbow Joints -->
+<circle cx="275" cy="475" fill="#ffffff" r="9" stroke="#0fb5a3" stroke-width="3"></circle>
+<circle cx="625" cy="475" fill="#ffffff" r="9" stroke="#0fb5a3" stroke-width="3"></circle>
+<!-- Wrist Joints -->
+<circle cx="315" cy="610" fill="#ffffff" r="9" stroke="#0fb5a3" stroke-width="3"></circle>
+<circle cx="585" cy="610" fill="#ffffff" r="9" stroke="#0fb5a3" stroke-width="3"></circle>
+</svg>
+<!-- Top Overlay: Chunky Progress Bar + Close 'X' Button -->
+<div class="absolute top-6 left-6 right-6 flex items-center justify-between gap-4">
+<div class="flex-1 bg-surface-container-lowest/95 backdrop-blur-sm rounded-[16px] p-3 border-2 border-surface-variant border-b-4 flex items-center gap-4">
+<div class="flex items-center gap-2 text-primary shrink-0">
+<span class="material-symbols-outlined text-2xl">timer</span>
+<span class="font-title-md text-title-md text-on-surface">0:42 left</span>
+</div>
+<div class="flex-1 h-4 bg-surface-container rounded-full overflow-hidden border border-surface-variant">
+<div class="h-full w-[62%] bg-primary-container rounded-full transition-all duration-300"></div>
+</div>
+</div>
+<button aria-label="Close workout" class="w-14 h-14 rounded-[16px] bg-surface-container-lowest text-on-surface border-2 border-surface-variant border-b-4 flex items-center justify-center hover:bg-surface-container active:translate-y-1 active:border-b-2 transition-all duration-150">
+<span class="material-symbols-outlined text-2xl">close</span>
+</button>
+</div>
+<!-- Big Rep Badge -->
+<div class="absolute top-28 left-6">
+<div class="inline-flex items-center gap-3 bg-secondary-container text-on-secondary px-5 py-3 rounded-[16px] border-2 border-secondary border-b-4">
+<span class="material-symbols-outlined text-2xl">bolt</span>
+<span class="font-headline-sm text-headline-sm tracking-wide">SHOULDER SHRUGS 6 / 10</span>
+</div>
+</div>
+<!-- Bottom Overlay: Soft Tip Card + Chunky Mic Button -->
+<div class="absolute bottom-6 left-6 right-6 flex items-center justify-between gap-4">
+<div class="bg-surface-container-lowest/95 backdrop-blur-sm rounded-[20px] px-5 py-4 border-2 border-surface-variant border-b-4 flex items-center gap-3 max-w-xl">
+<div class="w-10 h-10 rounded-full bg-primary-fixed flex items-center justify-center text-on-primary-fixed shrink-0">
+<span class="material-symbols-outlined text-xl">tips_and_updates</span>
+</div>
+<p class="font-title-md text-title-md text-on-surface">Shrug higher, ears to shoulders</p>
+</div>
+<button class="h-14 px-6 rounded-[16px] bg-primary-container text-on-primary border-2 border-primary border-b-4 flex items-center gap-2 font-label-lg text-label-lg uppercase active:translate-y-1 active:border-b-2 transition-all duration-150" id="mic-btn">
+<span class="material-symbols-outlined text-2xl" id="mic-icon">mic</span>
+<span id="mic-label">VOICE ON</span>
+</button>
+</div>
+</section>
+<!-- Right 35%: Coconut Cream Coaching Panel -->
+<aside class="w-[35%] h-full flex flex-col justify-between gap-5">
+<!-- Top Card: Wobble-Head Buddy Mascot + Speech Bubble -->
+<div class="bg-surface-container-lowest rounded-[20px] p-6 border-2 border-surface-variant border-b-4 flex items-center gap-5">
+<!-- Wobble-Head Buddy Mascot -->
+<div class="relative w-24 h-28 shrink-0 flex flex-col items-center justify-end">
+<!-- Big Selfie Head (circular cut-out) -->
+<div class="w-16 h-16 rounded-full overflow-hidden border-4 border-primary-container bg-primary-fixed z-10 animate-wobble shadow-sm">
+<img alt="User selfie head" class="w-full h-full object-cover object-top scale-150" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAhu22kWphc3ftlvIVGC5K7KmHxa-JNdoMzabuWU8VxVQyg69qAQ6ykCUe-FU8rt-9UJnA_-knG0rH4-yyxg7_URzLOwdu6k9ajiAAJaVokTI0lohxAtWE-HgsTi9HH1T9cAD5QJ9CxGz99nLz2ySQR58f5Upia-kR6cR3dXhduhydDItwiOJAK-XC8RA8gjJSOIaijLxQSvcO9ogZD9kBu-Aei2nvKMUeagUFjxc3wc70QZx14tJNWDxJsQwxwYSk"/>
+</div>
+<!-- Tiny Cartoon Body in Teal Jersey -->
+<div class="w-12 h-11 -mt-2 bg-primary-container rounded-t-2xl rounded-b-xl border-2 border-primary flex flex-col items-center justify-center relative">
+<span class="font-label-md text-label-md text-on-primary">FB</span>
+<!-- Tiny Arms -->
+<div class="absolute -left-2.5 top-2 w-3 h-5 bg-primary-container border-2 border-primary rounded-full rotate-12"></div>
+<div class="absolute -right-2.5 top-2 w-3 h-5 bg-primary-container border-2 border-primary rounded-full -rotate-12"></div>
+</div>
+</div>
+<!-- Speech Bubble -->
+<div class="flex-1 bg-surface-container-low rounded-[16px] p-4 border-2 border-surface-variant relative">
+<p class="font-headline-sm text-headline-sm text-on-surface">Kidu! Neck feeling lighter?</p>
+<span class="inline-block mt-1 font-body-md text-body-md text-on-surface-variant">Keep those shoulders relaxed</span>
+</div>
+</div>
+<!-- Middle Card: Up Next List -->
+<div class="flex-1 bg-surface-container-lowest rounded-[20px] p-6 border-2 border-surface-variant border-b-4 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-2xl">format_list_bulleted</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Up next</h2>
+</div>
+<!-- XP +40 Chip -->
+<div class="inline-flex items-center gap-1.5 bg-tertiary-fixed text-on-tertiary-fixed px-3.5 py-1.5 rounded-full border-2 border-tertiary-fixed-dim">
+<span class="material-symbols-outlined text-lg text-tertiary">diamond</span>
+<span class="font-label-lg text-label-lg">XP +40</span>
+</div>
+</div>
+<div class="space-y-3">
+<!-- 1. Neck side tilts x6 (Done) -->
+<div class="flex items-center justify-between p-4 rounded-[16px] bg-surface-container-low border-2 border-surface-variant opacity-80">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center">
+<span class="material-symbols-outlined text-xl">check_circle</span>
+</div>
+<span class="font-title-md text-title-md text-on-surface line-through">Neck side tilts x6</span>
+</div>
+<span class="font-label-md text-label-md text-primary">DONE</span>
+</div>
+<!-- 2. Shoulder shrugs x10 (Current) -->
+<div class="flex items-center justify-between p-4 rounded-[16px] bg-primary-fixed/40 border-2 border-primary-container border-b-4">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-primary-container text-on-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-xl">play_arrow</span>
+</div>
+<span class="font-title-md text-title-md text-on-primary-fixed">Shoulder shrugs x10</span>
+</div>
+<span class="font-label-md text-label-md text-on-primary-container bg-primary-fixed px-2.5 py-1 rounded-full">NOW</span>
+</div>
+<!-- 3. Chest opener x5 -->
+<div class="flex items-center justify-between p-4 rounded-[16px] bg-surface-container-lowest border-2 border-surface-variant">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center">
+<span class="material-symbols-outlined text-xl">accessibility_new</span>
+</div>
+<span class="font-title-md text-title-md text-on-surface">Chest opener x5</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant">NEXT</span>
+</div>
+</div>
+</div>
+<!-- Bottom Note -->
+<div class="mt-4 pt-4 border-t-2 border-surface-container flex items-center gap-2.5 text-on-surface-variant">
+<span class="material-symbols-outlined text-xl text-secondary-container">lightbulb</span>
+<p class="font-body-md text-body-md">Why this snack: neck pain + 52 min sitting</p>
+</div>
+</div>
+<!-- Bottom Chunky 3D Action Button -->
+<button class="w-full h-14 rounded-[16px] bg-secondary-container text-on-secondary border-2 border-secondary border-b-4 font-label-lg text-label-lg uppercase flex items-center justify-center gap-2 active:translate-y-1 active:border-b-2 transition-all duration-150">
+<span class="material-symbols-outlined text-2xl">pause</span>
+<span>PAUSE SNACK</span>
+</button>
+</aside>
+</main>
+<script>
+    const micBtn = document.getElementById('mic-btn');
+    const micIcon = document.getElementById('mic-icon');
+    const micLabel = document.getElementById('mic-label');
+    let micOn = true;
+
+    micBtn.addEventListener('click', () => {
+      micOn = !micOn;
+      if (micOn) {
+        micIcon.textContent = 'mic';
+        micLabel.textContent = 'VOICE ON';
+        micBtn.classList.remove('bg-surface-container-lowest', 'text-on-surface', 'border-surface-variant');
+        micBtn.classList.add('bg-primary-container', 'text-on-primary', 'border-primary');
+      } else {
+        micIcon.textContent = 'mic_off';
+        micLabel.textContent = 'MUTED';
+        micBtn.classList.remove('bg-primary-container', 'text-on-primary', 'border-primary');
+        micBtn.classList.add('bg-surface-container-lowest', 'text-on-surface', 'border-surface-variant');
+      }
+    });
+  </script>
+</body></html>

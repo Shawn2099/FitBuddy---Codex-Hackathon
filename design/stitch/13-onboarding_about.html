@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>FitBuddy - About your day</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary": "#944a00",
+            "on-background": "#1b1c18",
+            "on-secondary-fixed": "#301400",
+            "on-tertiary-fixed-variant": "#5a4300",
+            "secondary-fixed-dim": "#ffb783",
+            "primary": "#006b5f",
+            "surface-container-lowest": "#ffffff",
+            "on-primary-container": "#004039",
+            "on-secondary-container": "#633000",
+            "on-error": "#ffffff",
+            "on-primary-fixed-variant": "#005047",
+            "primary-fixed-dim": "#51dbc8",
+            "on-secondary": "#ffffff",
+            "surface-container-low": "#f5f3ed",
+            "surface-container-high": "#eae8e2",
+            "on-error-container": "#93000a",
+            "surface-variant": "#e4e2dd",
+            "secondary-container": "#ff8a1f",
+            "on-tertiary": "#ffffff",
+            "surface": "#fbf9f3",
+            "error": "#ba1a1a",
+            "inverse-primary": "#51dbc8",
+            "on-tertiary-fixed": "#251a00",
+            "primary-fixed": "#72f8e4",
+            "tertiary-fixed-dim": "#f1c041",
+            "on-surface-variant": "#3c4947",
+            "secondary-fixed": "#ffdcc5",
+            "surface-tint": "#006b5f",
+            "on-primary": "#ffffff",
+            "on-tertiary-container": "#483500",
+            "inverse-on-surface": "#f3f1eb",
+            "on-secondary-fixed-variant": "#713700",
+            "surface-container-highest": "#e4e2dd",
+            "tertiary-fixed": "#ffdf9a",
+            "surface-dim": "#dcdad4",
+            "primary-container": "#0fb5a3",
+            "outline": "#6c7a77",
+            "inverse-surface": "#30312d",
+            "on-surface": "#1b1c18",
+            "on-primary-fixed": "#00201c",
+            "background": "#fbf9f3",
+            "outline-variant": "#bbcac6",
+            "error-container": "#ffdad6",
+            "tertiary-container": "#c89b1a",
+            "surface-bright": "#fbf9f3",
+            "surface-container": "#f0eee8",
+            "tertiary": "#775a00"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-lg": "1.5rem",
+            "margin": "1.25rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "gutter": "1rem",
+            "space-xl": "2rem",
+            "space-md": "1rem"
+          },
+          "fontFamily": {
+            "title-md": ["Lexend"],
+            "label-md": ["Lexend"],
+            "headline-sm": ["Lexend"],
+            "headline-md": ["Lexend"],
+            "body-md": ["Lexend"],
+            "headline-lg": ["Lexend"],
+            "label-lg": ["Lexend"],
+            "body-lg": ["Lexend"],
+            "title-lg": ["Lexend"]
+          },
+          "fontSize": {
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "700" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "800" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "800" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "800" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "700" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Lexend', sans-serif;
+      background-color: #fbf9f3;
+    }
+
+    @keyframes wobble {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(4deg); }
+    }
+    .wobble-head {
+      animation: wobble 3s ease-in-out infinite;
+      transform-origin: bottom center;
+    }
+
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      70% { transform: scale(1.35); opacity: 0; }
+      100% { transform: scale(1.35); opacity: 0; }
+    }
+    .hotspot-glow::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 9999px;
+      background-color: #ff8a1f;
+      animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+      z-index: 0;
+    }
+
+    /* Custom chunky range slider */
+    input[type="range"].chunky-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 14px;
+      border-radius: 9999px;
+      background: #e4e2dd;
+      outline: none;
+      border: 2px solid #bbcac6;
+    }
+    input[type="range"].chunky-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 9999px;
+      background: #0fb5a3;
+      border: 3px solid #006b5f;
+      box-shadow: 0 3px 0 #005047;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+    input[type="range"].chunky-slider::-webkit-slider-thumb:active {
+      transform: scale(1.1);
+    }
+    input[type="range"].chunky-slider::-moz-range-thumb {
+      width: 30px;
+      height: 30px;
+      border-radius: 9999px;
+      background: #0fb5a3;
+      border: 3px solid #006b5f;
+      box-shadow: 0 3px 0 #005047;
+      cursor: pointer;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen flex justify-center">
+<div class="w-full max-w-[412px] min-h-screen flex flex-col px-5 pt-4 pb-8 relative overflow-x-hidden">
+<!-- Top Bar -->
+<header class="flex items-center justify-between gap-3 mb-5">
+<button aria-label="Go back" class="w-11 h-11 rounded-xl bg-surface-container-lowest border-2 border-surface-variant border-b-4 flex items-center justify-center text-on-surface active:translate-y-1 active:border-b-2 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-on-surface">arrow_back</span>
+</button>
+<!-- 4-segment progress bar (2/4 filled in teal) -->
+<div aria-valuemax="4" aria-valuemin="1" aria-valuenow="2" class="flex-1 flex items-center gap-1.5" role="progressbar">
+<div class="h-3 flex-1 rounded-full bg-primary-container border-b-2 border-primary"></div>
+<div class="h-3 flex-1 rounded-full bg-primary-container border-b-2 border-primary"></div>
+<div class="h-3 flex-1 rounded-full bg-surface-variant border-b-2 border-outline-variant"></div>
+<div class="h-3 flex-1 rounded-full bg-surface-variant border-b-2 border-outline-variant"></div>
+</div>
+<span class="px-3 py-1.5 rounded-full bg-surface-container-lowest border-2 border-surface-variant font-label-md text-label-md text-primary">
+        2/4
+      </span>
+</header>
+<!-- Header & Wobble-Head Buddy Mascot -->
+<section class="relative flex items-start justify-between mb-6 pt-1">
+<div class="pr-24">
+<h1 class="font-headline-md text-headline-md text-on-surface tracking-tight">About your day</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">
+          Tell us your daily scene, machane. Zero guilt!
+        </p>
+</div>
+<!-- Mascot peeking in top-right -->
+<div class="absolute -right-2 -top-1 flex flex-col items-end pointer-events-none select-none">
+<!-- Speech bubble -->
+<div class="bg-surface-container-lowest border-2 border-surface-variant border-b-4 rounded-xl px-2.5 py-1 mb-1 mr-10 relative shadow-sm">
+<span class="font-label-md text-label-md text-secondary">No judging!</span>
+<div class="w-2.5 h-2.5 bg-surface-container-lowest border-r-2 border-b-2 border-surface-variant rotate-45 absolute -bottom-1.5 right-3"></div>
+</div>
+<!-- Wobble-head buddy -->
+<div class="flex flex-col items-center mr-1">
+<div class="wobble-head w-14 h-14 rounded-full border-3 border-primary bg-primary-fixed overflow-hidden z-10 shadow-sm">
+<img class="w-full h-full object-cover" data-alt="A cheerful, friendly young South Asian person smiling warmly for a casual selfie portrait, bright natural indoor lighting, clean coconut-cream and teal background tones, playful modern mobile app avatar style, crisp circular headshot." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDqx3MCPJ5zETO1aiJ6C0resQEDiqMaGCnF3Vh0X5GBiyTPbep-zeC3YVE0iIy3jn-6Wj2IAze9dRdUp1NpbM6bTXbG5ST69kCmmEBs6GfQpvWBxVdSTutZ63qPaOybaSQBSssuUpGlxfJbffx6TZUJD1-6gBe22C9Z0uyS_xn8VVcxaSMXyOTftkDp2rt1Wid_D4UTgzBrkhc5Vy9FK4Mkxk_wGUzITC3Zpzaa5vN1BiP0jk5zqVEytRt5GS2TIGI"/>
+</div>
+<!-- Tiny cartoon teal jersey body -->
+<div class="w-10 h-6 bg-primary-container border-2 border-primary rounded-t-xl -mt-2 flex items-center justify-center">
+<div class="w-3 h-1 rounded-full bg-tertiary-fixed-dim"></div>
+</div>
+</div>
+</div>
+</section>
+<!-- Main Form Content -->
+<main class="flex-1 flex flex-col gap-5">
+<!-- Question 1: What do you do? -->
+<section class="bg-surface-container-lowest rounded-[20px] border-2 border-surface-variant border-b-4 p-4">
+<h2 class="font-title-md text-title-md text-on-surface mb-3 flex items-center gap-2">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">work</span>
+          What do you do?
+        </h2>
+<div class="flex flex-wrap gap-2.5" id="role-chips">
+<button class="role-chip flex items-center gap-2 px-3.5 py-2.5 rounded-xl border-2 border-b-4 bg-primary-fixed border-primary text-on-primary-fixed font-label-lg text-label-lg active:translate-y-0.5 active:border-b-2 transition-all duration-150" data-role="Developer" type="button">
+<span class="material-symbols-outlined text-primary text-[20px]" style="font-variation-settings: 'FILL' 1;">code</span>
+<span>Developer</span>
+<span class="material-symbols-outlined text-primary text-[18px] check-icon" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</button>
+<button class="role-chip flex items-center gap-2 px-3.5 py-2.5 rounded-xl border-2 border-b-4 bg-surface-container-low border-surface-variant text-on-surface font-label-lg text-label-lg active:translate-y-0.5 active:border-b-2 transition-all duration-150" data-role="Student" type="button">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]" style="font-variation-settings: 'FILL' 1;">school</span>
+<span>Student</span>
+<span class="material-symbols-outlined text-primary text-[18px] check-icon hidden" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</button>
+<button class="role-chip flex items-center gap-2 px-3.5 py-2.5 rounded-xl border-2 border-b-4 bg-surface-container-low border-surface-variant text-on-surface font-label-lg text-label-lg active:translate-y-0.5 active:border-b-2 transition-all duration-150" data-role="Founder" type="button">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]" style="font-variation-settings: 'FILL' 1;">rocket_launch</span>
+<span>Founder</span>
+<span class="material-symbols-outlined text-primary text-[18px] check-icon hidden" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</button>
+<button class="role-chip flex items-center gap-2 px-3.5 py-2.5 rounded-xl border-2 border-b-4 bg-surface-container-low border-surface-variant text-on-surface font-label-lg text-label-lg active:translate-y-0.5 active:border-b-2 transition-all duration-150" data-role="Office job" type="button">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]" style="font-variation-settings: 'FILL' 1;">laptop_mac</span>
+<span>Office job</span>
+<span class="material-symbols-outlined text-primary text-[18px] check-icon hidden" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</button>
+<button class="role-chip flex items-center gap-2 px-3.5 py-2.5 rounded-xl border-2 border-b-4 bg-surface-container-low border-surface-variant text-on-surface font-label-lg text-label-lg active:translate-y-0.5 active:border-b-2 transition-all duration-150" data-role="Other" type="button">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+<span>Other</span>
+<span class="material-symbols-outlined text-primary text-[18px] check-icon hidden" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</button>
+</div>
+</section>
+<!-- Question 2: Hours sitting a day -->
+<section class="bg-surface-container-lowest rounded-[20px] border-2 border-surface-variant border-b-4 p-4">
+<div class="flex items-center justify-between mb-3">
+<h2 class="font-title-md text-title-md text-on-surface flex items-center gap-2">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">chair</span>
+            Hours sitting a day
+          </h2>
+<span class="px-3 py-1 rounded-xl bg-tertiary-fixed border-2 border-tertiary-fixed-dim font-title-md text-title-md text-on-tertiary-fixed" id="sitting-badge">
+            10 hrs
+          </span>
+</div>
+<div class="px-1 pt-1">
+<input aria-label="Hours sitting a day" class="chunky-slider" id="sitting-slider" max="16" min="1" type="range" value="10"/>
+<div class="flex justify-between mt-2 font-label-md text-label-md text-on-surface-variant">
+<span>1 hr</span>
+<span>8 hrs</span>
+<span>16 hrs</span>
+</div>
+</div>
+</section>
+<!-- Question 3: Anything aching? -->
+<section class="bg-surface-container-lowest rounded-[20px] border-2 border-surface-variant border-b-4 p-4">
+<div class="flex items-center justify-between mb-2">
+<h2 class="font-title-md text-title-md text-on-surface flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary-container" style="font-variation-settings: 'FILL' 1;">accessibility_new</span>
+            Anything aching?
+          </h2>
+<span class="font-label-md text-label-md text-on-surface-variant">Tap hotspots</span>
+</div>
+<!-- Friendly front-view human body outline with 5 tappable hotspots -->
+<div class="relative w-full h-[250px] bg-surface-container-low rounded-xl border-2 border-surface-variant flex items-center justify-center overflow-hidden">
+<!-- Simple friendly human silhouette (CSS/SVG-free pure HTML shapes) -->
+<div class="relative flex flex-col items-center">
+<!-- Head -->
+<div class="w-12 h-12 rounded-full bg-surface-container-lowest border-2 border-outline-variant"></div>
+<!-- Neck -->
+<div class="w-4 h-3 bg-surface-container-lowest border-x-2 border-outline-variant"></div>
+<!-- Torso & Arms -->
+<div class="relative flex items-start justify-center">
+<!-- Left Arm -->
+<div class="w-4 h-20 rounded-full bg-surface-container-lowest border-2 border-outline-variant -mr-1 mt-1 rotate-12"></div>
+<!-- Torso -->
+<div class="w-16 h-24 rounded-2xl bg-surface-container-lowest border-2 border-outline-variant z-10"></div>
+<!-- Right Arm -->
+<div class="w-4 h-20 rounded-full bg-surface-container-lowest border-2 border-outline-variant -ml-1 mt-1 -rotate-12"></div>
+</div>
+<!-- Legs -->
+<div class="flex gap-2 -mt-1">
+<div class="w-5 h-20 rounded-b-xl bg-surface-container-lowest border-2 border-outline-variant"></div>
+<div class="w-5 h-20 rounded-b-xl bg-surface-container-lowest border-2 border-outline-variant"></div>
+</div>
+</div>
+<!-- Hotspot 1: Eyes (unselected) -->
+<button class="ache-hotspot absolute top-[22px] left-[22px] flex items-center gap-1.5 group" data-ache="Eyes" type="button">
+<span class="hotspot-dot relative w-6 h-6 rounded-full bg-surface-container-lowest border-2 border-outline flex items-center justify-center transition-all">
+<span class="w-2.5 h-2.5 rounded-full bg-outline"></span>
+</span>
+<span class="hotspot-label px-2.5 py-0.5 rounded-full bg-surface-container-lowest border-2 border-surface-variant font-label-md text-label-md text-on-surface">
+              Eyes
+            </span>
+</button>
+<!-- Hotspot 2: Neck (selected, glowing marigold) -->
+<button class="ache-hotspot selected absolute top-[54px] right-[24px] flex items-center gap-1.5 group" data-ache="Neck" type="button">
+<span class="hotspot-label px-2.5 py-0.5 rounded-full bg-secondary-fixed border-2 border-secondary-container font-label-md text-label-md text-on-secondary-container">
+              Neck
+            </span>
+<span class="hotspot-dot hotspot-glow relative w-6 h-6 rounded-full bg-secondary-container border-2 border-secondary flex items-center justify-center transition-all">
+<span class="w-2.5 h-2.5 rounded-full bg-on-secondary relative z-10"></span>
+</span>
+</button>
+<!-- Hotspot 3: Upper back (unselected) -->
+<button class="ache-hotspot absolute top-[98px] left-[16px] flex items-center gap-1.5 group" data-ache="Upper back" type="button">
+<span class="hotspot-dot relative w-6 h-6 rounded-full bg-surface-container-lowest border-2 border-outline flex items-center justify-center transition-all">
+<span class="w-2.5 h-2.5 rounded-full bg-outline"></span>
+</span>
+<span class="hotspot-label px-2.5 py-0.5 rounded-full bg-surface-container-lowest border-2 border-surface-variant font-label-md text-label-md text-on-surface">
+              Upper back
+            </span>
+</button>
+<!-- Hotspot 4: Lower back (selected, glowing marigold) -->
+<button class="ache-hotspot selected absolute top-[134px] right-[16px] flex items-center gap-1.5 group" data-ache="Lower back" type="button">
+<span class="hotspot-label px-2.5 py-0.5 rounded-full bg-secondary-fixed border-2 border-secondary-container font-label-md text-label-md text-on-secondary-container">
+              Lower back
+            </span>
+<span class="hotspot-dot hotspot-glow relative w-6 h-6 rounded-full bg-secondary-container border-2 border-secondary flex items-center justify-center transition-all">
+<span class="w-2.5 h-2.5 rounded-full bg-on-secondary relative z-10"></span>
+</span>
+</button>
+<!-- Hotspot 5: Wrists (unselected) -->
+<button class="ache-hotspot absolute bottom-[32px] left-[22px] flex items-center gap-1.5 group" data-ache="Wrists" type="button">
+<span class="hotspot-dot relative w-6 h-6 rounded-full bg-surface-container-lowest border-2 border-outline flex items-center justify-center transition-all">
+<span class="w-2.5 h-2.5 rounded-full bg-outline"></span>
+</span>
+<span class="hotspot-label px-2.5 py-0.5 rounded-full bg-surface-container-lowest border-2 border-surface-variant font-label-md text-label-md text-on-surface">
+              Wrists
+            </span>
+</button>
+</div>
+</section>
+<!-- Question 4: Fitness level -->
+<section class="bg-surface-container-lowest rounded-[20px] border-2 border-surface-variant border-b-4 p-4">
+<h2 class="font-title-md text-title-md text-on-surface mb-3 flex items-center gap-2">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">bolt</span>
+          Fitness level
+        </h2>
+<div class="grid grid-cols-3 gap-2" id="fitness-pills">
+<button class="fitness-pill py-2.5 px-2 rounded-xl border-2 border-b-4 bg-surface-container-low border-surface-variant text-on-surface font-label-md text-label-md text-center active:translate-y-0.5 active:border-b-2 transition-all duration-150" data-level="Just starting" type="button">
+            Just starting
+          </button>
+<button class="fitness-pill py-2.5 px-2 rounded-xl border-2 border-b-4 bg-primary-fixed border-primary text-on-primary-fixed font-label-md text-label-md text-center active:translate-y-0.5 active:border-b-2 transition-all duration-150" data-level="Sometimes" type="button">
+            Sometimes
+          </button>
+<button class="fitness-pill py-2.5 px-2 rounded-xl border-2 border-b-4 bg-surface-container-low border-surface-variant text-on-surface font-label-md text-label-md text-center active:translate-y-0.5 active:border-b-2 transition-all duration-150" data-level="Regular" type="button">
+            Regular
+          </button>
+</div>
+</section>
+</main>
+<!-- Bottom CTA -->
+<footer class="mt-6">
+<button class="w-full h-[56px] rounded-[16px] bg-primary-container border-2 border-primary border-b-4 text-on-primary font-title-md text-title-md tracking-wider uppercase flex items-center justify-center gap-2 active:translate-y-1 active:border-b-0 transition-all duration-150" type="button">
+<span>NEXT</span>
+<span class="material-symbols-outlined text-on-primary">arrow_forward</span>
+</button>
+</footer>
+</div>
+<script>
+    // Role chips single-select
+    const roleChips = document.querySelectorAll('.role-chip');
+    roleChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        roleChips.forEach(c => {
+          c.classList.remove('bg-primary-fixed', 'border-primary', 'text-on-primary-fixed');
+          c.classList.add('bg-surface-container-low', 'border-surface-variant', 'text-on-surface');
+          c.querySelector('.check-icon').classList.add('hidden');
+          const icon = c.querySelector('.material-symbols-outlined:first-child');
+          icon.classList.remove('text-primary');
+          icon.classList.add('text-on-surface-variant');
+        });
+        chip.classList.remove('bg-surface-container-low', 'border-surface-variant', 'text-on-surface');
+        chip.classList.add('bg-primary-fixed', 'border-primary', 'text-on-primary-fixed');
+        chip.querySelector('.check-icon').classList.remove('hidden');
+        const activeIcon = chip.querySelector('.material-symbols-outlined:first-child');
+        activeIcon.classList.remove('text-on-surface-variant');
+        activeIcon.classList.add('text-primary');
+      });
+    });
+
+    // Sitting hours slider
+    const slider = document.getElementById('sitting-slider');
+    const badge = document.getElementById('sitting-badge');
+    slider.addEventListener('input', (e) => {
+      const val = e.target.value;
+      badge.textContent = val === '1' ? '1 hr' : `${val} hrs`;
+    });
+
+    // Body hotspots multi-select
+    const hotspots = document.querySelectorAll('.ache-hotspot');
+    hotspots.forEach(spot => {
+      spot.addEventListener('click', () => {
+        const isSelected = spot.classList.toggle('selected');
+        const dot = spot.querySelector('.hotspot-dot');
+        const innerDot = dot.querySelector('span');
+        const label = spot.querySelector('.hotspot-label');
+
+        if (isSelected) {
+          dot.classList.add('hotspot-glow', 'bg-secondary-container', 'border-secondary');
+          dot.classList.remove('bg-surface-container-lowest', 'border-outline');
+          innerDot.classList.add('bg-on-secondary', 'relative', 'z-10');
+          innerDot.classList.remove('bg-outline');
+          label.classList.add('bg-secondary-fixed', 'border-secondary-container', 'text-on-secondary-container');
+          label.classList.remove('bg-surface-container-lowest', 'border-surface-variant', 'text-on-surface');
+        } else {
+          dot.classList.remove('hotspot-glow', 'bg-secondary-container', 'border-secondary');
+          dot.classList.add('bg-surface-container-lowest', 'border-outline');
+          innerDot.classList.remove('bg-on-secondary', 'relative', 'z-10');
+          innerDot.classList.add('bg-outline');
+          label.classList.remove('bg-secondary-fixed', 'border-secondary-container', 'text-on-secondary-container');
+          label.classList.add('bg-surface-container-lowest', 'border-surface-variant', 'text-on-surface');
+        }
+      });
+    });
+
+    // Fitness level single-select
+    const fitnessPills = document.querySelectorAll('.fitness-pill');
+    fitnessPills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        fitnessPills.forEach(p => {
+          p.classList.remove('bg-primary-fixed', 'border-primary', 'text-on-primary-fixed');
+          p.classList.add('bg-surface-container-low', 'border-surface-variant', 'text-on-surface');
+        });
+        pill.classList.remove('bg-surface-container-low', 'border-surface-variant', 'text-on-surface');
+        pill.classList.add('bg-primary-fixed', 'border-primary', 'text-on-primary-fixed');
+      });
+    });
+  </script>
+</body></html>
