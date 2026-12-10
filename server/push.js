@@ -3,9 +3,10 @@
 import fs from "node:fs";
 import express from "express";
 import * as webpush from "web-push";
+import { cleanState, evaluateNudge, localParts } from "./nudges.js";
 
 const VAPID_FILE = "data/vapid.json";
-const SUBS_FILE = "data/push.json";
+const SUBS_FILE = process.env.PUSH_SUBS_FILE || "data/push.json";
 const SNOOZE_MS = 15 * 60 * 1000;
 const GRACE_MIN = 180; // do not ring more than 3 hours late (e.g. the laptop was off)
 
@@ -30,17 +31,7 @@ export function loadVapid() {
   return keys;
 }
 
-/** Local date (YYYY-MM-DD) and minutes since midnight in a time zone. */
-export function localParts(ms, tz) {
-  let parts;
-  try {
-    parts = new Intl.DateTimeFormat("en-CA", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(ms);
-  } catch {
-    return localParts(ms, "UTC");
-  }
-  const p = Object.fromEntries(parts.map((x) => [x.type, x.value]));
-  return { date: `${p.year}-${p.month}-${p.day}`, minutes: Number(p.hour) * 60 + Number(p.minute) };
-}
+export { localParts };
 
 export const parseTime = (t) => {
   const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(t ?? ""));
@@ -58,33 +49,105 @@ export function isDue(sub, nowMs) {
 
 export const CALL_PAYLOAD = { type: "call", title: "📞 FitBuddy is calling", body: "Time for your check-in. Pick up, eda!" };
 
+export const HEARTBEAT_PAYLOAD = { type: "buddy-heartbeat" };
+export const HEARTBEAT_TTL = 30; // seconds: a stale heartbeat is worthless
+export const BACKOFF_BASE_MS = 30000;
+export const BACKOFF_MAX_MS = 10 * 60000;
+
+/** BUDDY_HEARTBEAT_SEC: default 15, never below 10. */
+export function heartbeatSeconds(env = process.env.BUDDY_HEARTBEAT_SEC) {
+  const n = Number(env);
+  return Number.isFinite(n) && n > 0 ? Math.max(10, Math.floor(n)) : 15;
+}
+
 const load = () => readJson(SUBS_FILE, []);
 const save = (subs) => writeJson(SUBS_FILE, subs);
+/** Synchronous read-modify-write of one subscription, so concurrent timers never overwrite each other. */
+function patchSub(endpoint, fn) {
+  const subs = load();
+  const sub = subs.find((s) => s.subscription.endpoint === endpoint);
+  if (!sub) return null;
+  fn(sub);
+  save(subs);
+  return sub;
+}
+function dropSub(endpoint) {
+  save(load().filter((s) => s.subscription.endpoint !== endpoint));
+}
 
-async function ring(sub, subs) {
+const gone = (status) => status === 404 || status === 410;
+
+async function ring(sub) {
   try {
     const r = await webpush.sendNotification(sub.subscription, JSON.stringify(CALL_PAYLOAD), { TTL: 600, urgency: "high" });
     return { ok: true, status: r.statusCode };
   } catch (err) {
-    if (err.statusCode === 404 || err.statusCode === 410) {
-      const i = subs.indexOf(sub);
-      if (i >= 0) subs.splice(i, 1);
-    }
+    if (gone(err.statusCode)) dropSub(sub.subscription.endpoint);
     return { ok: false, status: err.statusCode ?? 0 };
   }
 }
 
 export async function tick(now = Date.now()) {
-  const subs = load();
-  let changed = false;
-  for (const sub of [...subs]) {
+  for (const sub of load()) {
     if (!isDue(sub, now)) continue;
-    if (sub.fireAt) delete sub.fireAt;
-    else sub.lastFired = localParts(now, sub.tz).date;
-    changed = true;
-    await ring(sub, subs);
+    patchSub(sub.subscription.endpoint, (s) => {
+      if (s.fireAt) delete s.fireAt;
+      else s.lastFired = localParts(now, s.tz).date;
+    });
+    await ring(sub);
   }
-  if (changed) save(subs);
+}
+
+// --- Always-on buddy: heartbeat + nudges ----------------------------------------------------------
+const backoff = new Map(); // endpoint -> {fails, until}
+
+/** Seconds from a Retry-After header (number of seconds), else null. */
+const retryAfterMs = (err) => {
+  const v = Number(err.headers?.["retry-after"]);
+  return Number.isFinite(v) && v > 0 ? v * 1000 : null;
+};
+
+export function _backoffFor(endpoint) {
+  return backoff.get(endpoint);
+}
+export function _resetBackoff() {
+  backoff.clear();
+}
+
+/**
+ * One heartbeat round: for every sticky subscription send either a real nudge (buzzes) or the silent
+ * heartbeat that makes the service worker re-show the buddy notification.
+ * @param {number} now
+ * @param {(sub:object, payload:string, opts:object)=>Promise<any>} send  injectable for tests
+ */
+export async function heartbeatTick(now = Date.now(), send = (sub, payload, opts) => webpush.sendNotification(sub, payload, opts)) {
+  const subs = load().filter((s) => s.sticky);
+  await Promise.all(
+    subs.map(async (sub) => {
+      const endpoint = sub.subscription.endpoint;
+      const b = backoff.get(endpoint);
+      if (b && b.until > now) return;
+      const nudge = sub.state ? evaluateNudge(sub.state, now, sub.mem ?? {}, sub.tz) : null;
+      const payload = nudge
+        ? { type: "nudge", kind: nudge.kind, level: nudge.level, title: nudge.title, body: nudge.body, actions: nudge.actions }
+        : HEARTBEAT_PAYLOAD;
+      const opts = nudge ? { TTL: 300, urgency: "high", topic: `nudge${nudge.kind}` } : { TTL: HEARTBEAT_TTL, urgency: "high", topic: "buddy-heartbeat" };
+      try {
+        await send(sub.subscription, JSON.stringify(payload), opts);
+        backoff.delete(endpoint);
+        if (nudge) patchSub(endpoint, (s) => ((s.mem ??= {})[nudge.kind] = nudge.mem));
+      } catch (err) {
+        if (gone(err.statusCode)) {
+          dropSub(endpoint);
+          backoff.delete(endpoint);
+        } else if (err.statusCode === 429 || err.statusCode >= 500) {
+          const fails = (b?.fails ?? 0) + 1;
+          const wait = retryAfterMs(err) ?? Math.min(BACKOFF_MAX_MS, BACKOFF_BASE_MS * 2 ** (fails - 1));
+          backoff.set(endpoint, { fails, until: now + Math.min(wait, BACKOFF_MAX_MS) });
+        }
+      }
+    }),
+  );
 }
 
 const sameOrigin = (req, res, next) => {
@@ -102,35 +165,66 @@ export function createPushRouter() {
 
   router.get("/key", (_req, res) => res.json({ key: keys.publicKey }));
 
+  // Body: {subscription, tz, time?, call?, sticky?, prefs?}. Fields that are not sent keep their old value.
   router.post("/subscribe", sameOrigin, (req, res) => {
-    const { subscription, time, tz } = req.body ?? {};
+    const { subscription, time, tz, call, sticky, prefs } = req.body ?? {};
     if (!validSub(subscription)) return res.status(400).json({ error: "Bad subscription" });
-    const at = parseTime(time ?? "19:00");
-    if (at === null) return res.status(400).json({ error: "Time must be HH:MM" });
-    const zone = typeof tz === "string" && tz.length < 60 ? tz : "UTC";
-    const subs = load().filter((s) => s.subscription.endpoint !== subscription.endpoint);
-    const t = time ?? "19:00";
+    const old = load().find((s) => s.subscription.endpoint === subscription.endpoint);
+    let t = old?.time ?? null;
+    if (call === false) t = null;
+    else if (time !== undefined) t = time;
+    else if (!old) t = "19:00"; // legacy clients always sent a time; keep the default
+    const at = t === null ? null : parseTime(t);
+    if (t !== null && at === null) return res.status(400).json({ error: "Time must be HH:MM" });
+    const zone = typeof tz === "string" && tz.length < 60 ? tz : (old?.tz ?? "UTC");
     const now = localParts(Date.now(), zone);
-    // Already past today's time when subscribing: the first call is tomorrow.
-    subs.push({ subscription, time: t, tz: zone, lastFired: now.minutes >= at ? now.date : null });
+    const entry = {
+      ...(old ?? {}),
+      subscription,
+      time: t,
+      tz: zone,
+      sticky: sticky === undefined ? !!old?.sticky : sticky === true,
+    };
+    // Already past today's time when (re)subscribing: the first call is tomorrow.
+    if (t !== null && (!old || old.time !== t)) entry.lastFired = now.minutes >= at ? now.date : null;
+    if (prefs && typeof prefs === "object") entry.state = { ...cleanState({ ...(old?.state ?? {}), ...prefs }), updatedAt: old?.state?.updatedAt ?? null };
+    const subs = load().filter((s) => s.subscription.endpoint !== subscription.endpoint);
+    subs.push(entry);
     save(subs);
     res.json({ ok: true });
   });
 
   router.post("/unsubscribe", sameOrigin, (req, res) => {
-    const endpoint = req.body?.endpoint;
-    save(load().filter((s) => s.subscription.endpoint !== endpoint));
+    dropSub(req.body?.endpoint);
     res.json({ ok: true });
   });
 
-  const setFire = (endpoint, ms) => {
-    const subs = load();
-    const sub = subs.find((s) => s.subscription.endpoint === endpoint);
-    if (!sub) return false;
-    sub.fireAt = Date.now() + ms;
-    save(subs);
-    return true;
-  };
+  // The app syncs what the nudge rules need: counts, last move/water time, steps, quiet hours.
+  router.post("/state", sameOrigin, (req, res) => {
+    const { endpoint, state } = req.body ?? {};
+    const sub = patchSub(endpoint, (s) => {
+      s.state = { ...cleanState(state), updatedAt: Date.now() };
+    });
+    sub ? res.json({ ok: true }) : res.status(404).json({ error: "Unknown subscription" });
+  });
+
+  // A notification button was tapped while the app was closed: apply it so the nudge stops right away.
+  router.post("/ack", sameOrigin, (req, res) => {
+    const { endpoint, kind } = req.body ?? {};
+    const now = Date.now();
+    const sub = patchSub(endpoint, (s) => {
+      const st = cleanState(s.state ?? {});
+      if (kind === "water") {
+        st.water += 1;
+        st.lastWaterAt = now;
+      }
+      if (kind === "done") st.lastMoveAt = now;
+      s.state = { ...st, updatedAt: now };
+    });
+    sub ? res.json({ ok: true }) : res.status(404).json({ error: "Unknown subscription" });
+  });
+
+  const setFire = (endpoint, ms) => !!patchSub(endpoint, (s) => (s.fireAt = Date.now() + ms));
   router.post("/snooze", sameOrigin, (req, res) =>
     setFire(req.body?.endpoint, SNOOZE_MS) ? res.json({ ok: true }) : res.status(404).json({ error: "Unknown subscription" }),
   );
@@ -138,12 +232,10 @@ export function createPushRouter() {
     const endpoint = req.body?.endpoint;
     if (!load().some((s) => s.subscription.endpoint === endpoint)) return res.status(404).json({ error: "Unknown subscription" });
     setTimeout(async () => {
-      const subs = load();
-      const sub = subs.find((s) => s.subscription.endpoint === endpoint);
+      const sub = load().find((s) => s.subscription.endpoint === endpoint);
       if (!sub) return;
-      const r = await ring(sub, subs);
+      const r = await ring(sub);
       console.log("[push] test call", r.status);
-      save(subs);
     }, 5000).unref?.();
     res.json({ ok: true, inSeconds: 5 });
   });
@@ -151,8 +243,18 @@ export function createPushRouter() {
 }
 
 let timer = null;
+let beat = null;
+let beating = false;
 export function startScheduler() {
   if (timer) return;
   timer = setInterval(() => tick().catch((e) => console.warn("[push] tick failed", e.message)), 30000);
   timer.unref?.();
+  beat = setInterval(() => {
+    if (beating) return; // a slow round never overlaps the next one
+    beating = true;
+    heartbeatTick()
+      .catch((e) => console.warn("[push] heartbeat failed", e.message))
+      .finally(() => (beating = false));
+  }, heartbeatSeconds() * 1000);
+  beat.unref?.();
 }

@@ -4,6 +4,7 @@
 import * as store from "./store.js";
 import { toast } from "./ui/shell.js";
 import { nudgeTitle, queueSummary } from "./notify-text.js";
+import { cachedHealth } from "./health/client.js";
 
 // On the local-network address (https://<laptop-ip>:3443) the certificate is self-signed and Chrome
 // refuses service workers there; the app works without one (no offline cache, nudges show as toasts).
@@ -51,12 +52,16 @@ export async function drainQueuedLogs() {
   try {
     const done = [];
     for (const e of await takeQueue()) {
-      if (e?.item in store.progress.LOG_ITEMS) {
+      if (e?.item === "moved") {
+        store.markMoved(e.at);
+        done.push("moved");
+      } else if (e?.item in store.progress.LOG_ITEMS) {
         store.logItem(e.item);
         done.push(e.item);
       }
     }
-    if (done.length) toast(queueSummary(done), { iconName: store.progress.LOG_ITEMS[done[0]].icon });
+    const logged = done.filter((d) => d !== "moved");
+    if (logged.length) toast(queueSummary(logged), { iconName: store.progress.LOG_ITEMS[logged[0]].icon });
   } catch (err) {
     console.warn("[buddy] drain failed", err);
   }
@@ -67,13 +72,26 @@ export function buddyEnabled() {
   return !!store.get().settings?.buddyNotify && notificationsSupported() && Notification.permission === "granted";
 }
 
+export const INTENSITIES = ["gentle", "normal", "coach"];
+export const DEFAULT_QUIET = { start: "22:30", end: "07:00" };
+/** Push prefs from Settings: how often to push, quiet hours, buddy tone. */
+export function pushPrefs() {
+  const st = store.get().settings ?? {};
+  return {
+    intensity: INTENSITIES.includes(st.pushIntensity) ? st.pushIntensity : "normal",
+    quiet: { start: st.quietStart || DEFAULT_QUIET.start, end: st.quietEnd || DEFAULT_QUIET.end },
+    tone: st.tone || "chill",
+  };
+}
+
 let lastSnap = "";
 /** Mirror today's counts + the on/off flag into IndexedDB and ask the worker to (re)show the buddy. */
 export async function syncBuddy({ force = false } = {}) {
   if (!notificationsSupported()) return;
   const on = buddyEnabled();
   const logs = store.progress.dayStats(store.get()).logs ?? {};
-  const snap = { water: logs.water ?? 0, chai: logs.chai ?? 0, snack: logs.snack ?? 0, day: store.progress.dayKey() };
+  const steps = cachedHealth()?.today?.steps ?? null;
+  const snap = { water: logs.water ?? 0, chai: logs.chai ?? 0, snack: logs.snack ?? 0, day: store.progress.dayKey(), steps, sitStart: store.runtime.lastMoveAt };
   const key = JSON.stringify([on, snap]);
   if (!force && key === lastSnap) return;
   lastSnap = key;
@@ -97,6 +115,7 @@ export async function setBuddyNotification(on) {
   }
   store.update((s) => ({ ...s, settings: { ...s.settings, buddyNotify: on } }));
   await syncBuddy({ force: true });
+  await syncSubscription();
   return true;
 }
 
@@ -118,7 +137,9 @@ export async function registerServiceWorker() {
     } else if (action === "call") {
       location.hash = "#/call";
     } else if (action === "start") {
-      location.hash = "#/setup?mode=desk";
+      location.hash = "#/setup?mode=desk&quick=1";
+    } else if (action === "snap") {
+      location.hash = "#/snap";
     }
   });
   // Buddy notification: pick up taps queued while closed, keep the counts fresh after every log.
@@ -179,35 +200,74 @@ const post = (path, body) =>
 export const DEFAULT_CALL_TIME = "19:00";
 export const pushSupported = () => notificationsSupported() && "PushManager" in window;
 
+async function getSubscription({ create }) {
+  const reg = await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub && create) {
+    const { key } = await (await fetch("/api/push/key")).json();
+    sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(key) });
+  }
+  return sub;
+}
+
+/**
+ * Make the server match this device's settings: buddy call (daily time) and the always-on buddy
+ * (sticky heartbeat + nudges). Neither wanted: unsubscribe. Returns true when the server accepted it.
+ */
+export async function syncSubscription({ call: wantCall, callTime } = {}) {
+  if (!pushSupported() || Notification.permission !== "granted") return false;
+  const st = store.get().settings ?? {};
+  const call = wantCall ?? !!st.buddyCall;
+  const sticky = buddyEnabled();
+  try {
+    if (!call && !sticky) {
+      await unsubscribeAll();
+      return true;
+    }
+    const sub = await getSubscription({ create: true });
+    const body = { subscription: sub.toJSON(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone, sticky, call, prefs: pushPrefs() };
+    if (call) body.time = callTime ?? st.callTime ?? DEFAULT_CALL_TIME;
+    return (await post("subscribe", body)).ok;
+  } catch (err) {
+    console.warn("[push] subscribe failed", err);
+    return false;
+  }
+}
+
+async function unsubscribeAll() {
+  const sub = await getSubscription({ create: false });
+  if (!sub) return;
+  await post("unsubscribe", { endpoint: sub.endpoint });
+  await sub.unsubscribe();
+}
+
 /** Subscribe this device to the daily buddy call at `time` (HH:MM, device time zone). */
 export async function subscribeCall(time = DEFAULT_CALL_TIME) {
   if (!pushSupported()) return false;
   if (Notification.permission === "default") await Notification.requestPermission();
   if (Notification.permission !== "granted") return false;
+  return syncSubscription({ call: true, callTime: time });
+}
+
+/** Stop the daily call. The always-on buddy (if on) keeps its subscription. */
+export async function unsubscribeCall() {
   try {
-    const reg = await navigator.serviceWorker.ready;
-    let sub = await reg.pushManager.getSubscription();
-    if (!sub) {
-      const { key } = await (await fetch("/api/push/key")).json();
-      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(key) });
-    }
-    const r = await post("subscribe", { subscription: sub.toJSON(), time, tz: Intl.DateTimeFormat().resolvedOptions().timeZone });
-    return r.ok;
+    await syncSubscription({ call: false });
   } catch (err) {
-    console.warn("[call] subscribe failed", err);
-    return false;
+    console.warn("[call] unsubscribe failed", err);
   }
 }
 
-export async function unsubscribeCall() {
+/** Send the nudge state (counts, last move/water, steps) to the server. */
+export async function pushState(state) {
   try {
-    const reg = await navigator.serviceWorker.ready;
-    const sub = await reg.pushManager.getSubscription();
-    if (!sub) return;
-    await post("unsubscribe", { endpoint: sub.endpoint });
-    await sub.unsubscribe();
-  } catch (err) {
-    console.warn("[call] unsubscribe failed", err);
+    const sub = await getSubscription({ create: false });
+    if (!sub) return false;
+    const r = await post("state", { endpoint: sub.endpoint, state });
+    if (r.status === 404) return syncSubscription(); // server forgot us: re-register
+    return r.ok;
+  } catch {
+    return false;
   }
 }
 
