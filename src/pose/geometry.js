@@ -3,6 +3,8 @@
 
 export const LM = {
   NOSE: 0,
+  LEFT_EYE: 2,
+  RIGHT_EYE: 5,
   LEFT_EAR: 7,
   RIGHT_EAR: 8,
   LEFT_SHOULDER: 11,

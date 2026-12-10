@@ -25,8 +25,15 @@ function elbowSpread(l) {
 }
 
 /** Signed tilt of the ear line relative to the shoulder line, degrees. */
-function headRollDeg(l) {
-  return lineTiltDeg(l[LM.LEFT_EAR], l[LM.RIGHT_EAR]) - lineTiltDeg(l[LM.LEFT_SHOULDER], l[LM.RIGHT_SHOULDER]);
+// Head roll for neck tilts. Ears are often hidden by hair or a headset, so fall back to the eye line,
+// and accept lower visibility than the body checks (the head is close to the laptop camera).
+const EYES = [LM.LEFT_EYE, LM.RIGHT_EYE];
+function headRoll(l) {
+  if (!visible(l, UPPER, 0.4)) return null;
+  const shoulders = lineTiltDeg(l[LM.LEFT_SHOULDER], l[LM.RIGHT_SHOULDER]);
+  if (visible(l, EARS, 0.3)) return lineTiltDeg(l[LM.LEFT_EAR], l[LM.RIGHT_EAR]) - shoulders;
+  if (visible(l, EYES, 0.3)) return lineTiltDeg(l[LM.LEFT_EYE], l[LM.RIGHT_EYE]) - shoulders;
+  return null;
 }
 
 function sideAngle(l, triples, minVis) {
@@ -100,9 +107,9 @@ export const EXERCISES = {
       return gap === null || c.gap <= 0 ? null : 1 - gap / c.gap;
     },
     activeWhen: "above",
-    activeAt: 0.11,
-    restAt: 0.05,
-    minDwellMs: 150,
+    activeAt: 0.08,
+    restAt: 0.035,
+    minDwellMs: 100,
   },
   armRaise: {
     id: "armRaise",
@@ -122,9 +129,9 @@ export const EXERCISES = {
       return (shY - elbowY) / sw;
     },
     activeWhen: "above",
-    activeAt: 0,
-    restAt: -0.35,
-    minDwellMs: 120,
+    activeAt: -0.1,
+    restAt: -0.4,
+    minDwellMs: 100,
   },
   neckTilt: {
     id: "neckTilt",
@@ -134,12 +141,18 @@ export const EXERCISES = {
     area: ["neck"],
     unit: "reps",
     cue: "Ear toward shoulder, slow",
-    calibrate: (l) => (visible(l, [...UPPER, ...EARS]) ? { roll: headRollDeg(l) } : null),
-    measure: (l, c) => (c && visible(l, [...UPPER, ...EARS]) ? Math.abs(headRollDeg(l) - c.roll) : null),
+    calibrate: (l) => {
+      const roll = headRoll(l);
+      return roll == null ? null : { roll };
+    },
+    measure: (l, c) => {
+      const roll = c ? headRoll(l) : null;
+      return roll == null ? null : Math.abs(roll - c.roll);
+    },
     activeWhen: "above",
-    activeAt: 7,
-    restAt: 4,
-    minDwellMs: 180,
+    activeAt: 4,
+    restAt: 2,
+    minDwellMs: 100,
   },
   sideBend: {
     id: "sideBend",
@@ -153,9 +166,9 @@ export const EXERCISES = {
     measure: (l, c) =>
       c && visible(l, UPPER) ? Math.abs(lineTiltDeg(l[LM.LEFT_SHOULDER], l[LM.RIGHT_SHOULDER]) - c.tilt) : null,
     activeWhen: "above",
-    activeAt: 7,
-    restAt: 3,
-    minDwellMs: 180,
+    activeAt: 5,
+    restAt: 2,
+    minDwellMs: 120,
   },
   twist: {
     id: "twist",
@@ -173,9 +186,9 @@ export const EXERCISES = {
       return 1 - shoulderWidth(l) / c.sw;
     },
     activeWhen: "above",
-    activeAt: 0.1,
-    restAt: 0.04,
-    minDwellMs: 180,
+    activeAt: 0.07,
+    restAt: 0.03,
+    minDwellMs: 120,
   },
   chestOpener: {
     id: "chestOpener",
@@ -194,9 +207,9 @@ export const EXERCISES = {
       return s === null ? null : s - c.spread;
     },
     activeWhen: "above",
-    activeAt: 0.22,
-    restAt: 0.14,
-    minDwellMs: 150,
+    activeAt: 0.16,
+    restAt: 0.1,
+    minDwellMs: 100,
   },
 
   // Chair stand: needs hips and knees in view (laptop tilted back a little, or sit side-on). Gentle on knees.
@@ -218,9 +231,9 @@ export const EXERCISES = {
       return c && g !== null ? g - c.gap : null;
     },
     activeWhen: "above",
-    activeAt: 0.4,
-    restAt: 0.18,
-    minDwellMs: 200,
+    activeAt: 0.3,
+    restAt: 0.13,
+    minDwellMs: 150,
   },
 
   // ---------- Home mode (phone on the floor, side view, full body) ----------
@@ -242,12 +255,12 @@ export const EXERCISES = {
         0.6,
       ),
     activeWhen: "below",
-    activeAt: 115,
-    restAt: 150,
-    minDwellMs: 150,
+    activeAt: 125,
+    restAt: 145,
+    minDwellMs: 120,
   },
   // Phone on the floor side-on, lying on the back with knees bent. Hip angle: ~130 lying, ~55 sat up.
-  // Liberal: activeAt 85 counts a clear curl-up; restAt 110 still needs lying back down between reps.
+  // Easy mode (user choice): a partial curl-up counts; still needs easing back down between reps.
   situp: {
     id: "situp",
     label: "Sit-ups",
@@ -258,9 +271,9 @@ export const EXERCISES = {
     cue: "Curl all the way up",
     measure: (l) => hipAngle(l),
     activeWhen: "below",
-    activeAt: 85,
-    restAt: 110,
-    minDwellMs: 150,
+    activeAt: 95,
+    restAt: 105,
+    minDwellMs: 120,
   },
   pushup: {
     id: "pushup",
@@ -280,9 +293,9 @@ export const EXERCISES = {
         0.6,
       ),
     activeWhen: "below",
-    activeAt: 105,
-    restAt: 150,
-    minDwellMs: 150,
+    activeAt: 115,
+    restAt: 140,
+    minDwellMs: 120,
   },
 };
 

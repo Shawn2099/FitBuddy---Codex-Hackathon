@@ -17,11 +17,10 @@ describe("buildPlan (desk)", () => {
     const okay = buildPlan(base, { mode: "desk", energy: "okay", minutesSitting: 0 });
     const sleepy = buildPlan(base, { mode: "desk", energy: "sleepy", minutesSitting: 0 });
     expect(sleepy.exercises).toHaveLength(2);
-    expect(sleepy.exercises[0].target).toBeLessThan(okay.exercises[0].target);
     expect(sleepy.seconds).toBeLessThan(okay.seconds);
   });
 
-  it("three clean sessions in a row raise the reps", () => {
+  it("every move is a quick 3 reps, even after clean sessions", () => {
     const plain = buildPlan(base, { mode: "desk", energy: "okay", minutesSitting: 0 });
     const id = plain.exercises[0].id;
     const levelled = buildPlan(base, {
@@ -30,7 +29,8 @@ describe("buildPlan (desk)", () => {
       minutesSitting: 0,
       history: { [id]: { cleanStreak: 3 } },
     });
-    expect(levelled.exercises.find((e) => e.id === id).target).toBe(plain.exercises[0].target + 2);
+    expect(levelled.exercises.find((e) => e.id === id).target).toBe(3);
+    expect(plain.exercises.every((e) => e.target === 3)).toBe(true);
   });
 
   it("swaps out an exercise the user keeps skipping", () => {
@@ -52,10 +52,10 @@ describe("buildPlan (desk)", () => {
 });
 
 describe("buildPlan (home)", () => {
-  it("squats and sit-ups, slightly fewer sit-ups", () => {
+  it("squats and sit-ups, 3 reps each", () => {
     const plan = buildPlan(base, { mode: "home", energy: "okay" });
     expect(plan.exercises.map((e) => e.id)).toEqual(["squat", "situp"]);
-    expect(plan.exercises[1].target).toBeLessThan(plan.exercises[0].target);
+    expect(plan.exercises.map((e) => e.target)).toEqual([3, 3]);
     expect(plan.title).toMatch(/Sit-up/);
   });
 
@@ -70,9 +70,9 @@ describe("buildPlan (home)", () => {
     expect(plan.safetyNote).toMatch(/doctor/);
   });
 
-  it("never asks for fewer than 4 reps", () => {
+  it("starter plans are 3 reps per move", () => {
     const plan = buildPlan({ level: "starting", pain: [] }, { mode: "home", energy: "okay" });
-    expect(plan.exercises.every((e) => e.target >= 4)).toBe(true);
+    expect(plan.exercises.every((e) => e.target === 3)).toBe(true);
   });
 });
 

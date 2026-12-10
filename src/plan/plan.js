@@ -84,7 +84,12 @@ function pickHome(profile, energy) {
   return ["squat", "situp"];
 }
 
+// Every move is 3 reps so a session finishes fast (user choice). The adaptive formula stays below
+// for when longer sessions come back; QUICK_REPS short-circuits it.
+const QUICK_REPS = 3;
+
 function targetReps(id, level, energy, hist) {
+  if (QUICK_REPS) return QUICK_REPS;
   let reps = BASE_REPS[level] + ENERGY_DELTA[energy];
   if ((hist?.cleanStreak ?? 0) >= 3) reps += 2; // three clean sessions in a row: level up
   if (id === "situp" || id === "sitToStand") reps = Math.round(reps * 0.8);

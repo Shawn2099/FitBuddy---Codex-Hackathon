@@ -33,14 +33,14 @@ describe("RepEngine with shoulder shrugs", () => {
 
   it("ignores a flick shorter than the dwell time", () => {
     const engine = new RepEngine(EXERCISES.shrug);
-    const frames = [...repeat(rest, CALIBRATION_FRAMES + 5), ...repeat(shrugged, 2), ...repeat(rest, 10)];
+    const frames = [...repeat(rest, CALIBRATION_FRAMES + 5), ...repeat(shrugged, 1), ...repeat(rest, 10)];
     expect(reps(feed(engine, frames))).toBe(0);
   });
 
-  it("does not count a half shrug", () => {
+  it("does not count a tiny twitch", () => {
     const engine = new RepEngine(EXERCISES.shrug);
-    const half = deskPose({ LEFT_SHOULDER: pt(0.38, 0.53), RIGHT_SHOULDER: pt(0.62, 0.53) });
-    expect(reps(feed(engine, cycles(rest, half, 5)))).toBe(0);
+    const tiny = deskPose({ LEFT_SHOULDER: pt(0.38, 0.545), RIGHT_SHOULDER: pt(0.62, 0.545) });
+    expect(reps(feed(engine, cycles(rest, tiny, 5)))).toBe(0);
   });
 
   it("goes LOST when the body leaves the frame and recovers", () => {
@@ -110,7 +110,7 @@ describe("home exercises", () => {
     const engine = new RepEngine(EXERCISES.squat);
     expect(reps(feed(engine, cycles(squatPose(175), squatPose(85), 10)))).toBe(10);
     const engine2 = new RepEngine(EXERCISES.squat);
-    expect(reps(feed(engine2, cycles(squatPose(175), squatPose(120), 5)))).toBe(0);
+    expect(reps(feed(engine2, cycles(squatPose(175), squatPose(135), 5)))).toBe(0);
   });
 
   it("flags a big forward lean on squats", () => {
