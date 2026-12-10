@@ -3,7 +3,7 @@
 // It shares storage with the app window and reacts live to workout events (src/bus.js).
 import "../styles.css";
 import "./pet.css";
-import { html, mount, raw, $, $$ } from "../ui/html.js";
+import { html, mount, $, $$ } from "../ui/html.js";
 import { buddyHtml, bounce } from "../ui/buddy.js";
 import * as store from "../store.js";
 import * as bus from "../bus.js";
@@ -13,13 +13,14 @@ import { sfx } from "../audio/sfx.js";
 const desk = window.fitbuddyDesktop ?? null;
 const { LOG_ITEMS, dayStats } = store.progress;
 const RING = ["water", "chai", "snack", "fruit", "meal", "walk"];
-const RING_COLORS = {
-  water: "bg-primary-container text-on-primary border-primary",
-  chai: "bg-secondary-container text-on-secondary border-secondary",
-  snack: "bg-tertiary-fixed-dim text-on-tertiary-fixed border-tertiary",
-  fruit: "bg-surface-container-lowest text-primary border-outline-variant",
-  meal: "bg-surface-container-lowest text-secondary border-outline-variant",
-  walk: "bg-primary-fixed text-on-primary-fixed border-primary-container",
+// One accent per item: the chip colour, the badge and the 3D bottom edge.
+const RING_TINT = {
+  water: "#0FB5A3",
+  chai: "#E8862A",
+  snack: "#D9A21B",
+  fruit: "#4CAF50",
+  meal: "#E2654B",
+  walk: "#5B6EE1",
 };
 const SIT_LIMIT = 50;
 
@@ -95,33 +96,50 @@ function say(text, { actions = [], hold = false, ms = 6000 } = {}) {
   if (actions.length) sayTimer = setTimeout(() => say(null), 60000);
 }
 
+const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
 function toggleRing(open = !ringOpen) {
   ringOpen = open;
   clearTimeout(ringTimer);
   const slot = $("[data-pet-ring]", root);
   if (!open) {
-    slot.innerHTML = "";
-    reshape();
+    const items = $$("[data-pet-item]", slot);
+    if (!items.length || reducedMotion()) {
+      slot.innerHTML = "";
+      reshape();
+      return;
+    }
+    items.forEach((el) => el.classList.contains("picked") || el.classList.add("leaving"));
+    setTimeout(() => {
+      if (ringOpen) return;
+      slot.innerHTML = "";
+      reshape();
+    }, 260);
     return;
   }
   say(null);
-  // Fan the six bubbles over the arc above the head.
+  // Fan the six bubbles evenly over an arc above the head; they spring out from the buddy.
   const head = $(".buddy-head", root).getBoundingClientRect();
   const cx = head.left + head.width / 2;
   const cy = head.top + head.height / 2;
-  const radius = 118;
+  const radius = 140;
+  const from = 196; // degrees: just left of 9 o'clock ...
+  const to = 344; // ... to just right of 3 o'clock, through 12
   const logs = dayStats(store.get()).logs;
   mount(
     slot,
     html`${RING.map((id, i) => {
-      const a = Math.PI + (i / (RING.length - 1)) * Math.PI; // 180°..360°: the upper half
-      const x = cx + Math.cos(a) * radius;
-      const y = cy + Math.sin(a) * radius * 0.95;
+      const a = ((from + (i / (RING.length - 1)) * (to - from)) * Math.PI) / 180;
+      const dx = Math.cos(a) * radius;
+      const dy = Math.sin(a) * radius;
       const n = logs[id] ?? 0;
-      return html`<button type="button" class="pet-ring-item flex flex-col items-center justify-center rounded-full border-2 border-b-4 font-label-md text-label-md shadow-md active:translate-y-0.5 active:border-b-2 ${RING_COLORS[id]}"
-        style="left:${x}px;top:${y}px;animation-delay:${i * 35}ms" data-pet-item="${id}" aria-label="Log ${LOG_ITEMS[id].label}">
-        <span class="material-symbols-outlined text-2xl" aria-hidden="true">${LOG_ITEMS[id].icon}</span>
-        <span class="text-[11px] leading-none">${LOG_ITEMS[id].label}${n ? raw(` ·${n}`) : ""}</span>
+      return html`<button type="button" class="pet-ring-item${dx < 0 ? " left" : ""}" data-pet-item="${id}" aria-label="Log ${LOG_ITEMS[id].label}"
+        style="left:${cx + dx}px;top:${cy + dy}px;--tint:${RING_TINT[id]};--dx:${-dx}px;--dy:${-dy}px;animation-delay:${i * 40}ms">
+        <span class="pet-ring-disc">
+          <span class="pet-ring-chip"><span class="material-symbols-outlined" aria-hidden="true">${LOG_ITEMS[id].icon}</span></span>
+          ${n ? html`<span class="pet-ring-count">${n}</span>` : ""}
+        </span>
+        <span class="pet-ring-label">${LOG_ITEMS[id].label}</span>
       </button>`;
     })}`,
   );
@@ -133,10 +151,19 @@ function toggleRing(open = !ringOpen) {
 function logIt(id) {
   const r = store.logItem(id);
   sfx.pop();
-  bounce($("[data-pet-buddy]", root), 1.3);
+  const btn = $(`[data-pet-item="${id}"]`, root);
+  if (btn && !reducedMotion()) {
+    btn.classList.add("picked");
+    const plus = document.createElement("span");
+    plus.className = "pet-ring-plus";
+    plus.textContent = "+1";
+    btn.append(plus);
+  }
+  setTimeout(() => bounce($("[data-pet-buddy]", root), 1.3), reducedMotion() ? 0 : 300);
   bus.post({ type: "log", item: id });
   toggleRing(false);
-  say(`${r.reply}${r.hpGain ? `  +${r.hpGain} HP` : ""}`, { ms: 3500 });
+  // Speak once the ring has folded away, so the bubble doesn't land on top of it.
+  setTimeout(() => say(`${r.reply}${r.hpGain ? `  +${r.hpGain} HP` : ""}`, { ms: 3500 }), reducedMotion() ? 0 : 320);
   refreshPill();
 }
 

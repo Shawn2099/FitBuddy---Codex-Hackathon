@@ -53,12 +53,157 @@ body {
   animation: pet-pop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
+/* Quick-log ring: white discs with a coloured chip, a 3D bottom edge in the item's tint,
+   label under the disc, today's count as a badge. */
 .pet-ring-item {
   position: absolute;
-  width: 62px;
-  height: 62px;
-  margin: -31px 0 0 -31px;
-  animation: pet-pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  width: 72px;
+  margin: -26px 0 0 -36px; /* centre the disc (52px) on the arc point */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font-family: Lexend, system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  animation: pet-ring-in 0.42s cubic-bezier(0.34, 1.5, 0.64, 1) backwards;
+}
+.pet-ring-disc {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid color-mix(in srgb, var(--tint) 22%, #e6ece9);
+  box-shadow:
+    0 4px 0 color-mix(in srgb, var(--tint) 70%, #000 8%),
+    0 10px 18px rgb(0 0 0 / 0.16);
+  transition:
+    transform 0.16s cubic-bezier(0.34, 1.5, 0.64, 1),
+    box-shadow 0.12s ease;
+}
+.pet-ring-chip {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: var(--tint);
+  color: #fff;
+  box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.14);
+}
+.pet-ring-chip .material-symbols-outlined {
+  font-size: 21px;
+  font-variation-settings: "FILL" 1, "wght" 600;
+}
+.pet-ring-count {
+  position: absolute;
+  top: -5px;
+  right: -7px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid var(--tint);
+  color: var(--tint);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 16px;
+  text-align: center;
+}
+/* The label is a ribbon tucked over the disc's bottom edge, so neighbours on the arc stay clear. */
+/* Left half of the ring: badge on the outer (left) side. */
+.pet-ring-item.left .pet-ring-count {
+  right: auto;
+  left: -7px;
+}
+.pet-ring-label {
+  position: relative;
+  z-index: 1;
+  margin-top: -9px;
+  padding: 1px 8px 2px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.94);
+  color: #1d2a28;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.12);
+}
+.pet-ring-item:hover .pet-ring-disc {
+  transform: translateY(-3px) scale(1.06);
+  box-shadow:
+    0 6px 0 color-mix(in srgb, var(--tint) 70%, #000 8%),
+    0 14px 22px rgb(0 0 0 / 0.18);
+}
+.pet-ring-item:active .pet-ring-disc {
+  transform: translateY(3px) scale(0.97);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--tint) 70%, #000 8%),
+    0 4px 10px rgb(0 0 0 / 0.14);
+}
+.pet-ring-item:focus-visible {
+  outline: none;
+}
+.pet-ring-item:focus-visible .pet-ring-disc {
+  outline: 3px solid var(--tint);
+  outline-offset: 3px;
+}
+/* Tapped: flies into the buddy. Others fold back in. */
+.pet-ring-item.picked {
+  animation: pet-ring-pick 0.42s cubic-bezier(0.5, 0, 0.75, 0) forwards;
+  pointer-events: none;
+}
+.pet-ring-item.leaving {
+  animation: pet-ring-out 0.22s ease-in forwards;
+  pointer-events: none;
+}
+.pet-ring-plus {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  translate: -50% 0;
+  color: var(--tint);
+  font-weight: 800;
+  font-size: 16px;
+  text-shadow: 0 1px 0 #fff, 0 0 6px #fff;
+  animation: pet-plus 0.5s ease-out forwards;
+}
+
+@keyframes pet-ring-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(0.2);
+  }
+}
+@keyframes pet-ring-out {
+  to {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(0.2);
+  }
+}
+@keyframes pet-ring-pick {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.18);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(0.3);
+  }
+}
+@keyframes pet-plus {
+  to {
+    opacity: 0;
+    translate: -50% -22px;
+  }
 }
 
 @keyframes pet-pop {
@@ -70,7 +215,11 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .pet-say,
-  .pet-ring-item {
+  .pet-ring-item,
+  .pet-ring-plus {
     animation: none;
+  }
+  .pet-ring-disc {
+    transition: none;
   }
 }
