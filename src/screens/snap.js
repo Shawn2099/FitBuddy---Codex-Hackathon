@@ -44,7 +44,7 @@ const errorCard = (message) => html`
   </section>`;
 
 export async function render(app) {
-  view(app, tpl, { tabbar: tabBar("log") });
+  view(app, tpl, { tabbar: tabBar("buddy") });
   const video = $("[data-video]", app);
   const preview = $("[data-preview]", app);
   const busy = $("[data-busy]", app);

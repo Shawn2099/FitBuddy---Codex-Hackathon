@@ -1,17 +1,18 @@
-<header class="bg-surface flex justify-between items-center w-full px-4 py-3 sticky top-0 z-40">
-<a class="flex items-center gap-2" href="#/today">
+<header class="bg-surface sticky top-0 z-40 w-full px-3 py-2.5 flex flex-wrap items-center justify-between gap-y-1.5">
+<a class="flex items-center gap-1.5 min-w-0" href="#/today">
 <span class="material-symbols-outlined text-primary" data-icon="fitness_center" style="font-variation-settings: 'FILL' 1;">fitness_center</span>
-<span class="font-headline-sm text-headline-sm font-extrabold text-primary tracking-tight">FitBuddy</span>
+<span class="hidden min-[480px]:inline font-headline-sm text-headline-sm font-extrabold text-primary tracking-tight">FitBuddy</span>
 </a>
-<div class="flex items-center gap-2">
-<div class="flex items-center gap-1 bg-secondary-fixed px-2.5 py-1 rounded-full" title="Day streak">
-<span class="font-label-md text-label-md text-on-secondary-fixed-variant">{{streak}}🔥</span>
+<div class="flex items-center gap-1">
+<button class="flex items-center gap-1 bg-secondary-fixed px-2 py-1 rounded-full active:translate-y-0.5" data-stat="{{streakTip}}" type="button" aria-label="{{streakTip}}">
+<span class="text-sm leading-none">🔥</span><span class="font-label-md text-label-md text-on-secondary-fixed-variant leading-none">{{streak}}<span class="text-[10px] font-semibold opacity-80"> day</span></span>
+</button>
+<button class="flex items-center gap-1 bg-primary-fixed px-2 py-1 rounded-full active:translate-y-0.5" data-stat="{{xpTip}}" type="button" aria-label="{{xpTip}}">
+<span class="text-sm leading-none">💎</span><span class="font-label-md text-label-md text-on-primary-fixed-variant leading-none">{{xp}}<span class="text-[10px] font-semibold opacity-80"> XP</span></span>
+</button>
+<button class="flex items-center gap-1 bg-error-container px-2 py-1 rounded-full active:translate-y-0.5" data-stat="{{heartsTip}}" type="button" aria-label="{{heartsTip}}">
+<span class="text-sm leading-none">❤️</span><span class="font-label-md text-label-md text-on-error-container leading-none">{{hearts}}<span class="text-[10px] font-semibold opacity-80"> energy</span></span>
+</button>
 </div>
-<div class="flex items-center gap-1 bg-primary-fixed px-2.5 py-1 rounded-full" title="XP · level {{level}}">
-<span class="font-label-md text-label-md text-on-primary-fixed-variant">{{xp}}💎</span>
-</div>
-<div class="flex items-center gap-1 bg-error-container px-2.5 py-1 rounded-full" title="Health">
-<span class="font-label-md text-label-md text-on-error-container">{{hearts}}❤️</span>
-</div>
-</div>
+<p class="hidden basis-full rounded-xl bg-surface-container px-3 py-1.5 text-xs font-bold text-on-surface" data-stat-tip="" role="status"></p>
 </header>

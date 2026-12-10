@@ -529,8 +529,10 @@ def extra_screens():
         importlib.import_module(f.stem).run()
 
 
-partials()
-today()
+# partials(): topbar.tpl / tabbar.tpl were hand-edited (labelled stat chips, 5 tabs with data-tab),
+# so the generator no longer rewrites them. Edit the templates directly.
+# today(): the Today template was hand-simplified (one next-step card, no mode switch), so
+# regenerating would bring back the old crowded layout; the generator is no longer run for it.
 # workout(): the workout templates were hand-tuned for phones after generation; regenerating
 # would bring back the old layout, so the generator is no longer run for them.
 setup()

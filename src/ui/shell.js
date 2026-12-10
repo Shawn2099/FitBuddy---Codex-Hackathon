@@ -9,19 +9,42 @@ const { hearts, levelFor } = store.progress;
 
 export function topBar() {
   const s = store.get();
-  return raw(renderTpl(topbarTpl, { streak: s.streak, xp: s.xp.toLocaleString("en-IN"), hearts: `${hearts(s.hp)}/5`, level: levelFor(s.xp) }));
+  const h = hearts(s.hp);
+  return raw(
+    renderTpl(topbarTpl, {
+      streak: s.streak,
+      xp: s.xp.toLocaleString("en-IN"),
+      hearts: `${h}/5`,
+      streakTip: `${s.streak}-day streak: days in a row you moved`,
+      xpTip: `${s.xp.toLocaleString("en-IN")} XP, level ${levelFor(s.xp)}: points you earn from reps`,
+      heartsTip: `Energy ${h}/5: drops when you skip, refills when you move`,
+    }),
+  );
 }
+
+// Tap a stat chip to see what it means (one line under the top bar).
+let tipTimer;
+document.addEventListener("click", (e) => {
+  const chip = e.target.closest?.("[data-stat]");
+  if (!chip) return;
+  const tip = chip.closest("header")?.querySelector("[data-stat-tip]");
+  if (!tip) return;
+  tip.textContent = chip.dataset.stat;
+  tip.classList.remove("hidden");
+  clearTimeout(tipTimer);
+  tipTimer = setTimeout(() => tip.classList.add("hidden"), 3500);
+});
 
 const TABS = [
   ["today", "Today", "today", "#/today"],
-  ["log", "Log", "edit_note", "#/today?log=1"],
+  ["buddy", "Buddy", "sentiment_satisfied", "#/buddy"],
   ["map", "Map", "map", "#/map"],
   ["day", "Progress", "monitoring", "#/day"],
   ["profile", "Profile", "person", "#/profile"],
 ];
 
 export function tabBar(active) {
-  return raw(renderTpl(tabbarTpl, { tabs: TABS.map(([id, label, icon, href]) => ({ label, icon, href, on: id === active })) }));
+  return raw(renderTpl(tabbarTpl, { tabs: TABS.map(([id, label, icon, href]) => ({ id, label, icon, href, on: id === active })) }));
 }
 
 let toastTimer;

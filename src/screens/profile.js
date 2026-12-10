@@ -6,89 +6,9 @@ import { tabBar } from "../ui/shell.js";
 import tpl from "../templates/profile.tpl?raw";
 import * as store from "../store.js";
 import { BADGES, earnedBadges } from "../state/badges.js";
-import { createInvite, getPartner, onPartner, partnerLine, pollInbox, revokeInvite } from "../partner.js";
-import { toast } from "../ui/shell.js";
 
 export function render(app) {
-  let sig = "";
-  const draw = () => {
-    const p = getPartner();
-    sig = JSON.stringify([p.active, p.openedAt, p.partnerName, p.recent.map((n) => n.id)]);
-    drawProfile(app);
-  };
-  draw();
-  pollInbox();
-  return onPartner((p) => JSON.stringify([p.active, p.openedAt, p.partnerName, p.recent.map((n) => n.id)]) !== sig && draw());
-}
-
-const ago = (at) => {
-  const m = Math.round((Date.now() - at) / 60000);
-  return m < 1 ? "just now" : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`;
-};
-
-function partnerData() {
-  const p = getPartner();
-  const status = p.partnerName ? `${p.partnerName} is watching your progress` : p.openedAt ? "Your friend opened the link" : "Link ready. Waiting for your friend to open it.";
-  return {
-    partnerOn: p.active,
-    partnerStatus: status,
-    notes: p.recent.slice(0, 5).map((n) => ({ emoji: n.kind === "cheer" ? "🎉" : n.kind === "nudge" ? "👊" : "💬", line: partnerLine(n), ago: ago(n.at) })),
-  };
-}
-
-function wirePartner(app, redraw) {
-  const fail = () => toast("Couldn't reach the server. Try again?", { iconName: "info" });
-  const invite = $("[data-partner-invite]", app);
-  if (invite) {
-    invite.onclick = async () => {
-      invite.disabled = true;
-      try {
-        await shareLink(await createInvite());
-      } catch {
-        fail();
-      }
-      redraw();
-    };
-  }
-  const link = () => getPartner().url;
-  const share = $("[data-partner-share]", app);
-  if (share) share.onclick = () => shareLink(link());
-  const copy = $("[data-partner-copy]", app);
-  if (copy) copy.onclick = () => copyLink(link());
-  const stop = $("[data-partner-stop]", app);
-  if (stop) {
-    stop.onclick = async () => {
-      try {
-        await revokeInvite();
-        toast("Sharing stopped. The old link no longer works.", { iconName: "lock" });
-      } catch {
-        fail();
-      }
-      redraw();
-    };
-  }
-}
-
-async function copyLink(url) {
-  try {
-    await navigator.clipboard.writeText(url);
-    toast("Link copied", { iconName: "content_copy" });
-  } catch {
-    window.prompt("Copy this link", url);
-  }
-}
-
-async function shareLink(url) {
-  if (!url) return;
-  if (navigator.share) {
-    try {
-      await navigator.share({ title: "Be my FitBuddy partner", text: "Keep me honest on FitBuddy. No app needed:", url });
-      return;
-    } catch (e) {
-      if (e?.name === "AbortError") return;
-    }
-  }
-  copyLink(url);
+  drawProfile(app);
 }
 
 function drawProfile(app) {
@@ -123,11 +43,9 @@ function drawProfile(app) {
     week: bars,
     earnedCount: earned.size,
     badgeCount: BADGES.length,
-    ...partnerData(),
     badges: BADGES.map((b) => ({ ...b, earned: earned.has(b.id), icon: earned.has(b.id) ? b.icon : "lock" })),
   });
   $("[data-settings]", app).onclick = () => (location.hash = "#/settings");
-  wirePartner(app, () => drawProfile(app));
 }
 
 function lastSevenDays(s) {
