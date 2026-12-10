@@ -62,6 +62,25 @@ function hipAngle(l) {
   return angleDeg(l[LM[`${side}_SHOULDER`]], l[LM[`${side}_HIP`]], l[LM[`${side}_KNEE`]]);
 }
 
+/**
+ * How far the hips sit above the knees, in torso lengths, averaged over the visible sides.
+ * Seated: thigh is level (or foreshortened toward the camera), so near 0. Standing: about 0.8-1.
+ * Uses vertical positions only, so it works side-on or front-on.
+ */
+function hipAboveKnee(l) {
+  let sum = 0;
+  let n = 0;
+  for (const side of ["LEFT", "RIGHT"]) {
+    const ids = [LM[`${side}_SHOULDER`], LM[`${side}_HIP`], LM[`${side}_KNEE`]];
+    if (!visible(l, ids, 0.4)) continue;
+    const torso = distance(l[ids[0]], l[ids[1]]);
+    if (torso <= 0) continue;
+    sum += (l[ids[2]].y - l[ids[1]].y) / torso;
+    n++;
+  }
+  return n ? sum / n : null;
+}
+
 /** @type {Record<string, import('./engine.js').ExerciseDef & {label:string, mode:string, cue:string, icon:string, area:string[], unit:string}>} */
 export const EXERCISES = {
   // ---------- Desk mode (laptop webcam, front view, seated) ----------
@@ -178,6 +197,30 @@ export const EXERCISES = {
     activeAt: 0.22,
     restAt: 0.14,
     minDwellMs: 150,
+  },
+
+  // Chair stand: needs hips and knees in view (laptop tilted back a little, or sit side-on). Gentle on knees.
+  // Calibrates on the seated pose; counts a stand when the hips rise well above the knees, and again once you sit.
+  sitToStand: {
+    id: "sitToStand",
+    label: "Chair stands",
+    mode: "desk",
+    icon: "chair",
+    area: ["legs", "knees"],
+    unit: "reps",
+    cue: "Stand all the way up, then sit back slowly",
+    calibrate: (l) => {
+      const g = hipAboveKnee(l);
+      return g === null ? null : { gap: g };
+    },
+    measure: (l, c) => {
+      const g = hipAboveKnee(l);
+      return c && g !== null ? g - c.gap : null;
+    },
+    activeWhen: "above",
+    activeAt: 0.4,
+    restAt: 0.18,
+    minDwellMs: 200,
   },
 
   // ---------- Home mode (phone on the floor, side view, full body) ----------

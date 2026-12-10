@@ -85,6 +85,23 @@ describe("nextNudge", () => {
     expect(nextNudge({ hour: 15, minutesSitting: 10, logs: { water: 3 } })).toBeNull();
   });
   it("after a snack, suggests moving, kindly", () => {
-    expect(nextNudge({ hour: 11, minutesSitting: 5, logs: {}, lastLog: "snack" }).text).toMatch(/squats later/);
+    expect(nextNudge({ hour: 11, minutesSitting: 5, logs: {}, lastLog: "snack" }).text).toMatch(/10 squats/);
+  });
+});
+
+describe("chair stands in the desk plan", () => {
+  const ids = (profile, ctx) => buildPlan(profile, { mode: "desk", minutesSitting: 0, ...ctx }).exercises.map((e) => e.id);
+
+  it("is suggested for knee pain, low energy and older users", () => {
+    expect(ids({ ...base, pain: ["knees"] }, { energy: "okay" })).toContain("sitToStand");
+    expect(ids(base, { energy: "sleepy" })).toContain("sitToStand");
+    expect(ids({ ...base, age: 64 }, { energy: "okay" })).toContain("sitToStand");
+  });
+
+  it("is not in a plain plan, and sessions stay at 3 moves or fewer", () => {
+    expect(ids(base, { energy: "okay" })).not.toContain("sitToStand");
+    const p = buildPlan({ ...base, pain: ["knees", "neck", "lowerBack"], age: 70 }, { mode: "desk", energy: "pumped", minutesSitting: 120 });
+    expect(p.exercises.length).toBeLessThanOrEqual(3);
+    expect(p.exercises.map((e) => e.id)).toContain("sitToStand");
   });
 });

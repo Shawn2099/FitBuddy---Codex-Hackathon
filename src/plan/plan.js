@@ -1,5 +1,6 @@
 // Personalised plan engine. Plain deterministic rules (no LLM): the AI coach only phrases the result.
 import { EXERCISES, DESK_IDS } from "../reps/exercises.js";
+import { nudgeText } from "../notify-text.js";
 
 const BASE_REPS = { starting: 6, sometimes: 8, regular: 10 };
 const ENERGY_DELTA = { sleepy: -2, okay: 0, pumped: 2 };
@@ -8,11 +9,14 @@ const AREA_TITLES = {
   upperBack: "Shoulder Reset",
   shoulders: "Shoulder Reset",
   lowerBack: "Back Unlock",
+  legs: "Chair Strength",
+  knees: "Chair Strength",
 };
 const AREA_WORDS = {
   neck: "neck",
   upperBack: "upper back",
   lowerBack: "lower back",
+  knees: "knee",
   wrists: "wrists",
   eyes: "eyes",
 };
@@ -29,7 +33,7 @@ export function buildPlan(profile, ctx) {
   const pain = profile.pain ?? [];
   const history = ctx.history ?? {};
 
-  const ids = ctx.mode === "home" ? pickHome(profile, energy) : pickDesk(pain, energy, history, ctx.minutesSitting ?? 0);
+  const ids = ctx.mode === "home" ? pickHome(profile, energy) : pickDesk(pain, energy, history, ctx.minutesSitting ?? 0, isOlder(profile));
 
   const exercises = ids.map((id) => ({
     id,
@@ -50,11 +54,22 @@ export function buildPlan(profile, ctx) {
   };
 }
 
-function pickDesk(pain, energy, history, minutesSitting) {
+/** Gentler picks for older users: profile.age (years) of 55+, or profile.older === true. */
+function isOlder(profile) {
+  return profile.older === true || Number(profile.age) >= 55;
+}
+
+function pickDesk(pain, energy, history, minutesSitting, older = false) {
   const scored = DESK_IDS.map((id) => {
     const ex = EXERCISES[id];
     let score = ex.area.filter((a) => pain.includes(a)).length * 3;
     if (minutesSitting >= 90 && (id === "chestOpener" || id === "twist")) score += 1; // long sit: open the chest and spine
+    if (id === "sitToStand") {
+      // Chair stands: gentle on sore knees, easy when tired or older, and they break up a long sit.
+      if (energy === "sleepy") score += 2;
+      if (older) score += 3;
+      if (minutesSitting >= 90) score += 1;
+    }
     score -= 2 * (history[id]?.skips ?? 0); // swap out what the user keeps skipping
     return { id, score };
   });
@@ -72,7 +87,7 @@ function pickHome(profile, energy) {
 function targetReps(id, level, energy, hist) {
   let reps = BASE_REPS[level] + ENERGY_DELTA[energy];
   if ((hist?.cleanStreak ?? 0) >= 3) reps += 2; // three clean sessions in a row: level up
-  if (id === "situp") reps = Math.round(reps * 0.8);
+  if (id === "situp" || id === "sitToStand") reps = Math.round(reps * 0.8);
   return Math.max(4, reps);
 }
 
@@ -104,12 +119,13 @@ function reasonFor(ctx, pain, energy) {
  */
 export function nextNudge(ctx) {
   const logs = ctx.logs ?? {};
+  const seed = ctx.seed ?? ctx.hour * 7 + Math.round(ctx.minutesSitting);
   if (ctx.minutesSitting >= 50) {
-    return { kind: "move", text: `Eda, ${Math.round(ctx.minutesSitting)} min sitting! 1-min desk snack?` };
+    return { kind: "move", text: nudgeText("move", Math.round(ctx.minutesSitting), seed) };
   }
-  if (ctx.lastLog === "snack") return { kind: "move", text: "Enjoy the snack! 10 squats later?" };
+  if (ctx.lastLog === "snack") return { kind: "move", text: nudgeText("snack", 0, seed) };
   if (ctx.hour >= 15 && (logs.water ?? 0) < 3) {
-    return { kind: "water", text: `Water break, eda? You're at ${logs.water ?? 0} today.` };
+    return { kind: "water", text: nudgeText("water", logs.water ?? 0, seed) };
   }
   return null;
 }

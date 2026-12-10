@@ -9,6 +9,7 @@ import { coach } from "../coach/coach.js";
 import { addPromise, markPromise, listPromises, recordCall, buildCallContext } from "../state/promises.js";
 import { listMemory, memoryBrief, rememberLine, recordSession, turnCollector } from "../state/memory.js";
 import { vibrate } from "../audio/sfx.js";
+import { showPermission } from "../ui/permission.js";
 
 const fmtTime = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 const clock = (iso) => new Date(iso).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", hour12: true });
@@ -159,6 +160,17 @@ export function render(app) {
       onTranscript: caption,
     });
     if (ended) return;
+    if (mode !== "live" && coach.micError) {
+      coach.hangUp();
+      show("ring");
+      showPermission({
+        error: coach.micError,
+        device: "microphone",
+        onRetry: () => $("[data-accept]", app).click(),
+        fallback: { label: "Type instead", icon: "keyboard", onClick: () => (location.hash = "#/buddy") },
+      });
+      return;
+    }
     if (mode !== "live") {
       failed = true;
       status.textContent = "Buddy's line is busy. Try again soon";

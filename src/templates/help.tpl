@@ -50,7 +50,7 @@
 <span class="material-symbols-outlined text-xl">tour</span>
 <span>Show the tour again</span>
 </button>
-<div class="w-full mt-2 pt-4 border-t-2 border-surface-variant flex flex-col gap-3">
+<div class="w-full mt-2 pt-4 border-t-2 border-surface-variant flex flex-col gap-3" data-demo-tools="">
 <div class="flex items-center justify-between">
 <span class="font-label font-bold text-xs tracking-wide text-on-surface-variant">DEMO TOOLS</span>
 <span class="px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label font-bold text-xs tracking-wide hidden" data-demo-chip="">Demo data</span>

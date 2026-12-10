@@ -57,6 +57,13 @@ export function render(app, params) {
     };
     setTimeout(tryStart, 150);
   };
+  // Demo tools are for judges and testers only: ?demo=1 in the URL (or the hash), or demo mode already on.
+  const tools = $("[data-demo-tools]", app);
+  const demoUrl = /[?&]demo=1\b/.test(location.search) || /[?&]demo=1\b/.test(location.hash);
+  if (!demoUrl && !isDemo()) {
+    tools.remove();
+    return;
+  }
   const chip = $("[data-demo-chip]", app);
   chip.classList.toggle("hidden", !isDemo());
   $("[data-demo-load]", app).onclick = () => {

@@ -19,6 +19,7 @@ const JOINTS = {
   sideBend: [11, 12],
   twist: [11, 12],
   chestOpener: [13, 14],
+  sitToStand: [23, 24], // hips
   squat: [25, 26],
   pushup: [13, 14],
   situp: [11, 12], // shoulders: they curl up

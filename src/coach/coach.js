@@ -38,6 +38,7 @@ class Coach {
   async start({ name, onStatus, mode = "workout", context = "", tools = {}, onTranscript, onEvent } = {}) {
     this.onStatus = onStatus ?? (() => {});
     this.callMode = mode;
+    this.micError = null; // set when the browser refused the microphone (blocked, missing, busy)
     this.tools = tools;
     this.onTranscript = onTranscript ?? (() => {});
     this.onEvent = onEvent ?? (() => {});
@@ -76,7 +77,12 @@ class Coach {
       this.audio.play().catch(() => {});
       this.watchLevel(stream);
     });
-    this.mic = await navigator.mediaDevices.getUserMedia({ audio: true });
+    try {
+      this.mic = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (err) {
+      this.micError = err ?? new Error("mic");
+      throw err;
+    }
     for (const track of this.mic.getAudioTracks()) peer.addTrack(track, this.mic);
 
     const started = new Promise((resolve, reject) => {
@@ -107,6 +113,7 @@ class Coach {
         sdp: peer.localDescription.sdp,
         name,
         language: store.get().settings?.language ?? "manglish",
+        tone: store.get().settings?.tone ?? "chill",
         mode,
         context,
       }),

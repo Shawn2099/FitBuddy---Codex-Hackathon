@@ -21,8 +21,14 @@ describe("dayScore", () => {
     expect(dayScore({ ...base, deskBreaks: 4 })).toBeGreaterThan(dayScore(base));
   });
   it("counts no promises as nothing broken, missed ones against you", () => {
-    expect(dayScore(base)).toBe(25);
+    expect(dayScore({ ...base, water: 8 })).toBe(50);
     expect(dayScore({ ...base, promises: { kept: 1, missed: 1 } })).toBe(13);
+  });
+  it("scores a fresh user with zero activity 0 to 10", () => {
+    expect(dayScore({ water: 0, sessions: 0, sitMinutes: 0, deskBreaks: 0, promises: { kept: 0, missed: 0 } })).toBeLessThanOrEqual(10);
+    expect(dayScore({ water: 0, sessions: 0, sitMinutes: 0, deskBreaks: 0 })).toBe(0);
+    // Sitting tracked but nothing done yet: still low.
+    expect(dayScore({ water: 0, sessions: 0, sitMinutes: 30, deskBreaks: 0 })).toBeLessThanOrEqual(10);
   });
   it("stays within 0-100", () => {
     const s = dayScore({ water: -3, sessions: 0, sitMinutes: 9999, deskBreaks: 0 });

@@ -8,6 +8,7 @@ import homeTpl from "../templates/workout-home.tpl?raw";
 import rowTpl from "../templates/workout-row.tpl?raw";
 import * as store from "../store.js";
 import { openCamera, stopCamera } from "../camera.js";
+import { showPermission } from "../ui/permission.js";
 import { getPoseEstimator } from "../pose/estimator.js";
 import { drawSkeleton } from "../pose/skeleton.js";
 import { RepEngine } from "../reps/engine.js";
@@ -43,6 +44,7 @@ export function render(app) {
   let remaining = plan.seconds;
   let finished = false;
   let advancing = false;
+  let noCam = false;
   sittingState.inWorkout = true;
 
   view(app, isDesk ? deskTpl : homeTpl, {
@@ -254,7 +256,7 @@ export function render(app) {
   drawTime();
   // The clock waits while the engine calibrates on your rest pose.
   const timer = setInterval(() => {
-    if (finished || engine.state === "CALIBRATING") return;
+    if (finished || (engine.state === "CALIBRATING" && !noCam)) return;
     remaining = Math.max(0, remaining - 1);
     drawTime();
     if (remaining === 0) finish();
@@ -292,13 +294,41 @@ export function render(app) {
     }, 1200);
   }
 
-  (async () => {
+  // No camera: the clock runs and you tap the counter once per rep you do (nothing is judged).
+  function startWithoutCamera() {
+    noCam = true;
+    overlay(null);
+    startExercise();
+    setTip(EXERCISES[plan.exercises[idx].id].cue, "No camera: tap the counter after each rep");
+    const box = $("[data-counter-box]", app);
+    box.style.cursor = "pointer";
+    box.onclick = () => {
+      const r = results[idx];
+      if (!finished && !advancing && r.reps < r.target) onRep(r.reps + 1);
+    };
+  }
+
+  const boot = async () => {
+    if (store.runtime.noCamera) {
+      store.runtime.noCamera = false;
+      startWithoutCamera();
+      return;
+    }
     try {
       stream = store.runtime.stream?.active ? store.runtime.stream : await openCamera(video, "user");
       video.srcObject = stream;
       await video.play();
     } catch (err) {
-      location.hash = `#/help?kind=${err.kind ?? "unknown"}`;
+      overlay(null);
+      showPermission({
+        error: err,
+        device: "camera",
+        onRetry: () => {
+          overlay("Starting camera…");
+          boot();
+        },
+        fallback: { label: "Do it without camera", icon: "timer", onClick: startWithoutCamera },
+      });
       return;
     }
     if (demo) return; // demo: fake reps only, skip the (heavy) pose model
@@ -326,13 +356,14 @@ export function render(app) {
         drawSkeleton(ctx, lms, {
           badJoint: issue?.joint ?? null,
           pulse: pulseUntil > now ? 1 - (pulseUntil - now) / 350 : 0,
-          upperOnly: isDesk,
+          upperOnly: isDesk && plan.exercises[idx].id !== "sitToStand",
         });
       }
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
-  })();
+  };
+  boot();
 
   return () => {
     finished = true;

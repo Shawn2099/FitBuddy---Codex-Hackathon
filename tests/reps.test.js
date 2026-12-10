@@ -162,3 +162,44 @@ describe("squat knees-out cue", () => {
     expect(formIssue("squat", squatPose(90))).toBeNull();
   });
 });
+
+describe("RepEngine with chair stands (sit-to-stand)", () => {
+  // Front or side view: shoulders, hips and knees. Seated the hips are level with the knees; standing they are well above.
+  function chairPose(hipY, kneeY, shoulderY = 0.3) {
+    const l = Array.from({ length: 33 }, () => ({ x: 0, y: 0, z: 0, visibility: 0 }));
+    for (const side of ["LEFT", "RIGHT"]) {
+      const x = side === "LEFT" ? 0.42 : 0.58;
+      l[LM[`${side}_SHOULDER`]] = pt(x, shoulderY);
+      l[LM[`${side}_HIP`]] = pt(x, hipY);
+      l[LM[`${side}_KNEE`]] = pt(x, kneeY);
+    }
+    return l;
+  }
+  const seated = chairPose(0.62, 0.66);
+  const standing = chairPose(0.5, 0.82, 0.18);
+
+  it("is a desk exercise", () => {
+    expect(EXERCISES.sitToStand.mode).toBe("desk");
+  });
+
+  it("counts 5 stand-ups as 5", () => {
+    const engine = new RepEngine(EXERCISES.sitToStand);
+    expect(reps(feed(engine, cycles(seated, standing, 5)))).toBe(5);
+  });
+
+  it("does not count a half stand (butt lifted only)", () => {
+    const engine = new RepEngine(EXERCISES.sitToStand);
+    const half = chairPose(0.58, 0.68);
+    expect(reps(feed(engine, cycles(seated, half, 4)))).toBe(0);
+  });
+
+  it("works when only one side is visible (side-on)", () => {
+    const engine = new RepEngine(EXERCISES.sitToStand);
+    const oneSide = (p) => {
+      const q = p.slice();
+      for (const part of ["SHOULDER", "HIP", "KNEE"]) q[LM[`RIGHT_${part}`]] = { x: 0, y: 0, z: 0, visibility: 0 };
+      return q;
+    };
+    expect(reps(feed(engine, cycles(oneSide(seated), oneSide(standing), 3)))).toBe(3);
+  });
+});

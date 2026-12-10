@@ -31,9 +31,13 @@ export function dayScore(d) {
   const water = Math.min(1, Math.max(0, d.water) / WATER_GOAL) * 25;
   const workout = d.sessions >= 2 ? 30 : d.sessions === 1 ? 24 : 0;
   const judged = (d.promises?.kept ?? 0) + (d.promises?.missed ?? 0);
-  const promises = judged ? ((d.promises.kept ?? 0) / judged) * 25 : 25; // no promises made: nothing broken
+  // Free points (no promises made, sitting little) only count once the user did something today:
+  // a brand-new profile with zero activity must not start at 45.
+  const engaged = d.water > 0 || d.sessions > 0 || d.deskBreaks > 0 || judged > 0;
+  const promises = judged ? ((d.promises.kept ?? 0) / judged) * 25 : engaged ? 25 : 0; // none made: nothing broken
   // Each desk break buys back 30 sitting minutes; under 2 hours is full marks, 8 hours is zero.
+  // No tracked sitting at all means nothing is known yet, so no credit.
   const effective = Math.max(0, d.sitMinutes - 30 * d.deskBreaks);
-  const sitting = Math.min(1, Math.max(0, 1 - (effective - 120) / 360)) * 20;
+  const sitting = d.sitMinutes > 0 || d.deskBreaks > 0 ? Math.min(1, Math.max(0, 1 - (effective - 120) / 360)) * 20 * (engaged ? 1 : 0.4) : 0;
   return Math.round(water + workout + promises + sitting);
 }

@@ -10,6 +10,7 @@ import { getPoseEstimator } from "../pose/estimator.js";
 import { drawSkeleton } from "../pose/skeleton.js";
 import { visible, LM } from "../pose/geometry.js";
 import { buildPlan } from "../plan/plan.js";
+import { showPermission } from "../ui/permission.js";
 
 const COPY = {
   desk: {
@@ -40,6 +41,21 @@ export function render(app, params) {
       }),
   );
 
+  // Chair stands need hips and knees in view: show a heads-up card and wait for the lower body too.
+  const wantsChair = () =>
+    mode === "desk" &&
+    buildPlan(store.get().profile, { mode, energy, minutesSitting: store.minutesSitting(), history: store.get().history }).exercises.some(
+      (e) => e.id === "sitToStand",
+    );
+  const chairCard = document.createElement("section");
+  chairCard.className = "hidden bg-surface-container-lowest rounded-2xl border-2 border-outline-variant border-b-4 p-3.5 flex items-center gap-3.5";
+  chairCard.dataset.chairNote = "";
+  chairCard.innerHTML = `<div class="w-11 h-11 rounded-xl bg-tertiary-fixed text-on-tertiary-fixed-variant flex items-center justify-center shrink-0"><span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">chair</span></div><div class="min-w-0"><p class="font-title-md text-title-md text-on-surface">Chair stands today</p><p class="font-body-md text-body-md text-on-surface-variant">Tilt the laptop back a little (or sit side-on) so I see you from head to knees. Sturdy chair, go slow.</p></div>`;
+  $("[data-energy-section]", app)?.before(chairCard);
+  const refreshChair = () => chairCard.classList.toggle("hidden", !wantsChair());
+  refreshChair();
+  $$("[data-energy]", app).forEach((b) => b.addEventListener("click", refreshChair));
+
   const video = $("[data-video]", app);
   const canvas = $("[data-canvas]", app);
   const ready = $("[data-ready]", app);
@@ -66,7 +82,7 @@ export function render(app, params) {
     location.hash = "#/workout";
   };
 
-  (async () => {
+  const boot = async () => {
     try {
       stream = store.runtime.stream?.active ? store.runtime.stream : await openCamera(video, "user");
       if (video.srcObject !== stream) {
@@ -74,7 +90,20 @@ export function render(app, params) {
         await video.play();
       }
     } catch (err) {
-      location.hash = `#/help?kind=${err.kind ?? "unknown"}`;
+      showPermission({
+        error: err,
+        device: "camera",
+        onRetry: boot,
+        fallback: {
+          label: "Do it without camera",
+          icon: "timer",
+          onClick: () => {
+            store.runtime.plan = buildPlan(store.get().profile, { mode, energy, minutesSitting: store.minutesSitting(), history: store.get().history });
+            store.runtime.noCamera = true;
+            location.hash = "#/workout";
+          },
+        },
+      });
       return;
     }
     $("[data-msg]", app).hidden = true;
@@ -93,8 +122,11 @@ export function render(app, params) {
         canvas.width = video.videoWidth;
         canvas.height = video.videoHeight;
         const lms = pose.detect(video);
-        drawSkeleton(ctx, lms, { upperOnly: mode === "desk" });
-        const ok = lms && (visible(lms, copy.needs, 0.5) || (copy.needsAlt && visible(lms, copy.needsAlt, 0.5)));
+        drawSkeleton(ctx, lms, { upperOnly: mode === "desk" && chairCard.classList.contains("hidden") });
+        let ok = lms && (visible(lms, copy.needs, 0.5) || (copy.needsAlt && visible(lms, copy.needsAlt, 0.5)));
+        if (ok && !chairCard.classList.contains("hidden")) {
+          ok = visible(lms, [LM.LEFT_HIP, LM.LEFT_KNEE], 0.4) || visible(lms, [LM.RIGHT_HIP, LM.RIGHT_KNEE], 0.4);
+        }
         foundFrames = ok ? foundFrames + 1 : Math.max(0, foundFrames - 2);
         const found = foundFrames > 10;
         $("[data-found]", app).classList.toggle("hidden", !found);
@@ -104,7 +136,8 @@ export function render(app, params) {
       raf = requestAnimationFrame(loop);
     };
     loop();
-  })();
+  };
+  boot();
 
   return () => {
     clearTimeout(anywayTimer);

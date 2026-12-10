@@ -9,7 +9,7 @@ TOUR_BTN = """<button class="w-full h-12 rounded-2xl bg-surface-container-lowest
 </button>
 """
 
-DEMO_BLOCK = """<div class="w-full mt-2 pt-4 border-t-2 border-surface-variant flex flex-col gap-3">
+DEMO_BLOCK = """<div class="w-full mt-2 pt-4 border-t-2 border-surface-variant flex flex-col gap-3" data-demo-tools="">
 <div class="flex items-center justify-between">
 <span class="font-label font-bold text-xs tracking-wide text-on-surface-variant">DEMO TOOLS</span>
 <span class="px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label font-bold text-xs tracking-wide hidden" data-demo-chip="">Demo data</span>
