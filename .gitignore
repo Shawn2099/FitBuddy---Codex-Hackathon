@@ -24,3 +24,4 @@ data/mcp-token.txt
 data/vapid.json
 data/pin.txt
 data/gate-secret.txt
+.playwright-mcp/

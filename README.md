@@ -1,94 +1,120 @@
 # FitBuddy
 
-A pet-style AI fitness buddy for busy people. **Desk mode** slips 1-minute "desk snacks" into your workday, counted by your laptop webcam. **Home mode** coaches squats and push-ups through your phone camera. Tap your wobble-head buddy to log water, chai or a snack in one click. Plans are picked from your own data by plain rules; the voice coach (GPT-Live) only phrases them.
+**An accountability buddy for Kochi desk workers: it calls you once a day, asks what you actually did, and gets you to make one promise you can keep.**
 
-Spec: [`FitBuddy PRD.md`](./FitBuddy%20PRD.md) · Designs: [`design/stitch/`](./design/stitch)
+Everyone has a free AI that knows what exercise to do. Nobody has one that fits it into your workday and watches you actually do it. FitBuddy is a wobble-head buddy that lives in your laptop and phone: it slips 1-minute "desk snacks" into your day (counted by your webcam), coaches home workouts through your phone camera, logs water, chai and snacks in one tap, and rings you for a daily check-in call where it holds you to your own promises, kindly and in Manglish.
 
-## Run it (laptop)
+Spec: [`FitBuddy PRD.md`](./FitBuddy%20PRD.md) | Designs: [`design/stitch/`](./design/stitch) | Pitch deck: [`design/pitch/FitBuddy-pitch.pdf`](./design/pitch/FitBuddy-pitch.pdf)
+
+## What it does, and the OpenAI product behind each part
+
+| Feature | What you get | OpenAI product |
+| --- | --- | --- |
+| Buddy check-in call | The buddy rings you, asks about your day, calls out what you skipped, and ends with ONE promise and a deadline. It remembers past calls. | **GPT-Live** voice over WebRTC (`src/coach/coach.js`, `POST /api/session`) |
+| Live workout coaching | A voice coach that reacts to every rep ("7 of 10, kidu!") and form cue. You can talk to it mid-set (skip, reps left, log water). | **GPT-Live** over WebRTC with tool calls into the app |
+| Meal snap | Photo of your plate in, calories and a kind comment out. | **Responses API** with vision (`POST /api/ai/meal`) |
+| Daily verdict | Buddy's verdict on your day. The score itself is plain code; the model only writes the words. | **Responses API** (`POST /api/ai/verdict`) |
+| Games coach | Share 30 s of your football or badminton game, get 3 fixes in plain words, plus a reference picture of the fix. | **Responses API** vision, and the **image model** for the reference (`/api/ai/coach`, `/api/ai/coach/reference`) |
+| Future you | Your selfie aged forward 90 days of streak. | **Image model** with image edit (`POST /api/ai/future`) |
+| Share cards | A streak and score poster you can post. | **Image model** (`POST /api/ai/card`) |
+| FitBuddy inside ChatGPT | "Log 2 chai to FitBuddy", "how's my streak?", with a card widget. | **Apps SDK** ChatGPT app over **MCP** (`server/mcp.js`) |
+| Buddy nudges | Water, move and call reminders, plus Water +1 / Snack +1 buttons in the notification. | **Web Push** (standard browser push, `server/push.js`) |
+
+Also in the app: desk mode (shoulder shrugs, overhead arm raises, neck tilts, seated twists and side bends, chest opener, chair stands), home mode (squats, sit-ups, push-ups), XP, HP and streaks, a map of nearby gyms, parks and turfs, an invite-a-friend accountability partner page, and a Progress and Profile tab.
+
+Training math, plan rules, rep counting and form checks are deterministic code (`src/plan`, `src/reps`, `src/ai/score.js`). The AI phrases things; it never decides sets, reps or safety.
+
+## Architecture
+
+```
+Browser (Vite + plain JS PWA, Tailwind, Lexend)
+  MediaPipe PoseLandmarker in the browser  ->  rep engine + form rules (plain JS)
+  localStorage                             ->  profile, XP, logs, promises, memory
+        |
+        |  HTTPS (phone: Cloudflare quick tunnel)
+        v
+Express server (server.js)
+  serves the built app
+  POST /api/session   mints the GPT-Live WebRTC session (key stays here)
+  /api/ai/*           meal, verdict, card, future, coach  -> OpenAI APIs
+  /mcp                ChatGPT app (Apps SDK, MCP tools + widget)
+  /api/push, /api/sync, /api/partner, /api/memory
+  data/*.json         small server files (sync snapshot, push keys, tokens)
+```
+
+- **The OpenAI API key lives only on the server** (`OPENAI_API_KEY` in `.env`). The browser never sees it; every OpenAI call goes through the server.
+- Pose detection runs on the device. Rep counting is a small state machine (`src/reps/engine.js`) fed by one metric per exercise (`src/reps/exercises.js`), with calibration on your rest pose.
+- Key folders: `src/screens/` (one file per screen), `src/templates/` (HTML templates ported from `design/stitch/`), `src/state/` (XP, streaks, promises, memory, pure functions), `src/coach/coach.js` (voice), `server/` (API routes, MCP, push, PIN gate).
+
+## Run it locally
 
 ```bash
 npm install
-cp .env.example .env      # add OPENAI_API_KEY to turn on the GPT-Live voice coach (optional)
-npm run dev               # http://localhost:3000
+cp .env.example .env     # set OPENAI_API_KEY; without it the buddy talks with browser speech and local lines
+./start.sh               # builds, starts the server on http://localhost:3000, opens the app
 ```
 
-Or double-click **FitBuddy** on the Desktop (runs `./start.sh`): it starts the server in a terminal window and opens the FitBuddy desktop app: the app window plus your buddy standing on the desktop with no window around it (`npm run desktop`). Drag the buddy to move it, tap its head to log water or chai, right-click for the menu. Close the terminal to stop the server.
+`npm run dev` starts only the server (no browser, no tunnel). Optional `.env` overrides for the models are listed in `.env.example`.
 
-Without a key, the coach speaks local Manglish lines with the browser's speech synthesis.
+### On your phone (camera needs HTTPS)
 
-## Open it on the phone or any device on your Wi-Fi
+`start.sh` starts a Cloudflare quick tunnel when `cloudflared` is installed (run `tools/get-cloudflared.sh` once to fetch it into `~/.local/bin`, no sudo). It prints a `https://....trycloudflare.com` link and a QR code. Open it on the phone in Chrome (Android) or Safari (iPhone) and choose Add to Home screen.
 
-The server also listens on `https://<laptop-ip>:3443` with a self-signed certificate made on first start (`.cert/`, not committed). The terminal prints the link and a QR code. On each device, accept the one-time "not private" warning (Advanced → Proceed); the camera then works. If a device can't connect, allow the port on the laptop firewall: `sudo ufw allow 3443/tcp`. `HTTPS_PORT=0` turns this off.
+Or run the tunnel yourself: `cloudflared tunnel --url http://localhost:3000`.
 
-## Or from anywhere (tunnel)
+On the same Wi-Fi the server also listens on `https://<laptop-ip>:3443` with a self-signed certificate (accept the one-time warning; `HTTPS_PORT=0` turns it off). Notifications need the real tunnel link, not the `:3443` address.
 
-The camera needs HTTPS on a phone, so expose the laptop with a Cloudflare quick tunnel:
+Requests that arrive through the public tunnel need a passcode (the server prints it on start, or set `FITBUDDY_PIN`). Localhost and LAN are open.
+
+### Connect the ChatGPT app
+
+1. Start the app and the tunnel. Set `PUBLIC_URL=https://<your-tunnel>` in `.env` and restart.
+2. The server prints `ChatGPT connector URL (keep secret)`. Treat that URL like a password.
+3. In ChatGPT add a custom MCP server (developer mode), paste the URL, set authentication to None.
+4. In a new chat type `@FitBuddy` and try "log 2 chai to FitBuddy".
+
+Tools: `log_item`, `get_today`, `make_promise`, `start_workout`. The app pushes a small snapshot to the server so ChatGPT can read it, and picks up logs made from ChatGPT while it is open.
+
+## 3-minute judge demo
+
+Open the app with demo data: `http://localhost:3000/?demo=1` (or your tunnel link with `?demo=1`). It loads a week of history, a streak, promises and meals.
+
+1. **0:00 Today.** Say the pitch line. Point at the single big next-step card and the wobble-head buddy.
+2. **0:20 One-tap log.** Tap the buddy, tap Water, then Chai. The buddy answers kindly (no guilt).
+3. **0:40 Desk snack.** Tap the next-step card, Start. Sit facing the laptop, wait for "Upper body found", tap Start. Do 3 or 4 shoulder shrugs: the counter ticks, the buddy bounces, the voice coach reacts to each rep. Tap Finish.
+4. **1:15 Summary.** Show XP, form score and the streak.
+5. **1:30 The call (the accountability core).** Buddy tab, Call my buddy now, Accept. Answer in your own words: say you skipped something. The buddy calls it out and asks for ONE promise with a deadline. Hang up and show the promise saved on the Buddy tab.
+6. **2:10 Meal snap.** Buddy tab, Snap a meal, photograph a plate (or pick a photo). Calories and a comment appear.
+7. **2:30 Day verdict and Future you.** Progress tab: today's score and the buddy's verdict. Then Buddy tab, Future you, make the 90-day picture.
+8. **2:50 ChatGPT.** In ChatGPT: "log 2 chai to FitBuddy". The card appears, and FitBuddy shows "Logged from ChatGPT".
+
+Backup if the camera or mic is blocked: the app shows a friendly fix screen with steps for your browser, a Try again button, and a no-camera workout option.
+
+## Privacy
+
+- Video is never uploaded raw. Pose detection runs in the browser; the voice coach only receives short text such as `rep 7 of 10, shoulder shrugs`.
+- Frames, photos and voice do go to OpenAI when you use a feature that needs them: your microphone audio (GPT-Live calls), the meal photo, a few frames from a games-coach clip, your selfie (Future you). Nothing is sent until you start that feature.
+- Your profile, progress, promises and call memory live in the browser's localStorage. The server keeps only small files in `data/` (sync snapshot, push subscriptions, tokens), which are not committed.
+- `.env` and `data/` are never committed.
+
+## Tests
 
 ```bash
-cloudflared tunnel --url http://localhost:3000
+npm test            # unit tests (Vitest): rep engine, exercises, plan rules, score, progress, promises...
+npm run lint        # ESLint
+npm run build       # production build
+npm run test:e2e    # Playwright smoke of the main flow in Chrome with a fake camera
+                    # (start the server first: PORT=3100 HTTPS_PORT=0 npm run dev, then node tests/e2e/smoke.mjs http://localhost:3100)
 ```
 
-Open the printed `https://….trycloudflare.com` link on the phone (Chrome), then **Add to Home screen** to install it. The same link works for PWABuilder if you want an APK.
+## Tuning the rep counter
 
-## Buddy in your phone's notification shade
-
-`start.sh` starts a Cloudflare quick tunnel automatically when `cloudflared` is installed (run `tools/get-cloudflared.sh` once to fetch it into `~/.local/bin`, no sudo) and prints the `https://….trycloudflare.com` link with a QR code. Open it on the phone in Chrome and **Add to Home screen**. Then turn on **Settings → Buddy in notifications** (or tap **Nudge me** on Today) and allow notifications. A silent notification stays in the shade with your counts (`💧 4/8 · ☕ 2 · 🍪 1`); its **Water +1** and **Snack +1** buttons log without opening the app, and tapping it opens quick log. Web notifications cannot be truly pinned: if you swipe it away it comes back, but Android may still hide it if Chrome is killed, and the tunnel URL changes on every start. Notifications do not work on the self-signed `:3443` address.
-
-## Use FitBuddy in ChatGPT
-
-FitBuddy is also a ChatGPT app: an MCP server at `/mcp` (`server/mcp.js`) with four tools and a FitBuddy card widget. Say "log 2 chai to FitBuddy" or "how's my FitBuddy streak?" in ChatGPT and the card appears.
-
-- `log_item {item, count}` (water, chai, snack, fruit, meal, walk), `get_today`, `make_promise {text, due}`, `start_workout {mode}` (returns a link to the app).
-- Your data lives in the browser, so the app pushes a small snapshot to the server (`/api/sync/snapshot`, stored in `data/fitbuddy.json`) and picks up logs made from ChatGPT every 20 s while it is open (toast: "Logged from ChatGPT: 2 chai"). Keep FitBuddy open on a device, or open it later: queued logs are applied then.
-
-Connect it:
-
-1. Start the app (`npm run dev`) and the tunnel (see "Or from anywhere"). Set `PUBLIC_URL=https://<your-tunnel>.trycloudflare.com` in `.env` (used for the printed URL and workout links), then restart.
-2. The server prints `ChatGPT connector URL (keep secret): <PUBLIC_URL>/mcp/<token>`. The token is generated on first run and kept in `data/mcp-token.txt` (gitignored). Treat the URL like a password; delete the file and restart to rotate it.
-3. In ChatGPT open the Plugins/Apps page (`chatgpt.com/plugins`; in older UIs Settings, Apps & Connectors, Advanced, Developer mode), choose Add custom MCP server (Create connector), name it FitBuddy, paste the URL, set authentication to None (the secret is in the URL; `Authorization: Bearer <token>` also works at plain `/mcp`), accept the warning and create it.
-4. Start a new chat, type `@FitBuddy` (or enable it under the + menu) and try "log 2 chai to FitBuddy".
-
-After you change tools or the widget, restart the server and press Refresh on the connection in ChatGPT. Test locally without ChatGPT: `npx @modelcontextprotocol/inspector` with Streamable HTTP and `http://localhost:3000/mcp/<token>`.
-
-Widget and server structure follow [openai/openai-apps-sdk-examples](https://github.com/openai/openai-apps-sdk-examples) (MIT) and the Apps SDK docs.
-
-## Checks
-
-```bash
-npm test          # unit tests: rep engine, exercises, plan engine, progress, badges
-npm run lint
-npm run build
-npm run test:e2e  # with `npm run dev` running: full flow in Chrome with a fake camera
-```
-
-## How it fits together
-
-```
-server.js            Express + vite-express: serves the app, POST /api/session starts GPT-Live (key stays here)
-src/reps/engine.js   deterministic rep counter: metric + thresholds + smoothing + lost-frame handling
-src/reps/exercises.js desk metrics (shrugs, arm raises, neck tilts, side bends, twists, chest opener) + squats, push-ups
-src/plan/plan.js     personalised plan rules (pain areas, sitting time, energy, history) and nudges
-src/state/*.js       XP, HP, levels, streaks, quick log, badges (pure functions)
-src/screens/*.js     onboarding, today, setup, workout, summary, my day, profile, settings, camera help
-src/desk/            sitting clock + floating buddy (Document Picture-in-Picture)
-src/coach/coach.js   GPT-Live over WebRTC, one text event per rep; browser speech fallback
-public/sw.js         offline shell + notification buttons (Water +1, Snack +1, Start, Later)
-```
-
-Privacy: video and selfies stay on the device. Pose detection runs in the browser; only short text such as `rep 7 of 10 · shoulder shrugs` reaches the voice coach. Progress lives in the browser's localStorage.
-
-## Tuning
-
-Desk thresholds in `src/reps/exercises.js` are starting points. Try each move in front of your own webcam and adjust `activeAt` / `restAt`. Shrugs, neck tilts, side bends and twists calibrate on your rest pose for the first half second.
+Thresholds in `src/reps/exercises.js` (`activeAt` / `restAt`) are starting points; try each move in front of your own camera. Most desk moves calibrate on your rest pose for the first half second. Chair stands calibrate on your seated pose and need your hips and knees in view (tilt the laptop back or sit side-on).
 
 ## Credits
 
 - Rep state machine generalised from [montasim/repstate](https://github.com/montasim/repstate) (MIT).
-- MediaPipe setup and offline WASM copy adapted from [ShuyaoGao/pose-fitness-coach](https://github.com/ShuyaoGao/pose-fitness-coach) (MIT).
-- Face detector usage after [google-ai-edge/mediapipe-samples-web](https://github.com/google-ai-edge/mediapipe-samples-web) (Apache-2.0); models from Google MediaPipe (Apache-2.0).
+- MediaPipe setup and offline WASM copy adapted from [ShuyaoGao/pose-fitness-coach](https://github.com/ShuyaoGao/pose-fitness-coach) (MIT); models from Google MediaPipe (Apache-2.0).
+- ChatGPT app structure follows [openai/openai-apps-sdk-examples](https://github.com/openai/openai-apps-sdk-examples) (MIT).
 - Document Picture-in-Picture pattern after [kashav/chrome-ext-document-pip](https://github.com/kashav/chrome-ext-document-pip) (MIT); notification actions after [mad-bax-dev/Monitor-board](https://github.com/mad-bax-dev/Monitor-board) (MIT).
 - [canvas-confetti](https://github.com/catdad/canvas-confetti) (ISC), Lexend and Material Symbols (OFL / Apache-2.0).
-
-## Passcode
-
-Requests that arrive through the public Cloudflare tunnel (they carry `cf-connecting-ip` / `cf-ray`) need a PIN; localhost and LAN stay open. Set `FITBUDDY_PIN` (4 to 8 digits) or let the server make a random 6-digit one in `data/pin.txt`; it prints `Passcode for the public link: ...` on start. After a correct PIN a 30-day cookie is set; 5 wrong tries per IP per 10 minutes locks out. `/mcp`, `/api/health`, `/p/` and `/api/partner/` are not gated.
