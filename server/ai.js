@@ -11,6 +11,7 @@ const VISION_MODEL = () => process.env.OPENAI_VISION_MODEL ?? TEXT_MODEL();
 const IMAGE_MODEL = () => process.env.OPENAI_IMAGE_MODEL ?? "gpt-image-2.5-flare";
 const TEXT_TIMEOUT_MS = 40_000;
 const IMAGE_TIMEOUT_MS = 60_000;
+const FUTURE_TIMEOUT_MS = 120_000;
 const RATE_LIMIT = 20; // requests per minute per client
 const MAX_IMAGE_CHARS = 6_000_000; // ~4.5 MB of JPEG as a data URL
 
@@ -218,5 +219,58 @@ router.post("/card", guard, async (req, res) => {
     res.json({ image: `data:image/png;base64,${b64}` });
   } catch (err) {
     fail(res, "draw your card", err);
+  }
+});
+
+// ---------------------------------------------------------------- future you
+export const FUTURE_SCENES = {
+  marine: "jogging along the Marine Drive promenade in Kochi at golden sunset, the backwater and Chinese fishing nets behind, relaxed happy stride",
+  turf: "playing a friendly evening turf football game under floodlights in Kerala, mid-stride with a smile, teammates blurred in the background",
+  stairs: "climbing the office stairs in smart casual clothes with a gym bag, bright modern Kochi office building, confident easy smile",
+  yoga: "doing a calm yoga pose on a rooftop at sunrise with coconut palms and a soft golden sky behind, peaceful happy face",
+};
+
+export function futurePrompt(scene) {
+  return [
+    "Edit this selfie into a realistic, natural photograph of the SAME person about 90 days later, after sticking to a daily fitness streak.",
+    "Keep the identity exactly: same face shape, skin tone, hair, facial features, age and gender. It must clearly be the same person.",
+    "They look a little fitter, healthier and happier: better posture, glowing skin, a genuine smile, slightly leaner and more energetic. Subtle and believable, no exaggerated muscles, no dramatic body change, no bodybuilder look.",
+    `Scene: ${FUTURE_SCENES[scene]}. Wearing comfortable modest sportswear. Warm natural light, candid photo style.`,
+    "Respectful and flattering, never mocking. No text, no logos, no watermark.",
+  ].join(" ");
+}
+
+router.post("/future", guard, async (req, res) => {
+  const image = req.body?.image;
+  const scene = req.body?.scene ?? "marine";
+  if (typeof image !== "string" || !/^data:image\/(jpeg|png|webp);base64,/.test(image) || image.length > MAX_IMAGE_CHARS) {
+    res.status(400).json({ error: "Send your selfie as a JPEG, PNG or WebP data URL (under 4 MB)." });
+    return;
+  }
+  if (!Object.hasOwn(FUTURE_SCENES, scene)) {
+    res.status(400).json({ error: "Unknown scene." });
+    return;
+  }
+  try {
+    const [, mime, b64] = image.match(/^data:(image\/[a-z]+);base64,(.*)$/s);
+    const form = new FormData();
+    form.append("model", IMAGE_MODEL());
+    form.append("prompt", futurePrompt(scene));
+    form.append("size", "1024x1024");
+    form.append("quality", "medium");
+    form.append("image[]", new Blob([Buffer.from(b64, "base64")], { type: mime }), `selfie.${mime.split("/")[1]}`);
+    const r = await fetch("https://api.openai.com/v1/images/edits", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
+      body: form,
+      signal: AbortSignal.timeout(FUTURE_TIMEOUT_MS),
+    });
+    const json = await r.json().catch(() => ({}));
+    if (!r.ok) throw Object.assign(new Error(json?.error?.message ?? `OpenAI ${r.status}`), { status: r.status });
+    const out = json.data?.[0]?.b64_json;
+    if (!out) throw new Error("no image returned");
+    res.json({ image: `data:image/png;base64,${out}`, scene });
+  } catch (err) {
+    fail(res, "picture future you", err);
   }
 });

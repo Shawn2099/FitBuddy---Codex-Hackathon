@@ -8,6 +8,16 @@
 <div class="px-3 py-1.5 rounded-full bg-surface-container-lowest border-2 border-surface-variant font-label-md text-label-md text-on-surface-variant whitespace-nowrap">{{date}}</div>
 </header>
 {{{verdict}}}
+<section aria-label="Future you" class="bg-surface-container-lowest rounded-xl border-2 border-secondary-container border-b-4 p-4 flex items-center gap-3">
+<div class="w-12 h-12 rounded-xl bg-secondary-fixed text-secondary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[28px]" data-icon="auto_awesome" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+</div>
+<div class="min-w-0 flex-1">
+<div class="font-title-md text-title-md text-on-surface">Future you</div>
+<div class="font-body-md text-body-md text-on-surface-variant">See you after 90 days of streak</div>
+</div>
+<a class="h-10 px-4 rounded-xl bg-secondary-container text-on-secondary font-label-lg text-label-lg border-b-4 border-secondary flex items-center active:translate-y-0.5 active:border-b-0 transition-all duration-150" data-future="" href="#/future">See</a>
+</section>
 <section class="bg-surface-container-lowest rounded-xl border-2 border-surface-variant border-b-4 p-5 flex flex-col items-center text-center relative overflow-hidden">
 <div class="w-full h-1.5 bg-tertiary-fixed-dim rounded-full mb-4 opacity-80"></div>
 <div class="relative flex flex-col items-center mb-3">

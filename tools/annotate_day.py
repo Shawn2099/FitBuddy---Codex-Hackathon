@@ -4,6 +4,19 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from stitch_lib import *  # noqa: E402,F403
 
 
+FUTURE_CARD = """<section aria-label="Future you" class="bg-surface-container-lowest rounded-xl border-2 border-secondary-container border-b-4 p-4 flex items-center gap-3">
+<div class="w-12 h-12 rounded-xl bg-secondary-fixed text-secondary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[28px]" data-icon="auto_awesome" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+</div>
+<div class="min-w-0 flex-1">
+<div class="font-title-md text-title-md text-on-surface">Future you</div>
+<div class="font-body-md text-body-md text-on-surface-variant">See you after 90 days of streak</div>
+</div>
+<a class="h-10 px-4 rounded-xl bg-secondary-container text-on-secondary font-label-lg text-label-lg border-b-4 border-secondary flex items-center active:translate-y-0.5 active:border-b-0 transition-all duration-150" data-future="" href="#/future">See</a>
+</section>
+"""
+
+
 def run():
     s = load("day")
     root = s.div
@@ -59,5 +72,8 @@ def run():
     settext(T(s, "Share my day"), "Share my day")
     # Buddy's verdict card (src/templates/verdict.tpl, rendered by src/screens/day.js) goes right under the header.
     s.find("header").insert_after("{{{verdict}}}")
+    # "Future you" entry card (-> #/future, src/screens/future.js) sits right below the verdict card.
+    verdict_slot = s.find(string="{{{verdict}}}")
+    verdict_slot.insert_after(BeautifulSoup(FUTURE_CARD, "html.parser"))
     root.append("{{{tabbar}}}")
     save(root, "day")
