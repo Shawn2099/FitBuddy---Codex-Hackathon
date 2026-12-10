@@ -44,7 +44,7 @@ export function render(app, params) {
       water: day.logs.water ?? 0,
       moves: day.sessions,
       snacks: day.logs.snack ?? 0,
-      canFloat: Boolean(window.fitbuddyDesktop) || floatSupported(),
+      canFloat: Boolean(window.fitbuddyDesktop) || (floatSupported() && !window.matchMedia?.("(pointer: coarse)").matches),
       canNotify: notificationsSupported() && Notification.permission !== "granted",
     });
 

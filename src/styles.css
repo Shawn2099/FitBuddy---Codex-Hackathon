@@ -143,3 +143,21 @@ body {
     animation: none;
   }
 }
+
+/* Incoming buddy call: the green Accept button rings with an expanding halo. */
+.call-accept {
+  animation: call-ring 1.4s ease-out infinite;
+}
+@keyframes call-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgb(43 182 115 / 0.55);
+  }
+  100% {
+    box-shadow: 0 0 0 22px rgb(43 182 115 / 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .call-accept {
+    animation: none;
+  }
+}

@@ -56,6 +56,7 @@ export function render(app) {
         snapLabel: draft.photo ? "RETAKE" : "TAKE SELFIE",
         nextLabel: draft.photo ? "Looks good!" : "Skip for now",
       });
+      if (draft.photo) promoteNext();
       startSelfieCam();
     } else if (step === 2) {
       view(app, aboutTpl, {
@@ -64,6 +65,9 @@ export function render(app) {
         pain: Object.fromEntries(PAINS.map((p) => [p, draft.pain.includes(p)])),
         levels: LEVELS.map(([id, label]) => ({ id, label, on: draft.level === id })),
       });
+      // The Stitch mock has a stock face here: show the user's own buddy instead.
+      const head = $(".wobble-head img", app);
+      if (head) head.src = photo();
     } else {
       view(app, goalTpl, {
         photo: photo(),
@@ -118,6 +122,18 @@ export function render(app) {
     $("[data-finish]", app)?.addEventListener("click", finish);
   }
 
+  // Once there is a selfie, "Looks good!" becomes the main button and Retake the quiet one.
+  function promoteNext() {
+    const snap = $("[data-snap]", app);
+    const nextBtn = $("[data-next]", app);
+    if (!snap || !nextBtn || nextBtn.dataset.promoted) return;
+    nextBtn.dataset.promoted = "1";
+    const primary = snap.className;
+    snap.className = "w-full h-12 rounded-2xl border-2 border-outline-variant border-b-4 bg-surface-container-lowest text-primary font-headline font-bold text-sm flex items-center justify-center gap-2 active:translate-y-0.5 active:border-b-2 transition-all duration-100";
+    nextBtn.className = primary;
+    snap.before(nextBtn);
+  }
+
   async function startSelfieCam() {
     const video = $("[data-video]", app);
     const msg = $("[data-cam-msg]", app);
@@ -146,6 +162,7 @@ export function render(app) {
       bounce($("[data-preview]", app), 2);
       $("[data-next]", app).textContent = "Looks good!";
       snap.lastElementChild.textContent = "RETAKE";
+      promoteNext();
     };
   }
 

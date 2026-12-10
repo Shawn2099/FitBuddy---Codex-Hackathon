@@ -8,6 +8,12 @@ import { topBar, tabBar } from "../ui/shell.js";
 import tpl from "../templates/map.tpl?raw";
 import { KOCHI, RADIUS_M, buildQuery, parseElements, fmtDist, walkMin, filterPlaces, buddyLine, directionsUrl } from "../map/places.js";
 
+const OVERPASS = [
+  "https://overpass-api.de/api/interpreter",
+  "https://overpass.kumi.systems/api/interpreter",
+  "https://overpass.private.coffee/api/interpreter",
+  "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+];
 const CACHE_KEY = "fitbuddy:places";
 const TTL = 10 * 60 * 1000;
 // Full class strings so Tailwind keeps them.
@@ -141,26 +147,47 @@ export function render(app) {
     } catch {
       /* ignore bad cache */
     }
+    // Public Overpass servers fail now and then (502/504): try the next mirror, then fall back
+    // to the last places we found for this spot (kept in localStorage), so the demo never shows an empty map.
+    const body = "data=" + encodeURIComponent(buildQuery(origin.lat, origin.lng));
+    // Ask every mirror at once and take the first good answer; cancel the rest.
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 15000);
+    const timer = setTimeout(() => ctrl.abort(), 40000);
+    let lastErr;
     try {
-      const res = await fetch("https://overpass-api.de/api/interpreter", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: "data=" + encodeURIComponent(buildQuery(origin.lat, origin.lng)),
-        signal: ctrl.signal,
-      });
-      if (!res.ok) throw new Error(`Overpass ${res.status}`);
-      const places = parseElements(await res.json(), origin);
+      const places = await Promise.any(
+        OVERPASS.map(async (url) => {
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body,
+            signal: ctrl.signal,
+          });
+          if (!res.ok) throw new Error(`Overpass ${res.status}`);
+          return parseElements(await res.json(), origin);
+        }),
+      );
+      ctrl.abort();
+      const entry = JSON.stringify({ key, t: Date.now(), places });
       try {
-        sessionStorage.setItem(CACHE_KEY, JSON.stringify({ key, t: Date.now(), places }));
+        sessionStorage.setItem(CACHE_KEY, entry);
+        localStorage.setItem(CACHE_KEY, entry);
       } catch {
         /* storage full */
       }
       return places;
+    } catch (err) {
+      lastErr = err.errors?.[0] ?? err;
     } finally {
       clearTimeout(timer);
     }
+    try {
+      const stale = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+      if (stale && stale.key === key) return stale.places;
+    } catch {
+      /* ignore bad cache */
+    }
+    throw lastErr ?? new Error("Overpass unavailable");
   }
 
   async function locate() {

@@ -23,7 +23,7 @@
 <span class="font-label-lg text-label-lg">Decline</span>
 </div>
 <div class="flex flex-col items-center gap-2">
-<button aria-label="Accept" class="w-20 h-20 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center border-b-4 border-secondary active:translate-y-0.5 active:border-b-0 transition-all animate-pulse" data-accept="" type="button">
+<button aria-label="Accept" class="call-accept w-20 h-20 rounded-full bg-[#2BB673] text-white flex items-center justify-center border-b-4 border-[#1E8C57] active:translate-y-0.5 active:border-b-0 transition-all" data-accept="" type="button">
 <span class="material-symbols-outlined text-[36px]" style="font-variation-settings: 'FILL' 1;">call</span>
 </button>
 <span class="font-label-lg text-label-lg">Accept</span>
@@ -52,7 +52,7 @@
 </div>
 <div class="mt-6 w-full flex items-center justify-center gap-10">
 <div class="flex flex-col items-center gap-2">
-<button aria-label="Mute microphone" aria-pressed="false" class="w-16 h-16 rounded-full bg-primary-fixed/20 text-on-primary flex items-center justify-center border-2 border-primary-fixed/40 transition-all" data-mute="" type="button">
+<button aria-label="Mute microphone" aria-pressed="false" class="w-20 h-20 rounded-full bg-primary-fixed/20 text-on-primary flex items-center justify-center border-2 border-primary-fixed/40 transition-all" data-mute="" type="button">
 <span class="material-symbols-outlined text-[30px]" data-mute-icon="">mic</span>
 </button>
 <span class="font-label-md text-label-md" data-mute-label="">Mute</span>
