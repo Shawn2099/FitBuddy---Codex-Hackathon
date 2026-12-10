@@ -11,21 +11,33 @@ export function haversine(a, b) {
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
+// Lean query: one union, regex on the leisure value, hard cap on results.
 export function buildQuery(lat, lng, radius = RADIUS_M) {
-  const around = `(around:${radius},${lat},${lng})`;
-  const tags = ["leisure=fitness_centre", "amenity=gym", "leisure=park", "leisure=pitch", "leisure=sports_centre"];
-  const parts = tags.flatMap((t) => ["node", "way", "relation"].map((k) => `${k}[${JSON.stringify(t.split("=")[0])}=${JSON.stringify(t.split("=")[1])}]${around};`));
-  return `[out:json][timeout:15];(${parts.join("")});out center 60;`;
+  const around = `(around:${Math.round(radius)},${lat},${lng})`;
+  return `[out:json][timeout:15];(nwr["leisure"~"^(park|fitness_centre|pitch|swimming_pool|sports_centre)$"]${around};nwr["amenity"="gym"]${around};);out center 60;`;
+}
+
+// ~1 km grid (0.01 degree) so nearby visitors share one cached lookup.
+export function cacheKey(lat, lng) {
+  return `${lat.toFixed(2)},${lng.toFixed(2)}`;
+}
+
+export const clampRadius = (r) => Math.min(3000, Math.max(300, Number.isFinite(r) ? r : RADIUS_M));
+
+export function nearKochi(p, km = 25) {
+  return haversine(p, KOCHI) <= km * 1000;
 }
 
 export function kindOf(tags = {}) {
   if (tags.leisure === "pitch") return "turf";
   if (tags.leisure === "park") return "park";
+  if (tags.leisure === "swimming_pool") return "pool";
   if (tags.leisure === "fitness_centre" || tags.amenity === "gym" || tags.leisure === "sports_centre") return "gym";
   return null;
 }
 
-const FALLBACK = { gym: "Unnamed gym", park: "Unnamed park", turf: "Unnamed turf" };
+const FALLBACK = { gym: "Unnamed gym", park: "Unnamed park", turf: "Unnamed turf", pool: "Swimming pool" };
+export const KIND_LABEL = { gym: "Gym", park: "Park", turf: "Turf", pool: "Pool" };
 
 export function parseElements(json, origin) {
   const seen = new Set();
@@ -54,13 +66,27 @@ export function filterPlaces(list, f) {
   return f === "all" ? list : list.filter((p) => p.kind === { gyms: "gym", parks: "park", turfs: "turf" }[f]);
 }
 
+// Bundled Kochi list -> places near `origin` within `radius` m (empty when origin is far from Kochi).
+export function fallbackPlaces(json, origin, radius = RADIUS_M) {
+  if (!nearKochi(origin)) return [];
+  return parseElements(json, origin).filter((p) => p.dist <= radius);
+}
+
+const plural = (n, w) => `${n} ${w}${n > 1 ? "s" : ""}`;
+const joinList = (a) => (a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`);
+
 export function buddyLine(list) {
   if (!list.length) return "Nothing close by, eda. Try the Home workout today?";
-  const near = list.filter((p) => p.dist <= 1000);
-  const n = (k) => near.filter((p) => p.kind === k).length;
-  if (n("park")) return `${n("park")} park${n("park") > 1 ? "s" : ""} within 1 km, eda! Evening walk?`;
-  if (n("turf")) return `${n("turf")} turf${n("turf") > 1 ? "s" : ""} within 1 km, macha! Gather the gang?`;
-  if (n("gym")) return `${n("gym")} gym${n("gym") > 1 ? "s" : ""} within 1 km. Easy, no excuses!`;
+  // Smallest radius (1, 2 or 3 km) that holds at least 3 places; otherwise everything within 3 km.
+  const km = [1, 2].find((k) => list.filter((p) => p.dist <= k * 1000).length >= 3) ?? 3;
+  {
+    const near = list.filter((p) => p.dist <= km * 1000);
+    const parts = [["park", "park"], ["gym", "gym"], ["turf", "turf"], ["pool", "pool"]]
+      .map(([k, w]) => [near.filter((p) => p.kind === k).length, w])
+      .filter(([n]) => n)
+      .map(([n, w]) => plural(n, w));
+    if (parts.length) return `${joinList(parts)} within ${km} km, eda! Let's go!`;
+  }
   const p = list[0];
   return `Nearest is ${p.name}, ${fmtDist(p.dist)} away. Nice little walk, da!`;
 }

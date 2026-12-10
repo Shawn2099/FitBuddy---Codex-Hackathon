@@ -1,0 +1,427 @@
+{
+ "elements": [
+  {
+   "type": "node",
+   "id": 1907909818,
+   "lat": 9.9818,
+   "lon": 76.30492,
+   "tags": {
+    "name": "DD Retreat",
+    "leisure": "sports_centre"
+   }
+  },
+  {
+   "type": "node",
+   "id": 10760666254,
+   "lat": 9.99361,
+   "lon": 76.31138,
+   "tags": {
+    "name": "Smash Badminton Academy",
+    "leisure": "pitch",
+    "sport": "badminton"
+   }
+  },
+  {
+   "type": "node",
+   "id": 12423577133,
+   "lat": 9.98,
+   "lon": 76.29665,
+   "tags": {
+    "name": "Smash Arena",
+    "leisure": "sports_centre"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1257728325,
+   "lat": 9.9792,
+   "lon": 76.29946,
+   "tags": {
+    "name": "Panorama Residency Park",
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "node",
+   "id": 4609253908,
+   "lat": 10.019,
+   "lon": 76.30151,
+   "tags": {
+    "name": "Life Gym",
+    "leisure": "fitness_centre",
+    "sport": "multi"
+   }
+  },
+  {
+   "type": "node",
+   "id": 6975631048,
+   "lat": 10.03255,
+   "lon": 76.29988,
+   "tags": {
+    "name": "Edappaly rakhavan memmorial Park",
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "node",
+   "id": 7463488264,
+   "lat": 10.02345,
+   "lon": 76.29434,
+   "tags": {
+    "name": "Subhash Nagar Indoor Badminton Court",
+    "leisure": "pitch",
+    "sport": "badminton"
+   }
+  },
+  {
+   "type": "node",
+   "id": 7469434120,
+   "lat": 10.01945,
+   "lon": 76.30484,
+   "tags": {
+    "name": "2BFIT",
+    "leisure": "fitness_centre",
+    "sport": "fitness"
+   }
+  },
+  {
+   "type": "way",
+   "id": 265588396,
+   "lat": 10.01648,
+   "lon": 76.30203,
+   "tags": {
+    "name": "Changampuzha Park",
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "node",
+   "id": 7467629753,
+   "lat": 10.02092,
+   "lon": 76.34245,
+   "tags": {
+    "name": "Mavelipuram Park",
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "node",
+   "id": 12596977713,
+   "lat": 10.02771,
+   "lon": 76.33108,
+   "tags": {
+    "name": "Raw Strength Fitness Studio",
+    "leisure": "fitness_centre"
+   }
+  },
+  {
+   "type": "node",
+   "id": 13325885777,
+   "lat": 10.02809,
+   "lon": 76.33697,
+   "tags": {
+    "name": "Fitness 4 Ever - Kakkanad",
+    "leisure": "fitness_centre"
+   }
+  },
+  {
+   "type": "way",
+   "id": 335312283,
+   "lat": 10.02394,
+   "lon": 76.32844,
+   "tags": {
+    "name": "Aaramam",
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 477338748,
+   "lat": 10.01791,
+   "lon": 76.34371,
+   "tags": {
+    "name": "Parade Ground",
+    "leisure": "pitch",
+    "sport": "multi"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5244239467,
+   "lat": 9.96701,
+   "lon": 76.30679,
+   "tags": {
+    "name": "Destination Health",
+    "leisure": "fitness_centre"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5296768909,
+   "lat": 9.96702,
+   "lon": 76.30667,
+   "tags": {
+    "name": "Aerofit Fitness Shoppe",
+    "leisure": "fitness_centre"
+   }
+  },
+  {
+   "type": "node",
+   "id": 7467811887,
+   "lat": 9.96926,
+   "lon": 76.29776,
+   "tags": {
+    "name": "RSC Swimming Pool",
+    "leisure": "swimming_pool",
+    "sport": "swimming"
+   }
+  },
+  {
+   "type": "node",
+   "id": 7467811888,
+   "lat": 9.96963,
+   "lon": 76.29776,
+   "tags": {
+    "name": "RSC Skating Rink",
+    "leisure": "pitch",
+    "sport": "skating"
+   }
+  },
+  {
+   "type": "way",
+   "id": 487130267,
+   "lat": 9.96006,
+   "lon": 76.29941,
+   "tags": {
+    "name": "Girinagar Central Park",
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 493781392,
+   "lat": 9.96289,
+   "lon": 76.29638,
+   "tags": {
+    "name": "PNWA Park",
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "node",
+   "id": 10946371092,
+   "lat": 9.95459,
+   "lon": 76.31444,
+   "tags": {
+    "name": "Pokkali Park",
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 65968636,
+   "lat": 9.96261,
+   "lon": 76.31345,
+   "tags": {
+    "name": "Toc H Indoor Stadium",
+    "leisure": "sports_centre"
+   }
+  },
+  {
+   "type": "node",
+   "id": 2839583330,
+   "lat": 9.97734,
+   "lon": 76.31481,
+   "tags": {
+    "name": "International Gym",
+    "leisure": "sports_centre"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1290007545,
+   "lat": 9.96947,
+   "lon": 76.332,
+   "tags": {
+    "name": "Redkite Turf",
+    "leisure": "pitch",
+    "sport": "soccer"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1346380105,
+   "lat": 9.9704,
+   "lon": 76.31069,
+   "tags": {
+    "name": "Ambelipadam Vayojana Park",
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 51190869,
+   "lat": 9.96768,
+   "lon": 76.24264,
+   "tags": {
+    "name": "Nehru Childrens Park",
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 52982018,
+   "lat": 9.95232,
+   "lon": 76.24207,
+   "tags": {
+    "name": "Veli Park",
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 230636084,
+   "lat": 9.95446,
+   "lon": 76.25178,
+   "tags": {
+    "name": "Y. N. P Trust Play Ground",
+    "leisure": "pitch"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5228322923,
+   "lat": 9.98978,
+   "lon": 76.27976,
+   "tags": {
+    "name": "Gravity Fitness",
+    "leisure": "fitness_centre",
+    "sport": "fitness"
+   }
+  },
+  {
+   "type": "node",
+   "id": 12156353390,
+   "lat": 9.98286,
+   "lon": 76.28225,
+   "tags": {
+    "name": "cult.fit",
+    "leisure": "fitness_centre"
+   }
+  },
+  {
+   "type": "way",
+   "id": 264255869,
+   "lat": 9.97056,
+   "lon": 76.27969,
+   "tags": {
+    "name": "Subhash Bose Park",
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 264255900,
+   "lat": 9.96828,
+   "lon": 76.28038,
+   "tags": {
+    "name": "Rajendra Maidan",
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "node",
+   "id": 12204654955,
+   "lat": 9.93566,
+   "lon": 76.27204,
+   "tags": {
+    "name": "Darc1 Fitness",
+    "leisure": "fitness_centre"
+   }
+  },
+  {
+   "type": "way",
+   "id": 476364663,
+   "lat": 9.94577,
+   "lon": 76.28044,
+   "tags": {
+    "name": "Naval Swimming Pool",
+    "leisure": "swimming_pool"
+   }
+  },
+  {
+   "type": "way",
+   "id": 690763463,
+   "lat": 9.92218,
+   "lon": 76.26405,
+   "tags": {
+    "name": "P.R Mathew park",
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 690881831,
+   "lat": 9.93139,
+   "lon": 76.27954,
+   "tags": {
+    "name": "CoPT Avenue",
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 847827233,
+   "lat": 9.93371,
+   "lon": 76.25483,
+   "tags": {
+    "name": "Santa Maria Football Ground",
+    "leisure": "pitch",
+    "sport": "soccer"
+   }
+  },
+  {
+   "type": "way",
+   "id": 895141029,
+   "lat": 9.93357,
+   "lon": 76.2543,
+   "tags": {
+    "name": "Santa Mariya Basket Ball Court",
+    "leisure": "pitch",
+    "sport": "basketball"
+   }
+  },
+  {
+   "type": "way",
+   "id": 895432554,
+   "lat": 9.92681,
+   "lon": 76.2554,
+   "tags": {
+    "name": "Muscle Style Gym",
+    "leisure": "fitness_centre"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1215393204,
+   "lat": 9.93598,
+   "lon": 76.2724,
+   "tags": {
+    "name": "Sporthood",
+    "leisure": "sports_centre",
+    "sport": "soccer"
+   }
+  },
+  {
+   "type": "node",
+   "id": 7470419928,
+   "lat": 9.96526,
+   "lon": 76.29887,
+   "tags": {
+    "name": "B-Fit",
+    "leisure": "fitness_centre"
+   }
+  }
+ ],
+ "_source": "OpenStreetMap contributors (ODbL), fetched via Overpass 2026-12-10"
+}
