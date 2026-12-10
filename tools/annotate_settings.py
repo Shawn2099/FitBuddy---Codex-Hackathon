@@ -32,6 +32,23 @@ def run():
     settext(new.select("span.text-xs")[0], "Log water or a snack from your notification bar")
     settext(T(new, "notifications_active"), "pets")
     row.insert_after(new)
+    # extra row: the buddy calls you (Web Push): toggle + time picker + demo link
+    call = frag(str(new)).div
+    for el in call.find_all(True):
+        for a, v in list(el.attrs.items()):
+            if isinstance(v, str) and "buddyNotify" in v:
+                el[a] = v.replace("buddyNotify", "buddyCall")
+    settext(T(call, "Buddy in notifications"), "Buddy call")
+    settext(T(call, "Log water or a snack from your notification bar"), "Buddy rings you for a check-in")
+    settext(T(call, "pets"), "call")
+    extra = frag(
+        '<div class="px-4 pb-4 flex items-center gap-3" data-call-extra="">'
+        '<input type="time" value="{{callTime}}" data-call-time="" aria-label="Call time" '
+        'class="font-body font-bold text-base text-on-surface bg-surface-container-low border-2 border-outline-variant rounded-xl px-3 py-2"/>'
+        '<button type="button" data-call-test="" class="font-body font-bold text-sm text-primary underline">Ring me in 5 seconds</button>'
+        '</div>').div
+    new.insert_after(call)
+    call.insert_after(extra)
     # language
     langs = s.select("button.lang-opt")
     on_b, off_b = frag(str(langs[1])).button, frag(str(langs[0])).button

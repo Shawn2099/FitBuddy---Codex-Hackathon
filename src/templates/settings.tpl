@@ -87,7 +87,20 @@
 <button aria-checked="{{buddyNotify}}" class="toggle-btn shrink-0 w-14 h-8 rounded-full bg-primary border-2 border-primary-dim border-b-4 p-0.5 flex items-center justify-end transition-all duration-150 active:translate-y-0.5" data-off="toggle-btn shrink-0 w-14 h-8 rounded-full border-2 border-b-4 p-0.5 flex items-center transition-all duration-150 active:translate-y-0.5 bg-surface-container-highest border-outline-variant justify-start" data-on="toggle-btn shrink-0 w-14 h-8 rounded-full bg-primary border-2 border-primary-dim border-b-4 p-0.5 flex items-center justify-end transition-all duration-150 active:translate-y-0.5" data-sel="{{buddyNotify}}" data-toggle="buddyNotify" role="switch" type="button">
 <span class="w-6 h-6 rounded-full bg-surface-container-lowest shadow-sm transition-transform duration-150"></span>
 </button>
+</div><div class="p-4 flex items-center justify-between gap-3">
+<div class="flex items-center gap-3.5">
+<div class="w-11 h-11 rounded-xl bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-2xl">call</span>
 </div>
+<div class="flex flex-col">
+<span class="font-body font-bold text-base text-on-surface">Buddy call</span>
+<span class="font-body font-medium text-xs text-on-surface-variant">Buddy rings you for a check-in</span>
+</div>
+</div>
+<button aria-checked="{{buddyCall}}" class="toggle-btn shrink-0 w-14 h-8 rounded-full bg-primary border-2 border-primary-dim border-b-4 p-0.5 flex items-center justify-end transition-all duration-150 active:translate-y-0.5" data-off="toggle-btn shrink-0 w-14 h-8 rounded-full border-2 border-b-4 p-0.5 flex items-center transition-all duration-150 active:translate-y-0.5 bg-surface-container-highest border-outline-variant justify-start" data-on="toggle-btn shrink-0 w-14 h-8 rounded-full bg-primary border-2 border-primary-dim border-b-4 p-0.5 flex items-center justify-end transition-all duration-150 active:translate-y-0.5" data-sel="{{buddyCall}}" data-toggle="buddyCall" role="switch" type="button">
+<span class="w-6 h-6 rounded-full bg-surface-container-lowest shadow-sm transition-transform duration-150"></span>
+</button>
+</div><div class="px-4 pb-4 flex items-center gap-3" data-call-extra=""><input aria-label="Call time" class="font-body font-bold text-base text-on-surface bg-surface-container-low border-2 border-outline-variant rounded-xl px-3 py-2" data-call-time="" type="time" value="{{callTime}}"/><button class="font-body font-bold text-sm text-primary underline" data-call-test="" type="button">Ring me in 5 seconds</button></div>
 <button class="w-full p-4 flex items-center justify-between gap-3 hover:bg-surface-container-low active:bg-surface-container transition-colors text-left" data-goal="" type="button">
 <div class="flex items-center gap-3.5">
 <div class="w-11 h-11 rounded-xl bg-tertiary-container text-on-tertiary-container flex items-center justify-center shrink-0">

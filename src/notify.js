@@ -115,6 +115,8 @@ export async function registerServiceWorker() {
     } else if (action === "water" || action === "snack") {
       const r = store.logItem(action);
       toast(r.reply, { iconName: store.progress.LOG_ITEMS[action].icon });
+    } else if (action === "call") {
+      location.hash = "#/call";
     } else if (action === "start") {
       location.hash = "#/setup?mode=desk";
     }
@@ -164,4 +166,58 @@ export async function showNudge(nudge) {
     return;
   }
   toast(nudge.text, { iconName: nudge.kind === "water" ? "water_drop" : "directions_run" });
+}
+
+// --- Buddy call: Web Push from the laptop server at the chosen time (server/push.js) ---
+const b64ToBytes = (b64) => {
+  const raw = atob((b64 + "=".repeat((4 - (b64.length % 4)) % 4)).replace(/-/g, "+").replace(/_/g, "/"));
+  return Uint8Array.from(raw, (c) => c.charCodeAt(0));
+};
+const post = (path, body) =>
+  fetch(`/api/push/${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+
+export const DEFAULT_CALL_TIME = "19:00";
+export const pushSupported = () => notificationsSupported() && "PushManager" in window;
+
+/** Subscribe this device to the daily buddy call at `time` (HH:MM, device time zone). */
+export async function subscribeCall(time = DEFAULT_CALL_TIME) {
+  if (!pushSupported()) return false;
+  if (Notification.permission === "default") await Notification.requestPermission();
+  if (Notification.permission !== "granted") return false;
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      const { key } = await (await fetch("/api/push/key")).json();
+      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(key) });
+    }
+    const r = await post("subscribe", { subscription: sub.toJSON(), time, tz: Intl.DateTimeFormat().resolvedOptions().timeZone });
+    return r.ok;
+  } catch (err) {
+    console.warn("[call] subscribe failed", err);
+    return false;
+  }
+}
+
+export async function unsubscribeCall() {
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.getSubscription();
+    if (!sub) return;
+    await post("unsubscribe", { endpoint: sub.endpoint });
+    await sub.unsubscribe();
+  } catch (err) {
+    console.warn("[call] unsubscribe failed", err);
+  }
+}
+
+/** Ring this device in 5 seconds (demo). */
+export async function testCall() {
+  try {
+    const sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription();
+    if (!sub) return false;
+    return (await post("test", { endpoint: sub.endpoint })).ok;
+  } catch {
+    return false;
+  }
 }

@@ -88,3 +88,7 @@ Desk thresholds in `src/reps/exercises.js` are starting points. Try each move in
 - Face detector usage after [google-ai-edge/mediapipe-samples-web](https://github.com/google-ai-edge/mediapipe-samples-web) (Apache-2.0); models from Google MediaPipe (Apache-2.0).
 - Document Picture-in-Picture pattern after [kashav/chrome-ext-document-pip](https://github.com/kashav/chrome-ext-document-pip) (MIT); notification actions after [mad-bax-dev/Monitor-board](https://github.com/mad-bax-dev/Monitor-board) (MIT).
 - [canvas-confetti](https://github.com/catdad/canvas-confetti) (ISC), Lexend and Material Symbols (OFL / Apache-2.0).
+
+## Passcode
+
+Requests that arrive through the public Cloudflare tunnel (they carry `cf-connecting-ip` / `cf-ray`) need a PIN; localhost and LAN stay open. Set `FITBUDDY_PIN` (4 to 8 digits) or let the server make a random 6-digit one in `data/pin.txt`; it prints `Passcode for the public link: ...` on start. After a correct PIN a 30-day cookie is set; 5 wrong tries per IP per 10 minutes locks out. `/mcp`, `/api/health`, `/p/` and `/api/partner/` are not gated.

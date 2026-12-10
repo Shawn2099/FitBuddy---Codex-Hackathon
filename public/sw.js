@@ -1,5 +1,5 @@
 // FitBuddy service worker: offline app shell + notification actions.
-const CACHE = "fitbuddy-v2";
+const CACHE = "fitbuddy-v3";
 importScripts("/buddy-text.js");
 const BUDDY_TAG = "fitbuddy-buddy";
 const SHELL = ["/", "/manifest.webmanifest", "/buddy-text.js", "/icon.svg", "/icon-192.png", "/icon-512.png"];
@@ -127,9 +127,64 @@ async function buddyClick(action) {
   }
 }
 
+// --- Buddy call (Web Push from server/push.js) ---------------------------------------------------
+const CALL_TAG = "fitbuddy-call";
+self.addEventListener("push", (event) => {
+  let data;
+  try {
+    data = event.data?.json() ?? {};
+  } catch {
+    data = {};
+  }
+  if (data.type !== "call") return;
+  event.waitUntil(
+    self.registration.showNotification(data.title || "📞 FitBuddy is calling", {
+      tag: CALL_TAG,
+      renotify: true,
+      requireInteraction: true,
+      icon: "/icon-192.png",
+      badge: "/icon-192.png",
+      body: data.body || "Time for your check-in",
+      vibrate: [400, 200, 400, 200, 400, 200, 400],
+      actions: [
+        { action: "answer", title: "📞 Answer" },
+        { action: "later", title: "⏰ Later" },
+      ],
+      data: { call: true },
+    }),
+  );
+});
+
+async function callClick(action) {
+  if (action === "later") {
+    const sub = await self.registration.pushManager.getSubscription();
+    if (sub) {
+      await fetch("/api/push/snooze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ endpoint: sub.endpoint }),
+      }).catch(() => {});
+    }
+    return;
+  }
+  const all = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+  const target = all[0];
+  if (target) {
+    target.postMessage({ action: "call" });
+    await target.focus();
+  } else {
+    await self.clients.openWindow("/#/call");
+  }
+}
+
 // Notification buttons: Water +1 / Snack +1 log without opening the app; Start opens a desk snack.
 self.addEventListener("notificationclick", (event) => {
   const action = event.action || "open";
+  if (event.notification.tag === CALL_TAG) {
+    event.notification.close();
+    event.waitUntil(callClick(action));
+    return;
+  }
   if (event.notification.tag === BUDDY_TAG) {
     // The buddy stays: tapping a button must not dismiss it (it is re-shown with new counts).
     event.waitUntil(buddyClick(action));
