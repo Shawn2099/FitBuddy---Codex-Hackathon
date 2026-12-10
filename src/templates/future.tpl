@@ -7,7 +7,7 @@
 <h1 class="font-headline-sm text-headline-sm text-on-surface tracking-tight text-center">Future you</h1>
 <div class="w-10"></div>
 </header>
-<h2 class="font-headline-sm text-headline-sm text-on-surface text-center">You, 90 days of streak from now</h2>
+<h2 class="font-title-md text-title-md text-on-surface-variant text-center -mt-2">You, 90 days of streak from now</h2>
 <section class="bg-surface-container-lowest rounded-xl border-2 border-surface-variant border-b-4 p-3 flex flex-col gap-3">
 <div class="relative w-full aspect-square rounded-lg overflow-hidden bg-surface-container select-none touch-none" data-stage="">
 <video class="hidden w-full h-full object-cover -scale-x-100" data-video="" muted="" playsinline=""></video>

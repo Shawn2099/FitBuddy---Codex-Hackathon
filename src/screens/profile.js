@@ -41,6 +41,7 @@ function drawProfile(app) {
     line: bars.map((b) => `${b.x},${b.y}`).join(" "),
     dots: bars,
     week: bars,
+    noReps: !weekReps,
     earnedCount: earned.size,
     badgeCount: BADGES.length,
     badges: BADGES.map((b) => ({ ...b, earned: earned.has(b.id), icon: earned.has(b.id) ? b.icon : "lock" })),

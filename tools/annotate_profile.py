@@ -15,6 +15,9 @@ def run():
     # stat pills like topBar
     pills = header.select_one("div.hidden")
     pills["class"] = [c for c in pills["class"] if c not in ("hidden", "sm:flex")] + ["flex"]
+    # Keep the pill on one line at 360px: tighter gaps and padding, no wrapping.
+    pills["class"] = [{"gap-2": "gap-1.5", "text-sm": "text-[13px]", "px-3": "px-2.5"}.get(c, c) for c in pills["class"]] + ["whitespace-nowrap"]
+    pills.parent["class"] = [("gap-2" if c == "gap-3" else c) for c in pills.parent["class"]]
     for sp, v in zip(pills.find_all("span"), ("{{streak}}🔥", "{{xp}}💎", "{{hearts}}❤️")):
         settext(sp, v)
     btn = header.find("button")
@@ -71,6 +74,9 @@ def run():
     bar.attrs.pop("data-sel", None)
     col["data-sel"] = "{{today}}"
     each(col, "week")
+    # Empty week hint, shown only when there are no reps yet.
+    chart = svg.find_parent("section")
+    chart.append(frag('<!--if:noReps--><p class="text-sm font-semibold text-on-surface-variant text-center mt-3">No reps yet. One desk snack and your first bar grows, eda!</p><!--/if:noReps-->'))
 
     # badges
     settext(T(s, "3 of 4 earned"), "{{earnedCount}} of {{badgeCount}} earned")

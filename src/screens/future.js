@@ -16,7 +16,7 @@ const chipClass = (on) =>
     on ? "bg-primary-container border-primary text-on-primary" : "bg-surface-container-lowest border-outline-variant text-on-surface-variant"
   }`;
 
-export async function render(app) {
+export function render(app) {
   view(app, tpl, { tabbar: tabBar("day") });
   const q = (s) => $(s, app);
   let alive = true;
@@ -26,15 +26,6 @@ export async function render(app) {
   let selfie = store.get().profile?.photo ?? null;
   let result = null; // data URL of the latest future image
   let tipTimer = null;
-
-  const cached = await cacheGet("last");
-  if (cached?.image) {
-    result = cached.image;
-    selfie = cached.selfie ?? selfie;
-    if (isScene(cached.scene)) scene = cached.scene;
-  }
-  if (!alive) return;
-  if (selfie) selfie = await flattenSelfie(selfie).catch(() => selfie);
 
   const show = (sel, on) => q(sel).classList.toggle("hidden", !on);
   const showError = (msg) => {
@@ -176,6 +167,19 @@ export async function render(app) {
   q("[data-share]").onclick = share;
   for (const b of app.querySelectorAll("[data-close]")) b.onclick = () => (location.hash = "#/day");
   paint();
+
+  // Load the saved picture in the background so the screen shows instantly and cleanup is registered at once.
+  (async () => {
+    const cached = await cacheGet("last");
+    if (!alive || stream || busy) return;
+    if (cached?.image) {
+      result = cached.image;
+      selfie = cached.selfie ?? selfie;
+      if (isScene(cached.scene)) scene = cached.scene;
+    }
+    if (selfie) selfie = await flattenSelfie(selfie).catch(() => selfie);
+    if (alive && !stream && !busy) paint();
+  })();
 
   return () => {
     alive = false;

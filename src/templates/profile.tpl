@@ -4,8 +4,8 @@
 <span class="material-symbols-outlined text-primary dark:text-inverse-primary text-2xl" data-icon="fitness_center">fitness_center</span>
 <span class="text-xl font-black font-headline text-primary dark:text-inverse-primary tracking-tight">FitBuddy</span>
 </div>
-<div class="flex items-center gap-3">
-<div class="items-center gap-2 text-sm font-bold text-on-surface bg-surface-container-low px-3 py-1.5 rounded-full flex">
+<div class="flex items-center gap-2">
+<div class="items-center gap-1.5 text-[13px] whitespace-nowrap font-bold text-on-surface bg-surface-container-low px-2.5 py-1.5 rounded-full flex">
 <span>{{streak}}🔥</span>
 <span>{{xp}}💎</span>
 <span>{{hearts}}❤️</span>
@@ -89,6 +89,7 @@
 </div><!--/each:week-->
 </div>
 </div>
+<!--if:noReps--><p class="text-sm font-semibold text-on-surface-variant text-center mt-3">No reps yet. One desk snack and your first bar grows, eda!</p><!--/if:noReps-->
 </section>
 <section class="space-y-3">
 <div class="flex items-center justify-between px-1">

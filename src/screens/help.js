@@ -2,6 +2,7 @@
 import { $ } from "../ui/html.js";
 import { view } from "../ui/tpl.js";
 import { isDemo, loadDemo, resetEverything } from "../demo.js";
+import { startTour } from "../ui/tour.js";
 import tpl from "../templates/help.tpl?raw";
 
 const COPY = {
@@ -46,6 +47,16 @@ export function render(app, params) {
   $("[data-back]", app).onclick = () => (location.hash = "#/today");
   // Try again: go back to the screen that asked for the camera (setup or workout).
   $("[data-retry]", app).onclick = () => (history.length > 1 ? history.back() : (location.hash = "#/setup"));
+  // Tour lives on Today: go there, wait for the screen to draw, then start it.
+  $("[data-tour]", app).onclick = () => {
+    location.hash = "#/today";
+    const t0 = Date.now();
+    const tryStart = () => {
+      if (document.querySelector("[data-buddy]") || Date.now() - t0 > 4000) startTour();
+      else setTimeout(tryStart, 100);
+    };
+    setTimeout(tryStart, 150);
+  };
   const chip = $("[data-demo-chip]", app);
   chip.classList.toggle("hidden", !isDemo());
   $("[data-demo-load]", app).onclick = () => {

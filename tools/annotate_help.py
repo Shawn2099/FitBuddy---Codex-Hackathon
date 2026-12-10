@@ -3,6 +3,12 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from stitch_lib import *  # noqa: E402,F403
 
 
+TOUR_BTN = """<button class="w-full h-12 rounded-2xl bg-surface-container-lowest text-on-surface font-headline font-extrabold text-base border-2 border-surface-variant border-b-4 border-b-outline-variant active:translate-y-0.5 active:border-b-2 transition-all duration-150 flex items-center justify-center gap-2" data-tour="" type="button">
+<span class="material-symbols-outlined text-xl">tour</span>
+<span>Show the tour again</span>
+</button>
+"""
+
 DEMO_BLOCK = """<div class="w-full mt-2 pt-4 border-t-2 border-surface-variant flex flex-col gap-3">
 <div class="flex items-center justify-between">
 <span class="font-label font-bold text-xs tracking-wide text-on-surface-variant">DEMO TOOLS</span>
@@ -41,5 +47,6 @@ def run():
     skip = T(s, "Use without camera (tap to count)")
     skip.decompose()
     # Demo mode controls, under the retry button.
+    retry.parent.append(frag(TOUR_BTN))
     retry.parent.append(frag(DEMO_BLOCK))
     save(root, "help")

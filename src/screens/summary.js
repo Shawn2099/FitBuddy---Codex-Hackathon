@@ -27,7 +27,7 @@ export function render(app) {
     photo: buddyPhoto(),
     xpGain: r.xpGain,
     reps: r.reps,
-    formScore: r.formScore,
+    formScore: r.reps ? `${r.formScore}%` : "–",
     streak: s.streak,
     week: weekDots(s),
     badges,

@@ -20,6 +20,7 @@ export function insightFor(day, hourNow = new Date().getHours()) {
   if (day.deskBreaks === 0 && day.sitMinutes >= 60) return "Tomorrow: one desk snack before lunch. Just 1 minute!";
   if (day.deskBreaks >= 3) return "Spine saved today! Same rhythm tomorrow, eda.";
   if (day.reps >= 50) return "Big rep day! Maybe a stretchy, easy day tomorrow.";
+  if (!day.reps && !day.sessions && !day.deskBreaks && !water) return "Fresh day, eda. Start with one glass of water.";
   return "Solid day. Keep the streak glowing!";
 }
 
@@ -101,8 +102,8 @@ function wireVerdict(app, { score, stats }, cached, streak) {
     q("[data-v-headline]").textContent = verdict?.headline ?? "Buddy is thinking...";
     q("[data-v-roast]").textContent = verdict?.roast ?? "";
     const task = q("[data-v-task]");
-    task.textContent = verdict ? `Tomorrow: ${verdict.tomorrow_task}` : "";
-    task.classList.toggle("hidden", !verdict);
+    task.textContent = verdict?.tomorrow_task ? `Tomorrow: ${verdict.tomorrow_task}` : "";
+    task.classList.toggle("hidden", !verdict?.tomorrow_task);
     if (proofImage) {
       q("[data-v-img]").src = proofImage;
       q("[data-v-card]").classList.remove("hidden");

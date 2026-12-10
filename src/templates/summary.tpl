@@ -40,7 +40,7 @@
 </div>
 <div class="bg-surface-container-lowest rounded-2xl border-2 border-outline-variant border-b-4 p-3 flex flex-col items-center text-center gap-1">
 <span class="material-symbols-outlined text-2xl text-primary" style="font-variation-settings: 'FILL' 1;">check_circle</span>
-<span class="font-headline font-extrabold text-base text-on-surface leading-tight">{{formScore}}%</span>
+<span class="font-headline font-extrabold text-base text-on-surface leading-tight">{{formScore}}</span>
 <span class="font-label font-bold text-xs text-on-surface-variant">Form clean</span>
 </div>
 </div>
