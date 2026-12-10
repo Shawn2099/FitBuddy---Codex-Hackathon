@@ -16,7 +16,11 @@ Or double-click **FitBuddy** on the Desktop (runs `./start.sh`): it starts the s
 
 Without a key, the coach speaks local Manglish lines with the browser's speech synthesis.
 
-## Open it on the phone (home mode)
+## Open it on the phone or any device on your Wi-Fi
+
+The server also listens on `https://<laptop-ip>:3443` with a self-signed certificate made on first start (`.cert/`, not committed). The terminal prints the link and a QR code. On each device, accept the one-time "not private" warning (Advanced → Proceed); the camera then works. If a device can't connect, allow the port on the laptop firewall: `sudo ufw allow 3443/tcp`. `HTTPS_PORT=0` turns this off.
+
+## Or from anywhere (tunnel)
 
 The camera needs HTTPS on a phone, so expose the laptop with a Cloudflare quick tunnel:
 

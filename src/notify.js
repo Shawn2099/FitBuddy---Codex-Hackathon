@@ -6,6 +6,9 @@ import { toast } from "./ui/shell.js";
 
 export async function registerServiceWorker() {
   if (!("serviceWorker" in navigator)) return;
+  // On the local-network address (https://<laptop-ip>:3443) the certificate is self-signed and Chrome
+  // refuses service workers there; the app works without one (no offline cache, nudges show as toasts).
+  if (/^\d+\.\d+\.\d+\.\d+$/.test(location.hostname) && location.hostname !== "127.0.0.1") return;
   try {
     await navigator.serviceWorker.register("/sw.js");
   } catch (err) {

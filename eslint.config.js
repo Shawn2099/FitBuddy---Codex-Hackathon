@@ -9,7 +9,7 @@ export default [
     languageOptions: { globals: { ...globals.browser, ...globals.serviceworker } },
   },
   {
-    files: ["server.js", "tools/**/*.mjs", "eslint.config.js", "vite.config.js"],
+    files: ["server.js", "lan.js", "tools/**/*.mjs", "eslint.config.js", "vite.config.js"],
     languageOptions: { globals: globals.node },
   },
   {

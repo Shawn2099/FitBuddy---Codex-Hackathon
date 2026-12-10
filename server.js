@@ -2,11 +2,15 @@
 // GPT-Live WebRTC flow per https://developers.openai.com/api/docs/guides/voice-webrtc (API key never leaves the server).
 import fs from "node:fs";
 import express from "express";
+import https from "node:https";
 import ViteExpress from "vite-express";
+import qrcode from "qrcode-terminal";
+import { lanAddresses, lanCert } from "./lan.js";
 
 if (fs.existsSync(".env")) process.loadEnvFile(".env");
 
 const PORT = Number(process.env.PORT ?? 3000);
+const HTTPS_PORT = Number(process.env.HTTPS_PORT ?? 3443); // 0 turns local-network HTTPS off
 const MODEL = process.env.OPENAI_LIVE_MODEL ?? "gpt-live-1.1";
 const VOICE = process.env.OPENAI_LIVE_VOICE ?? "beacon";
 
@@ -83,8 +87,21 @@ app.post("/api/session", async (req, res) => {
 
 if (process.env.NODE_ENV !== "test") {
   ViteExpress.listen(app, PORT, () => {
-    console.log(`FitBuddy on http://localhost:${PORT}`);
+    console.log(`FitBuddy on this laptop: http://localhost:${PORT}`);
   });
+  if (HTTPS_PORT) {
+    try {
+      https.createServer(lanCert(), app).listen(HTTPS_PORT, "0.0.0.0", () => {
+        const urls = lanAddresses().map((ip) => `https://${ip}:${HTTPS_PORT}`);
+        if (!urls.length) return console.log("No Wi-Fi/LAN address found: connect to a network to use FitBuddy on your phone.");
+        console.log(`\nOn your phone or any device on this Wi-Fi:\n  ${urls.join("\n  ")}`);
+        console.log('(First visit shows "not private": tap Advanced -> Proceed. The camera needs this HTTPS link.)\n');
+        qrcode.generate(urls[0], { small: true });
+      });
+    } catch (err) {
+      console.warn("Local-network HTTPS is off:", err.message);
+    }
+  }
 }
 
 export { app };

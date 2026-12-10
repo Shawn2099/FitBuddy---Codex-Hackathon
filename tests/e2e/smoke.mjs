@@ -8,7 +8,7 @@ const browser = await chromium.launch({
   channel: "chrome",
   args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
 });
-const ctx = await browser.newContext({ viewport: { width: 412, height: 900 }, permissions: ["camera", "microphone"] });
+const ctx = await browser.newContext({ viewport: { width: 412, height: 900 }, permissions: ["camera", "microphone"], ignoreHTTPSErrors: true });
 const page = await ctx.newPage();
 const errors = [];
 page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));

@@ -39,8 +39,10 @@ fi
 
 [ -d node_modules ] || npm install
 
+echo "Building FitBuddy..."
+npm run build --silent >/dev/null || { echo "Build failed."; read -rp "Press Enter to close"; exit 1; }
 echo "Starting FitBuddy at $URL ..."
-echo "Phone (home mode): run  cloudflared tunnel --url $URL  and open the https link it prints."
+echo "Phone / other devices: use the https link + QR code printed below (same Wi-Fi)."
 echo "Close this window or press Ctrl+C to stop."
 # Open the browser once the server answers.
 (
@@ -49,4 +51,4 @@ echo "Close this window or press Ctrl+C to stop."
     sleep 1
   done
 ) &
-PORT="$PORT" npm run dev
+PORT="$PORT" NODE_ENV=production node server.js
