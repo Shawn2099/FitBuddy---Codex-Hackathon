@@ -15,6 +15,8 @@ import { EXERCISES, formIssue } from "../reps/exercises.js";
 import { sfx, vibrate } from "../audio/sfx.js";
 import { coach } from "../coach/coach.js";
 import { sittingState } from "../desk/sitting.js";
+import * as bus from "../bus.js";
+import { createJuice } from "../fx/juice.js";
 
 const BAD_FRAMES_FOR_CUE = 3; // cue only after a few bad frames in a row (PRD: smoothing)
 const STALL_MS = 9000;
@@ -53,6 +55,15 @@ export function render(app) {
   const canvas = $("[data-canvas]", app);
   const ctx = canvas.getContext("2d");
   const buddyWrap = $("[data-buddy-head]", app);
+  const fx = createJuice({
+    container: canvas.parentElement,
+    video,
+    xpEl: $("[data-xp]", app),
+    boxEl: $("[data-counter-box]", app),
+    counterEl: $("[data-counter]", app) ?? $("[data-count]", app),
+  });
+  // Dev only: #/workout?juice=demo fakes a rep every 1.2 s so the effects can be seen without a person on camera.
+  const demo = /[?&]juice=demo/.test(location.hash);
 
   function say(text) {
     $("[data-buddy-say]", app).textContent = text;
@@ -68,7 +79,8 @@ export function render(app) {
 
   function drawList() {
     const xp = results.reduce((sum, r) => sum + r.reps * 5, 0);
-    $("[data-xp]", app).textContent = isDesk ? `XP +${xp}` : `+${xp} XP`;
+    const shown = xp + fx.bonusXp; // combo bonus is display only; stored XP math is unchanged
+    $("[data-xp]", app).textContent = isDesk ? `XP +${shown}` : `+${shown} XP`;
     const list = $("[data-list]", app);
     if (!list) return;
     list.innerHTML = renderTpl(rowTpl, {
@@ -114,6 +126,7 @@ export function render(app) {
     repHadIssue = false;
     peak = null;
     lastProgressAt = performance.now();
+    fx.setExercise(ex.id);
     drawList();
     updateCounter();
     setTip(EXERCISES[ex.id].cue, engine.state === "CALIBRATING" ? "Hold still a second so I can measure you" : "");
@@ -124,17 +137,15 @@ export function render(app) {
   function onRep(count) {
     const r = results[idx];
     r.reps = count;
-    if (!repHadIssue) r.clean++;
+    const clean = !repHadIssue;
+    if (clean) r.clean++;
     repHadIssue = false;
     lastProgressAt = performance.now();
     pulseUntil = performance.now() + 350;
     sfx.rep();
     vibrate(30);
     bounce(buddyWrap, 1);
-    const box = $("[data-counter-box]", app);
-    box.classList.remove("rep-pulse");
-    void box.offsetWidth;
-    box.classList.add("rep-pulse");
+    fx.rep({ count, target: r.target, clean, label: plan.exercises[idx].label });
     updateCounter();
     drawList();
     const praise = ["Kidu!", "Poli!", "Adipoli!", "Super, eda!", "Nice!"][count % 5];
@@ -142,6 +153,7 @@ export function render(app) {
     coach.rep({ count, target: r.target, label: plan.exercises[idx].label, tip: null });
     if (count >= r.target && !advancing) {
       advancing = true;
+      fx.exerciseDone({ label: plan.exercises[idx].label, perfect: r.clean === r.target });
       setTimeout(() => {
         advancing = false;
         next();
@@ -164,6 +176,7 @@ export function render(app) {
     const before = store.get();
     const r = store.completeSession(session);
     store.runtime.lastResult = { ...r, session, before, plan };
+    bus.post({ type: "done", reps: r.reps, xp: r.xpGain });
     coach.done(`${r.reps} reps, ${r.formScore}% clean`);
     location.hash = "#/summary";
   }
@@ -176,6 +189,7 @@ export function render(app) {
     const showIssue = badStreak >= BAD_FRAMES_FOR_CUE ? issue : null;
     if (showIssue && cueUntil < now) {
       repHadIssue = true;
+      fx.issue();
       cueUntil = now + 2500;
       setTip(showIssue.cue, "Small fix, you're doing great");
       vibrate([20, 40, 20]);
@@ -234,6 +248,23 @@ export function render(app) {
     micUi(coach.mode !== "off");
   };
 
+  let demoTimer = 0;
+  if (demo) {
+    let n = 0;
+    overlay(null);
+    startExercise();
+    demoTimer = setInterval(() => {
+      if (finished || advancing) return;
+      const r = results[idx];
+      n++;
+      if (n % 9 === 0) {
+        repHadIssue = true;
+        fx.issue();
+      }
+      onRep(Math.min(r.target, r.reps + 1));
+    }, 1200);
+  }
+
   (async () => {
     try {
       stream = store.runtime.stream?.active ? store.runtime.stream : await openCamera(video, "user");
@@ -243,6 +274,7 @@ export function render(app) {
       location.hash = `#/help?kind=${err.kind ?? "unknown"}`;
       return;
     }
+    if (demo) return; // demo: fake reps only, skip the (heavy) pose model
     overlay("Loading your coach…");
     const [pose] = await Promise.all([
       getPoseEstimator(),
@@ -256,6 +288,7 @@ export function render(app) {
         canvas.width = video.videoWidth;
         canvas.height = video.videoHeight;
         const lms = pose.detect(video, now);
+        fx.setLandmarks(lms);
         const events = engine.step({ t: now, landmarks: lms });
         for (const ev of events) {
           if (ev.type === "rep") onRep(ev.count);
@@ -279,6 +312,8 @@ export function render(app) {
     sittingState.inWorkout = false;
     cancelAnimationFrame(raf);
     clearInterval(timer);
+    clearInterval(demoTimer);
+    fx.dispose();
     stopCamera(stream);
     store.runtime.stream = null;
     coach.stop();
