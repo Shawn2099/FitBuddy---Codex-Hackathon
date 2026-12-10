@@ -28,6 +28,8 @@ const RING_TINT = {
 const SIT_LIMIT = 50;
 
 const root = document.getElementById("pet");
+// Load the icon font up front so the quick-log ring shows its icons the first time it opens.
+document.fonts?.load('24px "Material Symbols Outlined"', "water_drop local_cafe cookie nutrition restaurant directions_walk").catch(() => {});
 let ringOpen = false;
 let sayTimer = 0;
 let ringTimer = 0;
@@ -65,11 +67,17 @@ function reshape() {
   if (!desk) return;
   requestAnimationFrame(() => {
     const pad = 10;
-    const rects = $$("[data-pet-buddy], [data-pet-pill], [data-pet-say], [data-pet-item]", root).map((el) => {
+    const rects = $$("[data-pet-buddy], [data-pet-pill], [data-pet-say]", root).map((el) => {
       const r = el.getBoundingClientRect();
       return { x: r.left - pad, y: r.top - pad, width: r.width + pad * 2, height: r.height + pad * 2 };
     });
-    desk.setShape(rects);
+    // Ring bubbles spring out with a transform animation: measure their final layout box
+    // (offset*, which ignores transforms), not where they are mid-animation, or the window
+    // shape would clip them until the next reshape.
+    for (const el of $$("[data-pet-item]", root)) {
+      rects.push({ x: el.offsetLeft - pad, y: el.offsetTop - pad, width: el.offsetWidth + pad * 2, height: el.offsetHeight + pad * 2 });
+    }
+    desk.setShape(rects.map((r) => ({ x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) })));
   });
 }
 
