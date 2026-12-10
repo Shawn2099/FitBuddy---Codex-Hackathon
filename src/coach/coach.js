@@ -22,6 +22,12 @@ class Coach {
     this.audio = null;
     this.onStatus = () => {};
     this.lastSpoken = 0;
+    this.tools = {}; // name -> (args) => result; run in the browser when the buddy asks for an app action
+    this.onTranscript = () => {};
+    this.onEvent = () => {};
+    this.pending = 0;
+    this.analyser = null;
+    this.callMode = "workout";
   }
 
   get enabled() {
@@ -29,8 +35,12 @@ class Coach {
   }
 
   /** Call from a user gesture (button tap) so mic and audio are allowed. */
-  async start({ name, onStatus } = {}) {
+  async start({ name, onStatus, mode = "workout", context = "", tools = {}, onTranscript, onEvent } = {}) {
     this.onStatus = onStatus ?? (() => {});
+    this.callMode = mode;
+    this.tools = tools;
+    this.onTranscript = onTranscript ?? (() => {});
+    this.onEvent = onEvent ?? (() => {});
     if (!this.enabled) {
       this.mode = "off";
       return this.mode;
@@ -41,7 +51,7 @@ class Coach {
       .catch(() => false);
     if (voiceAvailable) {
       try {
-        await this.connectLive(name);
+        await this.connectLive(name, { mode, context });
         this.mode = "live";
         this.onStatus("live");
         return this.mode;
@@ -55,14 +65,16 @@ class Coach {
     return this.mode;
   }
 
-  async connectLive(name) {
+  async connectLive(name, { mode = "workout", context = "" } = {}) {
     const peer = new RTCPeerConnection();
     this.peer = peer;
     this.audio = new Audio();
     this.audio.autoplay = true;
     peer.addEventListener("track", (e) => {
-      this.audio.srcObject = new MediaStream([e.track]);
+      const stream = new MediaStream([e.track]);
+      this.audio.srcObject = stream;
       this.audio.play().catch(() => {});
+      this.watchLevel(stream);
     });
     this.mic = await navigator.mediaDevices.getUserMedia({ audio: true });
     for (const track of this.mic.getAudioTracks()) peer.addTrack(track, this.mic);
@@ -72,6 +84,7 @@ class Coach {
       this.events = peer.createDataChannel("oai-events");
       this.events.addEventListener("message", ({ data }) => {
         const ev = JSON.parse(data);
+        this.handleEvent(ev);
         if (ev.type === "session.started") {
           clearTimeout(timer);
           this.ready = true;
@@ -94,12 +107,85 @@ class Coach {
         sdp: peer.localDescription.sdp,
         name,
         language: store.get().settings?.language ?? "manglish",
+        mode,
+        context,
       }),
     });
     if (!res.ok) throw new Error(`session ${res.status}`);
     const result = await res.json();
     await peer.setRemoteDescription({ type: "answer", sdp: result.transport.sdp });
     await started;
+  }
+
+  /** Transcripts and function calls from the data channel. Function-call flow adapted from openai/openai-realtime-agents (MIT). */
+  handleEvent(ev) {
+    this.onEvent(ev);
+    if (ev.type === "session.input_transcript.delta") this.onTranscript("user", ev.delta ?? "");
+    else if (ev.type === "session.output_transcript.delta") this.onTranscript("buddy", ev.delta ?? "");
+    else if (ev.type === "response.event" && ev.event?.type === "response.output_item.done" && ev.event.item?.type === "function_call") {
+      this.runTool(ev.event.item);
+    }
+  }
+
+  async runTool(item) {
+    this.pending++;
+    let out;
+    try {
+      const fn = this.tools[item.name];
+      if (!fn) throw new Error(`unknown tool ${item.name}`);
+      out = { ok: true, ...(await fn(JSON.parse(item.arguments || "{}"))) };
+    } catch (err) {
+      out = { ok: false, error: String(err?.message ?? err) };
+    }
+    if (this.events?.readyState === "open") {
+      this.events.send(
+        JSON.stringify({
+          type: "response.item.create",
+          event_id: `out_${item.call_id}`,
+          item: { type: "function_call_output", call_id: item.call_id, output: JSON.stringify(out) },
+        }),
+      );
+    }
+    // One continue per batch of calls, once every result is in.
+    if (--this.pending === 0 && this.events?.readyState === "open") {
+      this.events.send(JSON.stringify({ type: "response.create", event_id: `cont_${Date.now()}` }));
+    }
+  }
+
+  /** Voice level 0..1 of the buddy's audio, for the pulsing avatar. */
+  watchLevel(stream) {
+    try {
+      const ctx = new AudioContext();
+      const src = ctx.createMediaStreamSource(stream);
+      this.analyser = ctx.createAnalyser();
+      this.analyser.fftSize = 256;
+      src.connect(this.analyser);
+      this.levelCtx = ctx;
+    } catch {
+      this.analyser = null;
+    }
+  }
+
+  level() {
+    if (!this.analyser) return 0;
+    const buf = new Uint8Array(this.analyser.frequencyBinCount);
+    this.analyser.getByteFrequencyData(buf);
+    let sum = 0;
+    for (const v of buf) sum += v;
+    return Math.min(1, sum / buf.length / 90);
+  }
+
+  /** Mute or unmute the microphone (the call's mute button). */
+  setMuted(muted) {
+    this.mic?.getAudioTracks().forEach((t) => (t.enabled = !muted));
+  }
+
+  /** End now, without the polite delay of stop(). */
+  hangUp() {
+    this.cleanupLive();
+    this.levelCtx?.close().catch(() => {});
+    this.analyser = this.levelCtx = null;
+    this.mode = "off";
   }
 
   sendCommentary(text) {
@@ -159,6 +245,8 @@ class Coach {
 
   cleanupLive() {
     this.ready = false;
+    this.levelCtx?.close().catch(() => {});
+    this.levelCtx = this.analyser = null;
     this.mic?.getTracks().forEach((t) => t.stop());
     this.events?.close();
     this.peer?.close();

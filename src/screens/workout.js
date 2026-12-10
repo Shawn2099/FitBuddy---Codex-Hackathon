@@ -181,6 +181,31 @@ export function render(app) {
     location.hash = "#/summary";
   }
 
+  // Things you can say to the buddy mid-workout; GPT-Live asks the browser to run these.
+  const voiceTools = {
+    reps_left() {
+      const r = results[idx];
+      const later = plan.exercises.slice(idx + 1).reduce((sum, e) => sum + e.target, 0);
+      return { exercise: plan.exercises[idx].label, left_in_exercise: Math.max(0, r.target - r.reps), left_in_workout: Math.max(0, r.target - r.reps) + later };
+    },
+    skip_exercise() {
+      const skipped = plan.exercises[idx].label;
+      advancing = false;
+      next();
+      return { skipped, now: finished ? "workout finished" : plan.exercises[idx].label };
+    },
+    log_item({ item }) {
+      if (!store.progress.LOG_ITEMS[item]) throw new Error(`unknown item ${item}`);
+      const r = store.logItem(item);
+      return { logged: item, reply: r.reply };
+    },
+    end_workout() {
+      setTimeout(() => $("[data-quit]", app).click(), 1500); // let the buddy say goodbye first
+      return { ending: true };
+    },
+  };
+  const coachOpts = () => ({ name: store.get().profile.name, mode: "workout", tools: voiceTools });
+
   function handleForm(lms, now) {
     const exId = plan.exercises[idx].id;
     let issue = null;
@@ -243,7 +268,7 @@ export function render(app) {
     const s = store.get();
     const on = coach.mode === "off";
     store.set({ ...s, settings: { ...s.settings, voice: on } });
-    if (on) await coach.start({ name: s.profile.name });
+    if (on) await coach.start(coachOpts());
     else coach.stop();
     micUi(coach.mode !== "off");
   };
@@ -278,7 +303,7 @@ export function render(app) {
     overlay("Loading your coach…");
     const [pose] = await Promise.all([
       getPoseEstimator(),
-      coach.start({ name: store.get().profile.name }).then((m) => micUi(m !== "off")),
+      coach.start(coachOpts()).then((m) => micUi(m !== "off")),
     ]);
     overlay(null);
     startExercise();

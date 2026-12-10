@@ -13,6 +13,7 @@ if (fs.existsSync(".env")) process.loadEnvFile(".env");
 const PORT = Number(process.env.PORT ?? 3000);
 const HTTPS_PORT = Number(process.env.HTTPS_PORT ?? 3443); // 0 turns local-network HTTPS off
 const MODEL = process.env.OPENAI_LIVE_MODEL ?? "gpt-live-1.1";
+const BACKEND_MODEL = process.env.OPENAI_LIVE_BACKEND ?? "gpt-5.6-terra";
 const VOICE = process.env.OPENAI_LIVE_VOICE ?? "beacon";
 
 const LANGUAGE_RULES = {
@@ -22,15 +23,83 @@ const LANGUAGE_RULES = {
   malayalam: "Speak simple Malayalam, with English words for exercise names.",
 };
 
-export function coachInstructions({ name, language }) {
+const LOG_ITEM_NAMES = ["water", "chai", "snack", "fruit", "meal", "walk"];
+
+// Function tools for the GPT-Live backend (Responses delegation). The browser runs them and returns the result.
+// Delegation + function_call_output flow per https://developers.openai.com/api/docs/guides/live-delegation (adapted from openai/openai-realtime-agents, MIT).
+const fn = (name, description, properties = {}, required = []) => ({
+  type: "function",
+  name,
+  description,
+  parameters: { type: "object", properties, required, additionalProperties: false },
+});
+const LOG_ITEM_TOOL = fn(
+  "log_item",
+  "Log something the user just had or did, in the FitBuddy app.",
+  { item: { type: "string", enum: LOG_ITEM_NAMES } },
+  ["item"],
+);
+export const TOOLS = {
+  workout: [
+    fn("reps_left", "How many reps are left in the current exercise and in the whole workout."),
+    fn("skip_exercise", "Skip the current exercise and move to the next one. Use when the user says skip, or is too tired or in pain for it."),
+    LOG_ITEM_TOOL,
+    fn("end_workout", "Finish the workout now and show the summary. Use when the user wants to stop."),
+  ],
+  call: [
+    fn(
+      "make_promise",
+      "Save ONE concrete commitment the user just made, with a deadline.",
+      {
+        text: { type: "string", description: "What they will do, e.g. '10 squats'" },
+        due: { type: "string", description: "Deadline as 24h clock time today, e.g. '20:00'" },
+      },
+      ["text", "due"],
+    ),
+    fn(
+      "mark_promise",
+      "Record whether an earlier promise was kept or broken, using its id from the context.",
+      { id: { type: "string" }, status: { type: "string", enum: ["kept", "broken"] } },
+      ["id", "status"],
+    ),
+    LOG_ITEM_TOOL,
+    fn(
+      "start_workout",
+      "Take the user to start a workout right after the call. Only when they agree to do one now.",
+      { mode: { type: "string", enum: ["desk", "home"] } },
+      ["mode"],
+    ),
+  ],
+};
+
+const TOOL_RULES =
+  "Delegate to the backend ONLY when the user asks for an app action (the tools). For chat, encouragement and answers, speak directly without delegating. After a tool runs, confirm in a few words.";
+
+export function coachInstructions({ name, language, mode = "workout", context = "" }) {
   const lang = LANGUAGE_RULES[language] ?? LANGUAGE_RULES.manglish;
+  const who = name || "the user";
+  if (mode === "call") {
+    return [
+      `You are FitBuddy, ${who}'s cheeky, warm fitness buddy from Kochi, on a short evening check-in phone call. You hold them accountable: honest but kind, never guilt or shame.`,
+      lang,
+      "Speak in short phone-call turns: 1 to 2 sentences, then wait. One question at a time.",
+      "Facts about them (trust these, do not invent others):",
+      context || "No history yet.",
+      "Call plan: 1) Greet them and ask how the day went. 2) If an open promise is listed, ask about it first; use mark_promise when they say kept or broken. 3) Gently call out what was skipped or missing today (no workout, little water, long sitting) using the facts. 4) Do not accept vague excuses like 'busy' or 'tired' with a nod: ask what small version they can still do, e.g. 10 squats. 5) End by getting ONE concrete commitment with a deadline, like '10 squats before 8 pm', then call make_promise. 6) Say a warm goodbye in a few words and stop talking.",
+      "If they want to start now, call start_workout. If they mention water, chai or a snack, call log_item.",
+      "If they mention pain (not normal effort), tell them to rest and see a professional if it continues. Never diagnose.",
+      TOOL_RULES,
+    ].join("\n");
+  }
   return [
-    `You are FitBuddy, a cheerful young fitness buddy from Kochi coaching ${name || "the user"} through a short workout.`,
+    `You are FitBuddy, a cheerful young fitness buddy from Kochi coaching ${who} through a short workout.`,
     lang,
     "Replies are spoken mid-exercise: at most 8 words, upbeat, never guilt or shame.",
-    "The app sends you rep updates as commentary such as 'rep 7 of 10 · shoulder shrugs · tip: shrug higher'. React briefly to each: praise, count, or pass on the tip.",
+    "The app sends you rep updates as commentary such as 'rep 7 of 10 · shoulder shrugs · tip: shoulder shrugs higher'. React briefly to each: praise, count, or pass on the tip.",
+    "The user may talk to you: 'how many left', 'skip this', 'log a water', 'I'm done'. Use the tools for those.",
     "If the user says they are tired, tell them to slow down and that fewer reps are fine.",
     "If the user mentions pain (not normal effort), tell them to stop and rest, and suggest seeing a professional if it continues. Never diagnose or give medical advice.",
+    TOOL_RULES,
   ].join("\n");
 }
 
@@ -49,7 +118,8 @@ app.post("/api/session", async (req, res) => {
     res.status(403).json({ error: "Unexpected request origin" });
     return;
   }
-  const { sdp, name, language } = req.body ?? {};
+  const { sdp, name, language, mode: rawMode, context } = req.body ?? {};
+  const mode = rawMode === "call" ? "call" : "workout";
   if (typeof sdp !== "string" || !sdp.trim()) {
     res.status(400).json({ error: "An SDP offer is required" });
     return;
@@ -68,8 +138,35 @@ app.post("/api/session", async (req, res) => {
       body: JSON.stringify({
         session: {
           model: MODEL,
-          instructions: coachInstructions({ name: String(name ?? "").slice(0, 40), language }),
+          instructions: coachInstructions({
+            name: String(name ?? "").slice(0, 40),
+            language,
+            mode,
+            context: String(context ?? "").slice(0, 4000),
+          }),
           audio: { output: { voice: VOICE } },
+          delegation: {
+            type: "responses",
+            responses: {
+              model: BACKEND_MODEL,
+              instructions:
+                "You run FitBuddy app actions for a voice buddy. Call exactly the tool the user asked for, then reply with one short factual sentence of the result.",
+              tools: TOOLS[mode],
+              tool_choice: "auto",
+            },
+          },
+          // The call buddy speaks first, without waiting for the user.
+          ...(mode === "call"
+            ? {
+                input: [
+                  {
+                    type: "message",
+                    role: "developer",
+                    content: [{ type: "input_text", text: "The user just picked up. Greet them now in one short line, ask how the day went, then pause and listen." }],
+                  },
+                ],
+              }
+            : {}),
         },
         transport: { type: "webrtc", sdp },
       }),
