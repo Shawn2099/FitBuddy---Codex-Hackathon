@@ -9,6 +9,7 @@
 </header>
 
 <div class="flex flex-col gap-4" data-pick="">
+<a class="rounded-xl bg-secondary-container text-on-secondary-container border-b-4 border-secondary px-4 py-3 flex items-center gap-3 active:translate-y-0.5 active:border-b-0 transition-all duration-150" data-live-drill="" href="#/drill"><span class="material-symbols-outlined text-[32px]" style="font-variation-settings: 'FILL' 1;">sensors</span><span class="flex flex-col"><span class="font-label-lg text-label-lg">Live drill</span><span class="font-body-md text-body-md">Practise now, buddy coaches you live</span></span><span class="material-symbols-outlined ml-auto">chevron_right</span></a>
 <h2 class="font-headline-sm text-headline-sm text-on-surface text-center">Show me your game, machane</h2>
 <section class="flex flex-col gap-2">
 <h3 class="font-label-lg text-label-lg text-on-surface-variant uppercase tracking-wider">1. Pick your game</h3>
@@ -33,11 +34,17 @@
 </section>
 <p class="hidden font-body-md text-body-md text-error" data-error="" role="alert"></p>
 <button class="h-14 rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg border-b-4 border-primary flex items-center justify-center gap-2 active:translate-y-0.5 active:border-b-0 transition-all duration-150 disabled:opacity-50" data-analyse="" disabled="" type="button"><span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">sports</span><span data-analyse-label="">Pick a game first</span></button>
+<section class="hidden flex flex-col gap-2" data-progress-wrap="">
+<h3 class="font-label-lg text-label-lg text-on-surface-variant uppercase tracking-wider">Your progress</h3>
+<div class="flex flex-col gap-2" data-progress=""></div>
+</section>
 <section class="hidden flex flex-col gap-2" data-history-wrap="">
 <h3 class="font-label-lg text-label-lg text-on-surface-variant uppercase tracking-wider">Your last sessions</h3>
 <div class="flex flex-col gap-2" data-history=""></div>
 </section>
 </div>
+
+<div class="hidden flex flex-col gap-4" data-plan-today=""></div>
 
 <div class="hidden flex flex-col items-center gap-4 text-center py-8" data-busy="" aria-live="polite">
 <div data-buddy-slot=""></div>

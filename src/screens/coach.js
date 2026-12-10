@@ -6,6 +6,9 @@ import { tabBar, toast } from "../ui/shell.js";
 import tpl from "../templates/coach.tpl?raw";
 import { postAi } from "../ai/api.js";
 import { MAX_VIDEO_S, extractFrames, formatClock, loadVideo } from "../ai/video.js";
+import * as store from "../store.js";
+import { addSession, compareMetrics, loadSessions, metricsFromFrames, previousFor, previousPayload, progressByGame, saveSessions } from "../state/coachProgress.js";
+import { buildPlan, dayNumber, loadPlan, markDone, savePlan } from "../state/coachPlan.js";
 
 export const GAMES = [
   { id: "football", label: "Turf football", icon: "sports_soccer" },
@@ -75,6 +78,7 @@ export function resultHtml(r, frames = []) {
         ${fr ? `<div class="relative rounded-lg overflow-hidden border-2 border-surface-variant"><img alt="Frame at ${esc(formatClock(f.timestamp_s))}" class="w-full block max-h-64 object-cover" data-fix-img="" src="${esc(fr.image)}"/><span class="absolute left-2 bottom-2 px-2 py-0.5 rounded-full bg-on-surface/75 text-white font-label-md text-label-md">at ${esc(formatClock(f.timestamp_s))}</span></div>` : `<p class="font-label-md text-label-md text-on-surface-variant">at ${esc(formatClock(f.timestamp_s))}</p>`}
         <p><span class="font-label-lg text-label-lg text-on-surface-variant">We saw: </span>${esc(f.what_we_saw)}</p>
         <p class="bg-tertiary-fixed text-on-tertiary-fixed rounded-lg px-3 py-2"><b>Fix: </b>${esc(f.how_to_fix)}</p>
+        ${fr ? `<button class="${btnGhost}" data-ref-btn="${i}" type="button"><span class="material-symbols-outlined text-[20px]">compare</span><span data-ref-label="">Show me good form</span></button><div class="hidden" data-ref-box="${i}"></div>` : ""}
       </article>`;
     })
     .join("");
@@ -102,7 +106,39 @@ export function resultHtml(r, frames = []) {
     <button class="${btnGhost}" data-again="" type="button"><span class="material-symbols-outlined text-[20px]">replay</span>Analyse another video</button>`;
 }
 
-export async function render(app) {
+// ---- progress over time: "Since last time" card and the per-game list
+const VERDICT_STYLE = {
+  better: ["trending_up", "text-primary"],
+  worse: ["trending_down", "text-error"],
+  same: ["trending_flat", "text-on-surface-variant"],
+  changed: ["swap_horiz", "text-on-surface-variant"],
+};
+export function sinceHtml(rows, note) {
+  if (!rows.length && !note) return "";
+  return `<section class="rounded-xl border-2 border-primary-container border-b-4 bg-surface-container-lowest p-4 flex flex-col gap-2" data-since="">
+    <h3 class="font-label-lg text-label-lg text-primary uppercase tracking-wider">Since last time</h3>
+    ${rows.map((r) => `<div class="flex items-center gap-2" data-since-row=""><span class="material-symbols-outlined text-[22px] ${VERDICT_STYLE[r.verdict][1]}">${VERDICT_STYLE[r.verdict][0]}</span><span>${esc(r.text)}</span></div>`).join("")}
+    ${note ? `<p class="text-on-surface-variant" data-since-note="">${esc(note)}</p>` : ""}
+  </section>`;
+}
+
+export function planHtml(plan, todayKey) {
+  const now = dayNumber(plan, todayKey);
+  return `<section class="${card}" data-plan="">
+    <h3 class="font-label-lg text-label-lg text-on-surface-variant uppercase tracking-wider">Your 7-day plan · ${esc(plan.game)}</h3>
+    <ol class="flex flex-col gap-2">${plan.days
+      .map((d) => {
+        const rest = d.kind === "rest";
+        const mark = d.doneAt ? "check_circle" : rest ? "bedtime" : "radio_button_unchecked";
+        return `<li class="flex items-center gap-3 rounded-lg px-3 py-2 border-2 ${d.day === now ? "border-primary-container bg-primary-fixed/40" : "border-surface-variant"}" data-plan-day="${d.day}"><span class="material-symbols-outlined text-[22px] ${d.doneAt ? "text-primary" : "text-on-surface-variant"}" ${d.doneAt ? `style="font-variation-settings: 'FILL' 1;"` : ""}>${mark}</span><span class="flex-1 min-w-0"><b>Day ${d.day}${d.day === now ? " · today" : ""}</b><br/><span class="text-on-surface-variant">${rest ? "Rest day. Muscles grow today." : `${esc(d.name)} · ${esc(d.focus)}`}</span></span><span class="font-label-md text-label-md text-on-surface-variant shrink-0">${rest ? "rest" : `${d.minutes} min`}</span></li>`;
+      })
+      .join("")}</ol>
+  </section>`;
+}
+
+const DONE_XP = 15;
+
+export async function render(app, params = {}) {
   view(app, tpl, { tabbar: tabBar("buddy") });
   const q = (s) => $(s, app);
   let alive = true;
@@ -114,6 +150,8 @@ export async function render(app) {
   let drillTimer = null;
   let frames = [];
   let result = null;
+  let since = [];
+  const refCache = new Map();
 
   const show = (sel, on) => q(sel).classList.toggle("hidden", !on);
   const showError = (msg) => {
@@ -151,6 +189,21 @@ export async function render(app) {
       .map(
         (e) =>
           `<div class="${card}" data-history-item=""><div class="font-label-md text-label-md text-on-surface-variant">${esc(e.game)} · ${esc(new Date(e.at).toLocaleDateString(undefined, { day: "numeric", month: "short" }))}</div><p>${esc(e.summary)}</p><p class="font-label-lg text-label-lg text-primary">Drill: ${esc(e.drill?.name ?? "")}</p></div>`,
+      )
+      .join("");
+  }
+
+  function paintProgress() {
+    const g = progressByGame(loadSessions()).slice(0, 4);
+    show("[data-progress-wrap]", g.length > 0);
+    q("[data-progress]").innerHTML = g
+      .map(
+        (e) =>
+          `<div class="${card}" data-progress-item=""><div class="font-label-md text-label-md text-on-surface-variant uppercase">${esc(e.game)} · ${e.count} session${e.count === 1 ? "" : "s"}</div>${
+            e.rows.length
+              ? e.rows.map((r) => `<p>${esc(r.text)}</p>`).join("")
+              : `<p class="text-on-surface-variant">Film this game again to see your numbers move.</p>`
+          }</div>`,
       )
       .join("");
   }
@@ -233,8 +286,13 @@ export async function render(app) {
       }
       title.textContent = "Coach is thinking...";
       bar.style.width = "85%";
-      result = await postAi("coach", { game: gameName(), goal: q("[data-goal]").value.trim() || undefined, frames: frames.map(({ t, image, summary }) => ({ t, image, summary })) }, 100000);
+      const metrics = metricsFromFrames(frames);
+      const prev = previousFor(loadSessions(), gameName());
+      result = await postAi("coach", { game: gameName(), goal: q("[data-goal]").value.trim() || undefined, frames: frames.map(({ t, image, summary }) => ({ t, image, summary })), previous: previousPayload(prev) }, 100000);
       if (!alive) return;
+      since = prev ? compareMetrics(prev.metrics, metrics) : [];
+      saveSessions(addSession(loadSessions(), { at: Date.now(), game: result.game || gameName(), summary: result.summary, fixes: result.fixes.map((f) => ({ title: f.title, how_to_fix: f.how_to_fix })), metrics }));
+      refCache.clear();
       bar.style.width = "100%";
       showResult();
     } catch (err) {
@@ -248,10 +306,115 @@ export async function render(app) {
     }
   }
 
+  // "Show me good form": the user's frame edited with the fix applied, side by side with the original.
+  function refPair(box, fr, src) {
+    box.innerHTML = `<div class="grid grid-cols-2 gap-2" data-ref-pair=""><figure class="flex flex-col gap-1"><img alt="You" class="w-full rounded-lg border-2 border-surface-variant aspect-square object-cover" src="${esc(fr.image)}"/><figcaption class="text-center font-label-lg text-label-lg text-on-surface-variant">You</figcaption></figure><figure class="flex flex-col gap-1"><img alt="Better form" class="w-full rounded-lg border-2 border-primary-container aspect-square object-cover" data-ref-img="" src="${esc(src)}"/><figcaption class="text-center font-label-lg text-label-lg text-primary">Better</figcaption></figure></div><p class="font-label-md text-label-md text-on-surface-variant text-center mt-1">An AI picture of the fix, not you. Use it as a guide.</p>`;
+    box.classList.remove("hidden");
+  }
+  function wireReference(box) {
+    for (const btn of box.querySelectorAll("[data-ref-btn]")) {
+      const i = Number(btn.dataset.refBtn);
+      const f = result.fixes[i];
+      const fr = frames[f.frame_index];
+      const out = box.querySelector(`[data-ref-box="${i}"]`);
+      const label = btn.querySelector("[data-ref-label]");
+      btn.onclick = async () => {
+        if (refCache.has(i)) {
+          refPair(out, fr, refCache.get(i));
+          return;
+        }
+        btn.disabled = true;
+        label.textContent = "Drawing it... up to a minute";
+        try {
+          const r = await postAi("coach/reference", { image: fr.image, how_to_fix: f.how_to_fix }, 130000);
+          if (!alive) return;
+          refCache.set(i, r.image);
+          refPair(out, fr, r.image);
+          label.textContent = "Show again";
+        } catch (err) {
+          if (!alive) return;
+          label.textContent = "Show me good form";
+          toast(err.message, { iconName: "error" });
+        } finally {
+          btn.disabled = false;
+        }
+      };
+    }
+  }
+
+  // "Make my 7-day plan": deterministic, stored in localStorage, today's step shows up on Today.
+  function wirePlanMaker(box) {
+    const slot = document.createElement("div");
+    slot.dataset.planSlot = "";
+    slot.className = "flex flex-col gap-3";
+    slot.innerHTML = `<button class="${btnPrimary}" data-plan-make="" type="button"><span class="material-symbols-outlined text-[20px]">event_available</span>Make my 7-day plan</button>`;
+    box.querySelector("[data-again]").before(slot);
+    slot.querySelector("[data-plan-make]").onclick = () => {
+      const plan = buildPlan(result, store.progress.dayKey());
+      savePlan(plan);
+      slot.innerHTML = `${planHtml(plan, store.progress.dayKey())}<p class="font-label-md text-label-md text-on-surface-variant text-center">Today's drill will show up on your Today screen.</p>`;
+      toast("7-day plan ready", { iconName: "event_available" });
+    };
+  }
+
+  // #/coach?plan=today: today's drill from the saved plan, with a timer and a Done button.
+  function showPlanToday() {
+    show("[data-pick]", false);
+    const box = q("[data-plan-today]");
+    box.classList.remove("hidden");
+    const plan = loadPlan();
+    const key = store.progress.dayKey();
+    const n = plan ? dayNumber(plan, key) : 0;
+    const d = n ? plan.days[n - 1] : null;
+    if (!d || d.kind === "rest" || d.doneAt) {
+      const msg = !plan ? "No plan yet. Analyse a video and tap Make my 7-day plan." : !n ? "Your 7 days are over. Film a new clip to see how far you came." : d.kind === "rest" ? "Rest day today. Muscles grow when you rest." : "Today's drill is done. See you tomorrow, machane!";
+      box.innerHTML = `<section class="${card}"><p data-plan-msg="">${esc(msg)}</p><a class="${btnPrimary}" href="#/today">Back to Today</a></section>${plan ? planHtml(plan, key) : ""}`;
+      return;
+    }
+    box.innerHTML = `<section class="${card}" data-plan-drill="">
+      <div class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Day ${d.day} of 7 · ${esc(plan.game)}</div>
+      <h2 class="font-headline-sm text-headline-sm">${esc(d.name)}</h2>
+      <p class="bg-tertiary-fixed text-on-tertiary-fixed rounded-lg px-3 py-2"><b>Focus: </b>${esc(d.focus)}${d.tip && d.tip !== d.focus ? `. ${esc(d.tip)}` : ""}</p>
+      ${d.steps.length ? `<ol class="list-decimal pl-5 flex flex-col gap-1">${d.steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : ""}
+      <p class="font-label-lg text-label-lg text-primary">${d.minutes} min</p>
+      <p class="font-headline-sm text-headline-sm text-center text-primary" data-plan-timer="">${formatClock(d.minutes * 60)}</p>
+      <div class="grid grid-cols-2 gap-3">
+        <button class="${btnGhost}" data-plan-start="" type="button"><span class="material-symbols-outlined text-[20px]">timer</span><span data-plan-start-label="">Start timer</span></button>
+        <button class="${btnPrimary}" data-plan-done="" type="button"><span class="material-symbols-outlined text-[20px]">check</span>Done</button>
+      </div>
+    </section>${planHtml(plan, key)}`;
+    const timerEl = box.querySelector("[data-plan-timer]");
+    box.querySelector("[data-plan-start]").onclick = () => {
+      clearInterval(drillTimer);
+      let left = d.minutes * 60;
+      const tick = () => {
+        timerEl.textContent = left > 0 ? formatClock(left) : "Time! Tap Done.";
+        if (left-- <= 0) clearInterval(drillTimer);
+      };
+      tick();
+      drillTimer = setInterval(tick, 1000);
+    };
+    box.querySelector("[data-plan-done]").onclick = () => {
+      clearInterval(drillTimer);
+      savePlan(markDone(plan, d.day));
+      store.update((st) => {
+        const day = st.days[key] ?? store.progress.emptyDay();
+        return { ...st, xp: st.xp + DONE_XP, days: { ...st.days, [key]: { ...day, xp: day.xp + DONE_XP, timeline: [...day.timeline, { t: Date.now(), kind: "session:coach", reps: 0 }] } } };
+      });
+      toast(`Drill done! +${DONE_XP} XP`, { iconName: "emoji_events" });
+      location.hash = "#/today";
+    };
+  }
+
   function showResult() {
     const box = q("[data-result]");
     box.innerHTML = resultHtml(result, frames);
     panels("result");
+    const sinceHtmlStr = sinceHtml(since, result.progress_note);
+    if (sinceHtmlStr) box.querySelector("[data-summary]").insertAdjacentHTML("afterend", sinceHtmlStr);
+    wireReference(box);
+    wirePlanMaker(box);
+    paintProgress();
     const save = box.querySelector("[data-save]");
     save.onclick = () => {
       saveHistory({ at: Date.now(), game: result.game, summary: result.summary, fixes: result.fixes.map((f) => f.title), drill: result.drill });
@@ -290,7 +453,9 @@ export async function render(app) {
   for (const b of app.querySelectorAll("[data-close]")) b.onclick = () => (history.length > 1 ? history.back() : (location.hash = "#/buddy"));
   paintChips();
   paintHistory();
+  paintProgress();
   sync();
+  if (params.plan === "today") showPlanToday();
 
   return () => {
     alive = false;

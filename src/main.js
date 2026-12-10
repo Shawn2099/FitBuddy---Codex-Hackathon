@@ -24,6 +24,7 @@ const routes = {
   future: () => import("./screens/future.js"),
   buddy: () => import("./screens/buddy.js"),
   coach: () => import("./screens/coach.js"),
+  drill: () => import("./screens/drill.js"),
 };
 
 let cleanup = null;

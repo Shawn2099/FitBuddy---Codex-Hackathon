@@ -2,6 +2,7 @@
 // The API key stays on the server. Responses API + strict JSON schema for structured output;
 // Images API (b64_json) for the proof poster.
 import express from "express";
+import { normalizeTone, personaLine } from "./persona.js";
 
 const router = express.Router();
 export default router;
@@ -113,11 +114,11 @@ export const MEAL_SCHEMA = obj({
 });
 
 const MEAL_RULES = [
-  "You are FitBuddy, a cheerful young fitness buddy from Kochi. Look at the photo of food or drink and estimate nutrition.",
+  "Look at the photo of food or drink and estimate nutrition.",
   "Kerala and Indian food is common: porotta, appam, puttu, idli, dosa, fish curry, beef fry, sadya, banana fry (pazham pori), chai, biriyani.",
   "List each visible item with a realistic portion and kcal and protein in grams. total_kcal and protein_g are the sums.",
   "kind: meal for plates, snack for fried or sweet bites, drink for chai/juice/coffee.",
-  "healthy_score 1 (heavy) to 5 (great). verdict: at most 20 words, kind playful Manglish (eda, machane, kidu, poli), may suggest a small activity, never shaming.",
+  "healthy_score 1 (heavy) to 5 (great). verdict: at most 20 words, in the buddy voice, may suggest a small activity, never shaming.",
   "If the photo shows no food, return an empty items list, zeros, kind snack, healthy_score 3 and a verdict asking for a food photo.",
 ].join("\n");
 
@@ -148,7 +149,7 @@ router.post("/meal", guard, async (req, res) => {
   try {
     const out = await structured({
       model: VISION_MODEL(),
-      instructions: MEAL_RULES,
+      instructions: `${personaLine(normalizeTone(req.body?.tone))}\n${MEAL_RULES}`,
       content: [
         { type: "input_text", text: "What am I eating?" },
         { type: "input_image", image_url: image, detail: "low" },
@@ -166,9 +167,9 @@ router.post("/meal", guard, async (req, res) => {
 export const VERDICT_SCHEMA = obj({ headline: str, roast: str, tomorrow_task: str });
 
 const VERDICT_RULES = [
-  "You are FitBuddy, a witty accountability buddy from Kochi. Write today's verdict from the stats given.",
+  "Write today's verdict from the stats given.",
   "The numeric score is already computed: do not change or restate it as a different number.",
-  "headline: at most 6 words. roast: at most 25 words, honest, playful Manglish (eda, machane, poli, kidu), mention one concrete stat or a broken promise, never body-shaming or guilt about weight.",
+  "headline: at most 6 words. roast: at most 25 words, honest, in the buddy voice, mention one concrete stat or a broken promise, never body-shaming or guilt about weight.",
   "tomorrow_task: one concrete, small, safe task for tomorrow, at most 14 words.",
 ].join("\n");
 
@@ -183,7 +184,7 @@ router.post("/verdict", guard, async (req, res) => {
   try {
     const out = await structured({
       model: TEXT_MODEL(),
-      instructions: VERDICT_RULES,
+      instructions: `${personaLine(normalizeTone(req.body?.tone))}\n${VERDICT_RULES}`,
       content: [{ type: "input_text", text: JSON.stringify({ score: Math.round(score), stats }) }],
       name: "daily_verdict",
       schema: VERDICT_SCHEMA,
@@ -292,16 +293,18 @@ export const COACH_SCHEMA = obj({
   fixes: { type: "array", items: obj({ title: str, what_we_saw: str, how_to_fix: str, timestamp_s: num, frame_index: { type: "integer" } }) },
   drill: obj({ name: str, steps: { type: "array", items: str }, reps_or_time: str }),
   safety_note: str,
+  progress_note: str,
 });
 
 const COACH_RULES = [
-  "You are FitBuddy, a kind, specific sports coach from Kochi. The player sent frames from a short video of themselves playing, each with a timestamp and joint angles measured on the phone (0 = unknown).",
+  "You are also a specific sports coach. The player sent frames from a short video of themselves playing, each with a timestamp and joint angles measured on the phone (0 = unknown).",
   "Ground every fix in what is visible in a frame or in the angle data, set frame_index to it. In the text never say 'frame N'; refer to the moment by time ('at 0:12') or by what is happening ('as you swing'). Never invent things you cannot see.",
   "Return exactly 3 fixes ordered by impact, at most 3 strengths, and one drill of at most 4 short steps. frame_index is the 0-based index of the frame that best shows the fix; timestamp_s is that frame's time.",
-  "summary: at most 25 words, warm Manglish-friendly (eda, machane, kidu, poli), never shaming. Plain words, no jargon.",
+  "summary: at most 25 words, in the buddy voice, never shaming. Plain words, no jargon.",
   "level_guess is your honest estimate from the footage. safety_note: one short sentence if there is an injury risk (warm-up, landing, overextension), otherwise an empty string.",
   "If the video does not show the game clearly (no person, wrong sport, too dark or far), still fill the schema: say so in summary and in the fixes, with how_to_fix telling them exactly what to film instead (angle, distance, light). Use frame_index 0.",
   "Safety: no medical diagnosis. Pain or injury means see a physio.",
+  "If a previous session is given, progress_note (at most 30 words, kind) says whether the old fixes improved, judged from the new frames and the measured numbers; name the fix that still needs work. If no previous session is given, progress_note is an empty string.",
 ].join("\n");
 
 export function cleanCoach(c, frameCount, times = []) {
@@ -330,6 +333,7 @@ export function cleanCoach(c, frameCount, times = []) {
       reps_or_time: clip(c.drill?.reps_or_time, 60),
     },
     safety_note: clip(c.safety_note, 240),
+    progress_note: clip(c.progress_note, 300),
   };
 }
 
@@ -346,7 +350,18 @@ export function checkCoachBody(b) {
     if (f.summary != null && (typeof f.summary !== "string" || f.summary.length > 600)) return "Bad frame summary.";
     total += f.image.length;
   }
-  return total > COACH_MAX_TOTAL_CHARS ? "Those frames are too big. Try a shorter clip." : null;
+  if (total > COACH_MAX_TOTAL_CHARS) return "Those frames are too big. Try a shorter clip.";
+  return b.previous == null ? null : checkPrevious(b.previous);
+}
+
+/** Optional summary of the last session of the same game. Small on purpose. */
+export function checkPrevious(p) {
+  const bad = "Bad previous session.";
+  if (typeof p !== "object" || Array.isArray(p) || typeof p.summary !== "string" || p.summary.length > 400) return bad;
+  if (!Array.isArray(p.fixes) || p.fixes.length > 3) return bad;
+  for (const f of p.fixes) if (typeof f?.title !== "string" || f.title.length > 100 || typeof f.how_to_fix !== "string" || f.how_to_fix.length > 400) return bad;
+  if (p.metrics != null && (typeof p.metrics !== "object" || Object.keys(p.metrics).length > 8 || Object.values(p.metrics).some((v) => v !== null && !Number.isFinite(v)))) return bad;
+  return null;
 }
 
 router.post("/coach", guard, async (req, res) => {
@@ -355,18 +370,80 @@ router.post("/coach", guard, async (req, res) => {
     res.status(400).json({ error: bad });
     return;
   }
-  const { game, goal, frames } = req.body;
+  const { game, goal, frames, previous } = req.body;
   try {
     const content = [
       { type: "input_text", text: `Game: ${game.trim()}\nPlayer wants to improve: ${goal?.trim() || "anything that helps most"}\n${frames.length} frames follow, in time order.` },
     ];
+    if (previous) content.push({ type: "input_text", text: `Previous session of this game (judge whether these fixes improved): ${JSON.stringify({ summary: previous.summary, fixes: previous.fixes, metrics_deg: previous.metrics ?? {} })}` });
     frames.forEach((f, i) => {
       content.push({ type: "input_text", text: `Frame ${i} at ${f.t.toFixed(1)}s. ${f.summary ?? "no pose data"}` });
       content.push({ type: "input_image", image_url: f.image, detail: "auto" });
     });
-    const out = await structured({ model: COACH_MODEL(), instructions: COACH_RULES, content, name: "game_coach", schema: COACH_SCHEMA, timeoutMs: COACH_TIMEOUT_MS });
+    const out = await structured({ model: COACH_MODEL(), instructions: `${personaLine(normalizeTone(req.body?.tone))}\n${COACH_RULES}`, content, name: "game_coach", schema: COACH_SCHEMA, timeoutMs: COACH_TIMEOUT_MS });
     res.json(cleanCoach(out, frames.length, frames.map((f) => f.t)));
   } catch (err) {
     fail(res, "coach your game", err);
+  }
+});
+
+// ---------------------------------------------------------------- pro comparison ("show me good form")
+// Edits the player's own frame so the same person shows the corrected form. Cached per (frame, fix).
+const REFERENCE_CACHE_MAX = 40;
+const referenceCache = new Map();
+
+export function referencePrompt(howToFix) {
+  return [
+    "Edit this photo of an amateur athlete mid-game.",
+    `Same person, same place, now with correct form: ${howToFix}`,
+    "Keep the identity, clothes, camera angle, lighting and background exactly the same; only the body position changes. Realistic photo, no text, no logos, no watermark.",
+  ].join(" ");
+}
+
+export function checkReferenceBody(b) {
+  const image = b?.image;
+  if (typeof image !== "string" || !/^data:image\/(jpeg|png|webp);base64,/.test(image) || image.length > MAX_IMAGE_CHARS) return "Send the frame as a JPEG, PNG or WebP data URL (under 4 MB).";
+  const fix = b.how_to_fix;
+  if (typeof fix !== "string" || fix.trim().length < 5 || fix.length > 400) return "Tell us how to fix it (5 to 400 characters).";
+  return null;
+}
+
+router.post("/coach/reference", guard, async (req, res) => {
+  const bad = checkReferenceBody(req.body);
+  if (bad) {
+    res.status(400).json({ error: bad });
+    return;
+  }
+  const { image } = req.body;
+  const howToFix = req.body.how_to_fix.trim();
+  const key = `${image.length}:${image.slice(-200)}|${howToFix}`;
+  if (referenceCache.has(key)) {
+    res.json({ image: referenceCache.get(key), cached: true });
+    return;
+  }
+  try {
+    const [, mime, b64] = image.match(/^data:(image\/[a-z]+);base64,(.*)$/s);
+    const form = new FormData();
+    form.append("model", IMAGE_MODEL());
+    form.append("prompt", referencePrompt(howToFix));
+    form.append("size", "1024x1024");
+    form.append("quality", "low");
+    form.append("image[]", new Blob([Buffer.from(b64, "base64")], { type: mime }), `frame.${mime.split("/")[1]}`);
+    const r = await fetch("https://api.openai.com/v1/images/edits", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
+      body: form,
+      signal: AbortSignal.timeout(FUTURE_TIMEOUT_MS),
+    });
+    const json = await r.json().catch(() => ({}));
+    if (!r.ok) throw Object.assign(new Error(json?.error?.message ?? `OpenAI ${r.status}`), { status: r.status });
+    const out = json.data?.[0]?.b64_json;
+    if (!out) throw new Error("no image returned");
+    const dataUrl = `data:image/png;base64,${out}`;
+    if (referenceCache.size >= REFERENCE_CACHE_MAX) referenceCache.delete(referenceCache.keys().next().value);
+    referenceCache.set(key, dataUrl);
+    res.json({ image: dataUrl });
+  } catch (err) {
+    fail(res, "show good form", err);
   }
 });

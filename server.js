@@ -12,6 +12,8 @@ import { partnerApi, partnerPage } from "./server/partner.js";
 import { announce, createMcpRouter, loadToken } from "./server/mcp.js";
 import memoryRouter from "./server/memory.js";
 import gate from "./server/gate.js";
+import { buildInstructions, normalizeTone } from "./server/persona.js";
+import { drillInstructions } from "./server/drill.js";
 import { createPushRouter, startScheduler } from "./server/push.js";
 
 if (fs.existsSync(".env")) process.loadEnvFile(".env");
@@ -20,14 +22,7 @@ const PORT = Number(process.env.PORT ?? 3000);
 const HTTPS_PORT = Number(process.env.HTTPS_PORT ?? 3443); // 0 turns local-network HTTPS off
 const MODEL = process.env.OPENAI_LIVE_MODEL ?? "gpt-live-1.1";
 const BACKEND_MODEL = process.env.OPENAI_LIVE_BACKEND ?? "gpt-5.6-terra";
-const VOICE = process.env.OPENAI_LIVE_VOICE ?? "beacon";
-
-const LANGUAGE_RULES = {
-  english: "Speak simple, friendly English.",
-  manglish:
-    "Speak Manglish: English sprinkled with Malayalam words like eda, mone, machane, poli, adipoli, kidu, chaya. Keep it light.",
-  malayalam: "Speak simple Malayalam, with English words for exercise names.",
-};
+const VOICE = process.env.OPENAI_VOICE ?? process.env.OPENAI_LIVE_VOICE ?? "beacon";
 
 const LOG_ITEM_NAMES = ["water", "chai", "snack", "fruit", "meal", "walk"];
 
@@ -46,6 +41,7 @@ const LOG_ITEM_TOOL = fn(
   ["item"],
 );
 export const TOOLS = {
+  drill: [fn("end_drill", "End the live drill now and show the summary. Use when the user says stop, or is in pain or too tired.")],
   workout: [
     fn("reps_left", "How many reps are left in the current exercise and in the whole workout."),
     fn("skip_exercise", "Skip the current exercise and move to the next one. Use when the user says skip, or is too tired or in pain for it."),
@@ -78,35 +74,9 @@ export const TOOLS = {
   ],
 };
 
-const TOOL_RULES =
-  "Delegate to the backend ONLY when the user asks for an app action (the tools). For chat, encouragement and answers, speak directly without delegating. After a tool runs, confirm in a few words.";
-
-export function coachInstructions({ name, language, mode = "workout", context = "" }) {
-  const lang = LANGUAGE_RULES[language] ?? LANGUAGE_RULES.manglish;
-  const who = name || "the user";
-  if (mode === "call") {
-    return [
-      `You are FitBuddy, ${who}'s cheeky, warm fitness buddy from Kochi, on a short evening check-in phone call. You hold them accountable: honest but kind, never guilt or shame.`,
-      lang,
-      "Speak in short phone-call turns: 1 to 2 sentences, then wait. One question at a time.",
-      "Facts about them (trust these, do not invent others):",
-      context || "No history yet.",
-      "Call plan: 1) Greet them and ask how the day went. 2) If an open promise is listed, ask about it first; use mark_promise when they say kept or broken. 3) Gently call out what was skipped or missing today (no workout, little water, long sitting) using the facts. 4) Do not accept vague excuses like 'busy' or 'tired' with a nod: ask what small version they can still do, e.g. 10 squats. 5) End by getting ONE concrete commitment with a deadline, like '10 squats before 8 pm', then call make_promise. 6) Say a warm goodbye in a few words and stop talking.",
-      "If they want to start now, call start_workout. If they mention water, chai or a snack, call log_item.",
-      "If they mention pain (not normal effort), tell them to rest and see a professional if it continues. Never diagnose.",
-      TOOL_RULES,
-    ].join("\n");
-  }
-  return [
-    `You are FitBuddy, a cheerful young fitness buddy from Kochi coaching ${who} through a short workout.`,
-    lang,
-    "Replies are spoken mid-exercise: at most 8 words, upbeat, never guilt or shame.",
-    "The app sends you rep updates as commentary such as 'rep 7 of 10 · shoulder shrugs · tip: shoulder shrugs higher'. React briefly to each: praise, count, or pass on the tip.",
-    "The user may talk to you: 'how many left', 'skip this', 'log a water', 'I'm done'. Use the tools for those.",
-    "If the user says they are tired, tell them to slow down and that fewer reps are fine.",
-    "If the user mentions pain (not normal effort), tell them to stop and rest, and suggest seeing a professional if it continues. Never diagnose or give medical advice.",
-    TOOL_RULES,
-  ].join("\n");
+export function coachInstructions({ name, language, mode = "workout", context = "", tone }) {
+  if (mode === "drill") return drillInstructions({ name, language, context, tone });
+  return buildInstructions(mode, { name, language, context, tone });
 }
 
 const app = express();
@@ -135,8 +105,8 @@ app.post("/api/session", async (req, res) => {
     res.status(403).json({ error: "Unexpected request origin" });
     return;
   }
-  const { sdp, name, language, mode: rawMode, context } = req.body ?? {};
-  const mode = rawMode === "call" ? "call" : "workout";
+  const { sdp, name, language, mode: rawMode, context, tone } = req.body ?? {};
+  const mode = rawMode === "call" || rawMode === "drill" ? rawMode : "workout";
   if (typeof sdp !== "string" || !sdp.trim()) {
     res.status(400).json({ error: "An SDP offer is required" });
     return;
@@ -160,6 +130,7 @@ app.post("/api/session", async (req, res) => {
             language,
             mode,
             context: String(context ?? "").slice(0, 4000),
+            tone: normalizeTone(tone),
           }),
           audio: { output: { voice: VOICE } },
           delegation: {
