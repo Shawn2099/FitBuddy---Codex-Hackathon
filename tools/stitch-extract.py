@@ -15,6 +15,7 @@ MAP = {
     "04-setup": "setup-home",
     "05-workout": "workout-home",
     "06-summary": "summary",
+    "07-map": "map",
     "08-profile": "profile",
     "10-settings": "settings",
     "11-permission": "help",
@@ -54,4 +55,5 @@ for stem, name in MAP.items():
     wrapper_cls = cls.group(1) if cls else ""
     (OUT / f"{name}.html").write_text(f'<div class="stitch-root {wrapper_cls}">\n{inner.strip()}\n</div>\n')
     print(f"{name}: {len(inner)} chars")
-(ROOT / "src" / "stitch-extra.css").write_text("/* Custom CSS from Stitch screens */\n" + "\n\n".join(styles) + "\n")
+if not only:  # a partial run must not drop the other screens' CSS
+    (ROOT / "src" / "stitch-extra.css").write_text("/* Custom CSS from Stitch screens */\n" + "\n\n".join(styles) + "\n")

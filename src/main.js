@@ -11,6 +11,7 @@ const routes = {
   workout: () => import("./screens/workout.js"),
   summary: () => import("./screens/summary.js"),
   day: () => import("./screens/day.js"),
+  map: () => import("./screens/map.js"),
   profile: () => import("./screens/profile.js"),
   settings: () => import("./screens/settings.js"),
   help: () => import("./screens/help.js"),

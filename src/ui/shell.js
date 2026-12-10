@@ -15,6 +15,7 @@ export function topBar() {
 const TABS = [
   ["today", "Today", "today", "#/today"],
   ["log", "Log", "edit_note", "#/today?log=1"],
+  ["map", "Map", "map", "#/map"],
   ["day", "Progress", "monitoring", "#/day"],
   ["profile", "Profile", "person", "#/profile"],
 ];
