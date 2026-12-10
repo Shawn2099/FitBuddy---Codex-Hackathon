@@ -112,7 +112,20 @@ def today():
 
 
 # ---------------------------------------------------------------- Quick log overlay
+QL_ITEMS = (
+    ("water", "water_drop", "Water"),
+    ("chai", "local_cafe", "Chai"),
+    ("snack", "cookie", "Snack"),
+    ("fruit", "nutrition", "Fruit"),
+    ("meal", "restaurant", "Meal"),
+    ("walk", "directions_walk", "Walk"),
+)
+QL_PILLS = (("water", "water_drop", "Water", "/8"), ("chai", "local_cafe", "Chai", ""), ("snack", "cookie", "Snacks", ""), ("fruit", "nutrition", "Fruit", ""))
+
+
 def quicklog():
+    """Quick log overlay: header, one row of count pills, six bubbles around the buddy (styles in
+    src/styles/quicklog.css, positions set by src/ui/quicklog.js), Stitch's toast banner."""
     s = load("quicklog")
     root = s.div
     root["class"] = "fixed inset-0 z-[60] flex justify-center"
@@ -126,31 +139,37 @@ def quicklog():
     close = s.select_one("#close-btn")
     del close["id"]
     close["data-ql-close"] = ""
-    for chip, key in (("water", "water"), ("chai", "chai"), ("snacks", "snack"), ("fruit", "fruit")):
-        c = s.select_one(f"#chip-{chip}")
-        del c["id"]
-        n = s.select_one(f"#count-{chip}")
-        del n["id"]
-        n["data-count"] = key
-        settext(n, f"{{{{logs.{key}}}}}")
-    img = s.find("img")
-    img["src"] = "{{photo}}"
-    img["alt"] = "Your buddy"
-    del img["data-alt"]
-    img.parent["data-buddy-head"] = ""
-    plus = s.select_one(".animate-pop-float")
-    plus_markup = str(plus)
-    plus.decompose()
-    for b in s.select(".quick-log-btn"):
-        item = {"snacks": "snack"}.get(b["data-item"], b["data-item"])
-        del b["data-item"]
-        b["data-ql-item"] = item
-        b["type"] = "button"
-        b["aria-label"] = f"Log {item}"
-        p = frag(plus_markup).span
-        p["class"] = p["class"] + ["hidden"]
-        p["data-plus"] = ""
-        b.insert(0, p)
+    # one tidy row of today's counts
+    row = s.select_one("#chip-water").parent
+    row["class"] = "ql-pills"
+    for c in list(row.children):
+        c.extract()
+    for key, ic, label, suffix in QL_PILLS:
+        row.append(frag(
+            f'<div class="ql-pill" style="--tint:{{{{tint.{key}}}}}" title="{label} today">'
+            f'<span class="material-symbols-outlined" aria-hidden="true">{ic}</span>'
+            f'<span class="ql-pill-n"><span data-count="{key}">{{{{logs.{key}}}}}</span>{suffix}</span></div>'
+        ))
+    # the ring of bubbles
+    ring = s.select_one(".quick-log-btn").parent
+    for c in list(ring.children):
+        c.extract()
+    ring["class"] = "ql-ring"
+    ring["data-ql-ring"] = ""
+    ring.append(frag(
+        '<div class="ql-buddy"><div class="w-24 h-24 rounded-full border-4 border-surface-container-lowest '
+        'bg-tertiary-fixed overflow-hidden shadow-md animate-wobble" data-buddy-head=""><img alt="Your buddy" '
+        'class="w-full h-full object-cover" src="{{photo}}"/></div>'
+        '<div class="ql-buddy-body"><div class="w-6 h-1.5 rounded-full bg-tertiary-fixed-dim mb-1"></div>'
+        '<span class="font-label-md text-label-md text-on-primary-container leading-none">FB</span></div></div>'
+    ))
+    for key, ic, label in QL_ITEMS:
+        ring.append(frag(
+            f'<button type="button" class="ql-item" aria-label="Log {key}" data-ql-item="{key}" style="--tint:{{{{tint.{key}}}}}">'
+            f'<span class="ql-disc"><span class="ql-chip"><span class="material-symbols-outlined" aria-hidden="true">{ic}</span></span>'
+            f'<span class="ql-count" data-ql-badge="" hidden=""></span></span>'
+            f'<span class="ql-label">{label}</span></button>'
+        ))
     banner = s.select_one("#toast-banner")
     del banner["id"]
     banner["data-ql-toast"] = ""
@@ -512,7 +531,8 @@ def extra_screens():
 
 partials()
 today()
-workout()
+# workout(): the workout templates were hand-tuned for phones after generation; regenerating
+# would bring back the old layout, so the generator is no longer run for them.
 setup()
 quicklog()
 onboarding()
