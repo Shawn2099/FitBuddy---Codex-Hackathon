@@ -5,6 +5,7 @@ import tpl from "../templates/settings.tpl?raw";
 import * as store from "../store.js";
 import { DEFAULT_CALL_TIME, setBuddyNotification, subscribeCall, testCall, unsubscribeCall } from "../notify.js";
 import { toast } from "../ui/shell.js";
+import { mountHealthRow } from "../health/ui.js";
 
 const GOALS = [2, 5, 10];
 const TONES = ["chill", "strict", "manglish"];
@@ -98,6 +99,8 @@ export function render(app) {
     store.update((s) => ({ ...s, profile: { ...s.profile, dailyMinutes: next } }));
     goalBtn.querySelector("[data-goal-pill]").textContent = `${next} min`;
   };
+
+  mountHealthRow($("[data-health-row]", app));
 
   $("[data-reset]", app).onclick = () => {
     if (confirm("Reset your buddy, XP and logs on this device?")) {

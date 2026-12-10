@@ -75,6 +75,26 @@ Requests that arrive through the public tunnel need a passcode (the server print
 
 Tools: `log_item`, `get_today`, `make_promise`, `start_workout`. The app pushes a small snapshot to the server so ChatGPT can read it, and picks up logs made from ChatGPT while it is open.
 
+### Connect Google Health (optional)
+
+Lets the buddy see your steps, sleep, heart rate and active minutes (read only) and nudge you when the day was too sit-y. Until you add the keys, Settings > Google Health > Connect switches on clearly labelled "Sample data" (fake numbers for demos); real data replaces it once Google is connected.
+
+1. Open the [Google Cloud console](https://console.cloud.google.com/) and use or create a project (the existing one is `fitbuddy-health-121114505`).
+2. In APIs & Services, make sure the **Google Health API** is enabled (it already is on that project).
+3. OAuth consent screen (Google Auth platform): user type **External**, publishing status **Testing**, and add your own Google account under **Test users**.
+4. Data Access: add the read-only scopes for activity and fitness, sleep, and health metrics (heart rate).
+5. Credentials: create an **OAuth client ID**, type **Web application**, with these authorized redirect URIs:
+   - `https://fitbuddy.innoviztatechnologies.com/api/health-data/callback`
+   - `http://localhost:3000/api/health-data/callback`
+6. Put the client ID and secret in `.env` (and `PUBLIC_URL=https://fitbuddy.innoviztatechnologies.com` if you use the tunnel link), then restart the server:
+   ```
+   GOOGLE_CLIENT_ID=...
+   GOOGLE_CLIENT_SECRET=...
+   ```
+7. In the app: Settings > Google Health > Connect, tick all the boxes on Google's screen. Your Google account must already be linked to Google Health (open the Fitbit or Google Health app once).
+
+Tokens stay on the server in `data/google-health.json` (gitignored). Disconnect in Settings revokes them and deletes the file.
+
 ## 3-minute judge demo
 
 Open the app with demo data: `http://localhost:3000/?demo=1` (or your tunnel link with `?demo=1`). It loads a week of history, a streak, promises and meals.

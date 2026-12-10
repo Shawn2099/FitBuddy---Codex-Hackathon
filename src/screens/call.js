@@ -10,6 +10,8 @@ import { addPromise, markPromise, listPromises, recordCall, buildCallContext } f
 import { listMemory, memoryBrief, rememberLine, recordSession, turnCollector } from "../state/memory.js";
 import { vibrate } from "../audio/sfx.js";
 import { showPermission } from "../ui/permission.js";
+import { healthLine } from "../health/googleHealth.js";
+import { refreshHealth } from "../health/client.js";
 
 const fmtTime = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 const clock = (iso) => new Date(iso).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", hour12: true });
@@ -151,7 +153,8 @@ export function render(app) {
     show("call");
     const status = $("[data-status]", app);
     const brief = memoryBrief(listMemory());
-    const context = [buildCallContext(store.get(), listPromises()), brief ? `Memory of past calls: ${brief}` : ""].filter(Boolean).join("\n");
+    const health = healthLine((await refreshHealth({ maxAge: 10 * 60000, timeout: 2500 }))?.today); // "" when Google Health is not connected
+    const context = [buildCallContext(store.get(), listPromises()), health, brief ? `Memory of past calls: ${brief}` : ""].filter(Boolean).join("\n");
     const mode = await coach.start({
       name,
       mode: "call",

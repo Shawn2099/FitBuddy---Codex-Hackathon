@@ -8,6 +8,7 @@ import qrcode from "qrcode-terminal";
 import { lanAddresses, lanCert } from "./lan.js";
 import aiRouter from "./server/ai.js";
 import syncRouter from "./server/sync.js";
+import placesRouter from "./server/places.js";
 import { partnerApi, partnerPage } from "./server/partner.js";
 import { announce, createMcpRouter, loadToken } from "./server/mcp.js";
 import memoryRouter from "./server/memory.js";
@@ -15,6 +16,7 @@ import gate from "./server/gate.js";
 import { buildInstructions, normalizeTone } from "./server/persona.js";
 import { drillInstructions } from "./server/drill.js";
 import { createPushRouter, startScheduler } from "./server/push.js";
+import { createHealthRouter } from "./server/health.js";
 
 if (fs.existsSync(".env")) process.loadEnvFile(".env");
 
@@ -87,11 +89,13 @@ app.use("/api/memory", express.json({ limit: "256kb" }), memoryRouter);
 const mcpToken = loadToken();
 app.use("/mcp", createMcpRouter(mcpToken));
 app.use("/api/sync", syncRouter);
+app.use("/api/places", placesRouter);
 app.use("/p", partnerPage);
 app.use("/api/partner", partnerApi);
 if (process.env.NODE_ENV !== "test") setTimeout(() => announce(mcpToken, PORT), 800);
 app.use(express.json({ limit: "64kb" }));
 app.use("/api/push", createPushRouter());
+app.use("/api/health-data", createHealthRouter()); // optional Google Health (server/health.js)
 if (process.env.NODE_ENV !== "test") startScheduler();
 
 app.get("/api/health", (_req, res) => {

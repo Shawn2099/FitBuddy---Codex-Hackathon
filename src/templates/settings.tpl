@@ -72,6 +72,10 @@
 </div>
 </section>
 <section class="flex flex-col gap-2">
+<h2 class="font-headline font-bold text-sm text-on-surface-variant px-2 tracking-wide">Connections</h2>
+<div class="bg-surface-container-lowest rounded-xl border-2 border-outline-variant border-b-4 overflow-hidden" data-health-row=""></div>
+</section>
+<section class="flex flex-col gap-2">
 <h2 class="font-headline font-bold text-sm text-on-surface-variant px-2 tracking-wide">Habits &amp; Goals</h2>
 <div class="bg-surface-container-lowest rounded-xl border-2 border-outline-variant border-b-4 overflow-hidden divide-y-2 divide-surface-container">
 <div class="p-4 flex items-center justify-between gap-3">

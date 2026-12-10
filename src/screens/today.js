@@ -10,6 +10,7 @@ import { buildPlan, nextNudge } from "../plan/plan.js";
 import { openPromises } from "../state/promises.js";
 import { nextStep } from "./next-step.js";
 import { todaysCoachDrill } from "../state/coachPlan.js";
+import { cachedHealth, refreshHealth } from "../health/client.js";
 
 export function render(app, params) {
   function draw() {
@@ -19,7 +20,7 @@ export function render(app, params) {
     const day = store.progress.dayStats(s);
     const plan = buildPlan(profile, { mode: "desk", energy: "okay", minutesSitting: minutes, history: s.history });
     const nudge = nextNudge({ hour: new Date().getHours(), minutesSitting: minutes, logs: day.logs, lastLog: store.runtime.lastLog });
-    const step = nextStep({ minutesSitting: minutes, timeline: day.timeline, promises: openPromises(), coachDrill: todaysCoachDrill(store.progress.dayKey()) });
+    const step = nextStep({ minutesSitting: minutes, timeline: day.timeline, promises: openPromises(), coachDrill: todaysCoachDrill(store.progress.dayKey()), health: cachedHealth()?.today });
 
     view(app, tpl, {
       topbar: topBar(),
@@ -39,9 +40,9 @@ export function render(app, params) {
     $("[data-stats]", app).onclick = () => openQuickLog(() => draw());
     $$("[data-go]", app).forEach((b) => (b.onclick = () => (location.hash = `#/setup?mode=${b.dataset.go}`)));
     $("[data-next-step-action]", app).onclick = () => {
-      if (step.action === "water") {
-        const r = store.logItem("water");
-        toast(r.reply, { iconName: "water_drop" });
+      if (step.action === "water" || step.action === "walk") {
+        const r = store.logItem(step.action);
+        toast(r.reply, { iconName: step.action === "walk" ? "directions_walk" : "water_drop" });
         draw();
       } else if (step.action === "snap") location.hash = "#/snap";
       else if (step.action === "coach") location.hash = "#/coach?plan=today";
@@ -50,6 +51,8 @@ export function render(app, params) {
   }
 
   draw();
+  let alive = true;
+  refreshHealth({ maxAge: 5 * 60000 }).then((h) => h && alive && draw()); // optional Google Health numbers for the steps nudge
   if (params.log) {
     if (["water", "snack"].includes(params.log)) {
       const r = store.logItem(params.log);
@@ -62,6 +65,7 @@ export function render(app, params) {
   });
   const timer = setInterval(draw, 60000);
   return () => {
+    alive = false;
     unsub();
     clearInterval(timer);
   };

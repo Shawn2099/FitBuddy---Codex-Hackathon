@@ -11,6 +11,7 @@ import { postAi } from "../ai/api.js";
 import { shareImage } from "../ai/share.js";
 import { buildStats, cachedVerdict, fetchVerdict } from "../ai/verdict.js";
 import * as store from "../store.js";
+import { mountHealthCard } from "../health/ui.js";
 
 const { dayStats } = store.progress;
 
@@ -79,6 +80,7 @@ export function render(app) {
         .catch(() => {});
   } else share.remove();
 
+  mountHealthCard($("[data-health-card]", app));
   return wireVerdict(app, verdictInput, cached, s.streak);
 }
 

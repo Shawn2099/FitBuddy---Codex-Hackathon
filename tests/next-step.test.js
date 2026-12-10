@@ -53,3 +53,24 @@ describe("nextStep", () => {
     expect(s.why).toContain("25 min");
   });
 });
+
+describe("nextStep with Google Health steps", () => {
+  const w = (now) => ({ ...base, timeline: [{ t: now - 30 * 60000, kind: "water" }] });
+  it("suggests a walk after 17:00 when steps are under 3000", () => {
+    const now = at(17, 30);
+    const s = nextStep({ ...w(now), health: { steps: 2140 } }, now);
+    expect(s.id).toBe("steps");
+    expect(s.title).toBe("Only 2,140 steps today. 10-min walk?");
+    expect(s.action).toBe("walk");
+  });
+  it("stays quiet before 17:00, with enough steps, or when not connected", () => {
+    expect(nextStep({ ...w(at(16)), health: { steps: 500 } }, at(16)).id).toBe("ontrack");
+    expect(nextStep({ ...w(at(17, 30)), health: { steps: 3000 } }, at(17, 30)).id).not.toBe("steps");
+    expect(nextStep({ ...w(at(17, 30)) }, at(17, 30)).id).not.toBe("steps");
+    expect(nextStep({ ...w(at(17, 30)), health: { steps: null } }, at(17, 30)).id).not.toBe("steps");
+  });
+  it("sitting too long still wins", () => {
+    const now = at(18);
+    expect(nextStep({ ...w(now), minutesSitting: 60, health: { steps: 100 } }, now).id).toBe("desk");
+  });
+});

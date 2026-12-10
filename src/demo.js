@@ -168,6 +168,7 @@ export function loadDemo(now = Date.now()) {
   localStorage.setItem(KEYS.memory, JSON.stringify(built.memory));
   localStorage.setItem(KEYS.meals, JSON.stringify(built.meals));
   localStorage.setItem(DEMO_KEY, "1");
+  localStorage.setItem("fitbuddy:health-sample", "1"); // labelled sample Google Health numbers
   // Sitting clock: 55 minutes since the last move, so the nudge shows.
   const lastMove = now - 55 * MIN;
   localStorage.setItem("fitbuddy:lastMoveAt", String(lastMove));

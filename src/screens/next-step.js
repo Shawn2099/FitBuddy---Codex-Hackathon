@@ -14,7 +14,7 @@ function clock(ms) {
 }
 
 /**
- * @param {{minutesSitting:number, timeline?:{t:number,kind:string}[], promises?:{text:string,due:string}[], mealsSnapped?:number, coachDrill?:{title:string,day:number}}} state
+ * @param {{minutesSitting:number, timeline?:{t:number,kind:string}[], promises?:{text:string,due:string}[], health?:{steps:number}, mealsSnapped?:number, coachDrill?:{title:string,day:number}}} state
  *   timeline is today's log/session entries; promises are the open ones.
  * @param {number|Date} now
  * @returns {{id:string, icon:string, title:string, why:string, action:string, label:string}}
@@ -51,6 +51,12 @@ export function nextStep(state, now = Date.now()) {
   if (due) {
     const text = due.text.replace(/[.!\s]+$/, "");
     return { id: "promise", icon: "handshake", title: `Your promise: ${text} before ${clock(due.ms)}`, why: "You told me you would. I believe in you!", action: /desk|neck|stretch/i.test(text) ? "desk" : "home", label: "Do it now" };
+  }
+
+  // Google Health (optional): few steps by evening -> a short walk. Only with fresh numbers for today.
+  const steps = state.health?.steps;
+  if (hour >= 17 && awake && Number.isFinite(steps) && steps < 3000) {
+    return { id: "steps", icon: "directions_walk", title: `Only ${Math.round(steps).toLocaleString("en-US")} steps today. 10-min walk?`, why: "A short walk now and the day still counts.", action: "walk", label: "Log my walk" };
   }
 
   if (state.coachDrill) {

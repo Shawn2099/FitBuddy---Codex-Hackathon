@@ -8,6 +8,7 @@
 <div class="px-3 py-1.5 rounded-full bg-surface-container-lowest border-2 border-surface-variant font-label-md text-label-md text-on-surface-variant whitespace-nowrap">{{date}}</div>
 </header>
 {{{verdict}}}
+<div data-health-card=""></div>
 <section aria-label="Future you" class="bg-surface-container-lowest rounded-xl border-2 border-secondary-container border-b-4 p-4 flex items-center gap-3">
 <div class="w-12 h-12 rounded-xl bg-secondary-fixed text-secondary flex items-center justify-center shrink-0">
 <span class="material-symbols-outlined text-[28px]" data-icon="auto_awesome" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
