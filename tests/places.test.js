@@ -23,6 +23,10 @@ describe("places", () => {
     expect(filterPlaces(r, "parks")).toHaveLength(1);
     expect(buddyLine(r)).toMatch(/1 park and 1 turf within 3 km|1 park, 1 turf|1 turf/);
   });
+  it("filters pools", () => {
+    const list = [{ kind: "pool", name: "Pool" }, { kind: "gym", name: "Gym" }];
+    expect(filterPlaces(list, "pools").map((p) => p.name)).toEqual(["Pool"]);
+  });
   it("formats distance", () => {
     expect(fmtDist(654)).toBe("650 m");
     expect(fmtDist(1432)).toBe("1.4 km");

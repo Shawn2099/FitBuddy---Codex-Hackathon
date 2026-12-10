@@ -47,7 +47,7 @@ export async function mountHealthCard(el) {
   const shell = (inner) => `<section aria-label="Google Health" class="bg-surface-container-lowest rounded-xl border-2 border-surface-variant border-b-4 p-4 flex flex-col gap-3">${inner}</section>`;
   const paint = (c) => {
     const t = c?.today;
-    el.innerHTML = shell(`<div class="flex items-center justify-between gap-2"><div class="font-title-md text-title-md text-on-surface flex items-center gap-2">${ICON("monitor_heart", "text-[24px] text-primary")}Google Health</div>
+    el.innerHTML = shell(`<div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1"><div class="font-title-md text-title-md text-on-surface flex items-center gap-2 whitespace-nowrap">${ICON("monitor_heart", "text-[24px] text-primary")}Google Health</div>
 <span class="flex items-center gap-2">${status.sample ? CHIP : ""}<span class="text-xs font-bold text-primary flex items-center gap-1">${ICON("check_circle", "text-[16px]")}Connected</span></span></div>
 ${
   t

@@ -63,6 +63,11 @@ describe("nextStep with Google Health steps", () => {
     expect(s.title).toBe("Only 2,140 steps today. 10-min walk?");
     expect(s.action).toBe("walk");
   });
+  it("stops asking once a walk is logged today", () => {
+    const now = at(17, 30);
+    const withWalk = { ...w(now), timeline: [...w(now).timeline, { t: now - 1000, kind: "walk" }], health: { steps: 2140 } };
+    expect(nextStep(withWalk, now).id).not.toBe("steps");
+  });
   it("stays quiet before 17:00, with enough steps, or when not connected", () => {
     expect(nextStep({ ...w(at(16)), health: { steps: 500 } }, at(16)).id).toBe("ontrack");
     expect(nextStep({ ...w(at(17, 30)), health: { steps: 3000 } }, at(17, 30)).id).not.toBe("steps");

@@ -68,7 +68,7 @@
 </div>
 <div>
 <div class="font-title-md text-title-md text-on-surface">{{sat}}</div>
-<div class="font-body-md text-body-md text-on-surface-variant">Sat</div>
+<div class="font-body-md text-body-md text-on-surface-variant">Sitting today</div>
 </div>
 </div>
 <div class="bg-surface-container-lowest rounded-xl border-2 border-surface-variant border-b-4 p-3.5 flex items-center gap-3">

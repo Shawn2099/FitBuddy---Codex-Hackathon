@@ -5,7 +5,7 @@
 <div class="flex items-center justify-between">
 <h1 class="font-headline font-extrabold text-2xl text-on-surface tracking-tight">Play nearby</h1>
 </div>
-<div class="h-8 flex items-center">
+<div class="h-8 flex items-center" data-where="">
 <!--if:usingFallback--><button class="text-xs font-bold text-primary bg-primary-container/60 px-3 py-1.5 rounded-full flex items-center gap-1 active:scale-95 transition-transform" data-use-location="" type="button"><span class="material-symbols-outlined text-sm" data-icon="location_on">location_on</span>Using Kochi centre · Use my location</button><!--/if:usingFallback-->
 <!--unless:usingFallback--><span class="text-xs font-bold text-primary bg-primary-container/60 px-3 py-1.5 rounded-full flex items-center gap-1"><span class="material-symbols-outlined text-sm" data-icon="near_me">near_me</span>Near you</span><!--/unless:usingFallback-->
 </div>
@@ -25,6 +25,10 @@
 <button class="filter-chip flex items-center gap-1.5 px-4 py-2 rounded-xl font-bold text-sm whitespace-nowrap bg-primary text-on-primary border-2 border-primary-dim border-b-4 active:translate-y-0.5 transition-all duration-150" data-filter="turfs" data-off="filter-chip flex items-center gap-1.5 px-4 py-2 rounded-xl font-bold text-sm whitespace-nowrap bg-surface-container-lowest text-on-surface-variant border-2 border-surface-variant border-b-4 active:translate-y-0.5 transition-all duration-150" data-on="filter-chip flex items-center gap-1.5 px-4 py-2 rounded-xl font-bold text-sm whitespace-nowrap bg-primary text-on-primary border-2 border-primary-dim border-b-4 active:translate-y-0.5 transition-all duration-150" data-sel="{{f_turfs}}" type="button">
 <span class="material-symbols-outlined text-lg" data-icon="sports_soccer" data-weight="fill" style="font-variation-settings: 'FILL' 1;">sports_soccer</span>
 <span>Turfs</span>
+</button>
+<button class="filter-chip flex items-center gap-1.5 px-4 py-2 rounded-xl font-bold text-sm whitespace-nowrap bg-primary text-on-primary border-2 border-primary-dim border-b-4 active:translate-y-0.5 transition-all duration-150" data-filter="pools" data-off="filter-chip flex items-center gap-1.5 px-4 py-2 rounded-xl font-bold text-sm whitespace-nowrap bg-surface-container-lowest text-on-surface-variant border-2 border-surface-variant border-b-4 active:translate-y-0.5 transition-all duration-150" data-on="filter-chip flex items-center gap-1.5 px-4 py-2 rounded-xl font-bold text-sm whitespace-nowrap bg-primary text-on-primary border-2 border-primary-dim border-b-4 active:translate-y-0.5 transition-all duration-150" data-sel="{{f_pools}}" type="button">
+<span class="material-symbols-outlined text-lg" data-icon="pool" data-weight="fill" style="font-variation-settings: 'FILL' 1;">pool</span>
+<span>Pools</span>
 </button>
 </div>
 </section>

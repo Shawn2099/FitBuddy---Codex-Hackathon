@@ -1,4 +1,4 @@
-// Map: nearby gyms, parks and turfs (server /api/places, from OpenStreetMap) on a live Leaflet map.
+// Map: nearby gyms, parks, turfs and pools (server /api/places, from OpenStreetMap) on a live Leaflet map.
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { $, $$ } from "../ui/html.js";
@@ -19,7 +19,7 @@ const KINDS = {
   pool: { icon: "pool", bg: "bg-tertiary-container", fg: "text-on-tertiary-container", pin: "bg-tertiary-container text-on-tertiary-container border-tertiary" },
   turf: { icon: "sports_soccer", bg: "bg-secondary-container", fg: "text-on-secondary-container", pin: "bg-secondary-container text-on-secondary-container border-secondary" },
 };
-const FILTERS = ["all", "gyms", "parks", "turfs"];
+const FILTERS = ["all", "gyms", "parks", "turfs", "pools"];
 
 export function render(app) {
   const st = { phase: "idle", filter: "all", origin: KOCHI, usingFallback: false, all: [], saved: false };
@@ -78,7 +78,7 @@ export function render(app) {
   function patch() {
     const tmp = document.createElement("div");
     tmp.innerHTML = renderTpl(tpl, data());
-    for (const s of ["[data-status]", "[data-list]"]) {
+    for (const s of ["[data-where]", "[data-status]", "[data-list]"]) {
       const cur = $(s, app);
       const next = $(s, tmp);
       if (cur && next) cur.replaceWith(next);

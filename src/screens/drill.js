@@ -374,7 +374,7 @@ export function render(app, params = {}) {
     q("[data-sum-drill]").textContent = `${sportById(drill.sport)?.label} · ${drill.label}`;
     q("[data-sum-reps]").textContent = s.reps;
     q("[data-sum-reps-label]").textContent = drill.repLabel;
-    q("[data-sum-pace]").textContent = s.bestPace;
+    q("[data-sum-pace]").textContent = s.bestPace || s.pace || 0;
     q("[data-sum-pace-label]").textContent = drill.kind === "ready" ? "% in position" : `best ${drill.paceUnit.trim().replace(/^\//, "per ")}`;
     q("[data-sum-balance]").textContent = s.balance;
     q("[data-sum-line]").textContent = localLine(s);

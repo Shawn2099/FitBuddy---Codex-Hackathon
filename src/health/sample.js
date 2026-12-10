@@ -17,7 +17,8 @@ const between = (r, lo, hi) => lo + r() * (hi - lo);
 /** @param {Date} now @returns {{at:number,date:string,today:object,days:object[],sample:true}} */
 export function sampleHealth(now = new Date()) {
   const todayKey = localDayKey(now);
-  const hour = now.getHours() + now.getMinutes() / 60;
+  let hour = now.getHours() + now.getMinutes() / 60;
+  if (hour < 7) hour = 12; // placeholder numbers: never show an empty day at night
   const days = lastDays(todayKey, 7).map((date) => {
     const r = seeded(date);
     const isToday = date === todayKey;

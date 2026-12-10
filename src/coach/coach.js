@@ -103,6 +103,7 @@ class Coach {
       });
     });
 
+    started.catch(() => {}); // if the session call fails first, the timeout must not surface as an unhandled error
     const offer = await peer.createOffer();
     await peer.setLocalDescription(offer);
     await waitForIce(peer);

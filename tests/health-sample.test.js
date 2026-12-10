@@ -30,7 +30,7 @@ describe("sampleHealth", () => {
     expect(s6).toBeGreaterThan(2000);
     expect(s6).toBeLessThan(2300);
     expect(sampleHealth(at(9)).today.steps).toBeLessThan(s6);
-    expect(sampleHealth(at(5)).today.steps).toBe(0);
+    expect(sampleHealth(at(5)).today.steps).toBe(sampleHealth(at(12)).today.steps); // night owl: never an empty day
   });
   it("fires the low-steps rule in the evening demo", () => {
     const now = at(18).getTime();

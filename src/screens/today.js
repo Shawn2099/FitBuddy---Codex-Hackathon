@@ -15,11 +15,31 @@ import { cachedHealth, refreshHealth } from "../health/client.js";
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 
 /** Pure: the Move and Intake lines/bars and the sitting note for the Today panel. */
+export const STEP_GOAL = 8000;
+
+/** Pure: the "Your body today" tiles (steps, sleep, resting heart rate, active minutes). "" when there are no numbers. */
+export function bodyStrip(health) {
+  const t = health?.today;
+  if (!t) return "";
+  const n = (v) => (Number.isFinite(v) ? Number(v).toLocaleString("en-IN") : "-");
+  const steps = Number.isFinite(t.steps) ? Math.round(t.steps) : null;
+  const pct = steps == null ? 0 : Math.min(100, Math.round((steps / STEP_GOAL) * 100));
+  const hr = t.restingHr ?? t.avgHr;
+  const tile = (icon, value, label, extra = "") =>
+    `<a class="min-w-0 bg-surface-container-lowest border-2 border-outline-variant border-b-4 rounded-xl p-2.5 flex flex-col items-center text-center gap-0.5 active:translate-y-0.5" href="#/day" data-body-tile="${label}"><span class="text-xl leading-none" aria-hidden="true">${icon}</span><span class="font-title-md text-title-md text-on-surface leading-tight">${value}</span><span class="font-label-md text-label-md text-on-surface-variant">${label}</span>${extra}</a>`;
+  const bar = `<span class="mt-1 h-1.5 w-full bg-surface-container rounded-full overflow-hidden" aria-label="${pct}% of ${STEP_GOAL.toLocaleString("en-IN")} steps"><span class="block h-full bg-primary-container rounded-full" style="width: ${pct}%;"></span></span>`;
+  return `<section aria-label="Your body today" data-body-strip="">
+<div class="flex items-baseline justify-between mb-2"><h2 class="font-title-lg text-title-lg text-on-surface">Your body today</h2><span class="font-label-md text-label-md text-on-surface-variant">Google Health${health.sample ? " · sample" : ""}</span></div>
+<div class="grid grid-cols-2 min-[400px]:grid-cols-4 gap-2">${tile("🚶", n(steps), "steps", bar)}${tile("😴", Number.isFinite(t.sleepHours) ? `${t.sleepHours} h` : "-", "sleep")}${tile("❤️", Number.isFinite(hr) ? `${hr}` : "-", "resting bpm")}${tile("🔥", Number.isFinite(t.activeMinutes) ? `${t.activeMinutes}` : "-", "active min")}</div></section>`;
+}
+
 export function todayPanel(day, health, minutes) {
   const breaks = day.deskBreaks ?? 0;
   const workouts = day.sessions ?? 0;
   const steps = Number.isFinite(health?.steps) ? Math.round(health.steps) : null;
+  const walks = day.logs?.walk ?? 0;
   const parts = [plural(breaks, "desk break"), plural(workouts, "workout")];
+  if (walks) parts.push(plural(walks, "walk"));
   if (steps != null) parts.push(`${steps.toLocaleString("en-IN")} steps`);
   const l = day.logs ?? {};
   const meals = l.meal ?? 0;
@@ -30,7 +50,7 @@ export function todayPanel(day, health, minutes) {
   if (l.fruit) bits.push(`${l.fruit} fruit`);
   return {
     moveLine: parts.join(" · "),
-    movePct: Math.min(100, Math.round(((breaks + workouts * 2) / 4) * 100)),
+    movePct: Math.min(100, Math.max(Math.round(((breaks + workouts * 2 + walks) / 4) * 100), steps == null ? 0 : Math.round((steps / STEP_GOAL) * 100))),
     intakeLine: bits.length ? bits.join(" · ") : "Nothing logged yet. Tap the buddy or snap a meal.",
     intakePct: Math.min(100, Math.round((meals / 3) * 100)),
     sitMin: minutes,
@@ -55,6 +75,7 @@ export function render(app, params) {
       step,
       water: day.logs.water ?? 0,
       waterPct: Math.min(100, Math.round(((day.logs.water ?? 0) / 8) * 100)),
+      bodyStrip: bodyStrip(cachedHealth()),
       ...todayPanel(day, cachedHealth()?.today, minutes),
     });
 

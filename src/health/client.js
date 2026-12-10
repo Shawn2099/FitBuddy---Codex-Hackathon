@@ -7,11 +7,13 @@ const KEY = "fitbuddy:health";
 const FRESH_MS = 3 * 3600 * 1000; // older numbers are not trusted for nudges
 
 export const SAMPLE_KEY = "fitbuddy:health-sample";
-export const isSample = () => localStorage.getItem(SAMPLE_KEY) === "1";
+/** Pure: sample numbers are on unless someone turned them off ("0": disconnected, or real Google took over). */
+export const sampleOn = (flag) => flag !== "0";
+export const isSample = () => sampleOn(localStorage.getItem(SAMPLE_KEY));
 export function setSample(on) {
-  if (on) localStorage.setItem(SAMPLE_KEY, "1");
-  else localStorage.removeItem(SAMPLE_KEY);
+  localStorage.setItem(SAMPLE_KEY, on ? "1" : "0");
 }
+let statusChecked = false;
 
 const read = () => {
   try {
@@ -41,6 +43,11 @@ export function cachedHealth(now = Date.now()) {
 
 /** Fetch today + 7 days. Returns the data, or null when not connected / unreachable. maxAge skips the call if the cache is that fresh. */
 export async function refreshHealth({ maxAge = 0, timeout = 8000 } = {}) {
+  if (isSample() && localStorage.getItem(SAMPLE_KEY) === null && !statusChecked) {
+    // Default sample mode: switch to the real numbers as soon as the server says Google is connected.
+    statusChecked = true;
+    if ((await fetchStatus()).connected) setSample(false);
+  }
   if (isSample()) return sampleHealth();
   const hit = read();
   if (maxAge && hit && Date.now() - hit.at < maxAge && hit.date === localDayKey()) return hit;

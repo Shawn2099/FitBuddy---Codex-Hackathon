@@ -63,7 +63,7 @@ export function fmtDist(m) {
 export const walkMin = (m) => Math.max(1, Math.round(m / 80));
 
 export function filterPlaces(list, f) {
-  return f === "all" ? list : list.filter((p) => p.kind === { gyms: "gym", parks: "park", turfs: "turf" }[f]);
+  return f === "all" ? list : list.filter((p) => p.kind === { gyms: "gym", parks: "park", turfs: "turf", pools: "pool" }[f]);
 }
 
 // Bundled Kochi list -> places near `origin` within `radius` m (empty when origin is far from Kochi).

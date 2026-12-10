@@ -87,6 +87,7 @@ export function render(app, params) {
     $("[data-hint]", app).textContent = "1-minute desk snack. Starting in a moment...";
   }
   let autoTimer = 0;
+  let gone = false;
 
   ready.onclick = () => {
     clearTimeout(autoTimer);
@@ -120,20 +121,24 @@ export function render(app, params) {
       });
       return;
     }
+    if (gone) return;
     $("[data-msg]", app).hidden = true;
     let pose;
     try {
       pose = await getPoseEstimator();
     } catch (err) {
+      if (gone) return;
       console.error(err);
       $("[data-hint]", app).textContent = "Pose model failed to load. You can still start; reps may not count.";
       setReady(true);
       if (quick) autoTimer = setTimeout(() => ready.onclick(), 1200);
       return;
     }
+    if (gone) return;
     if (quick) autoTimer = setTimeout(() => ready.onclick(), 2500);
     const ctx = canvas.getContext("2d");
     const loop = () => {
+      if (gone) return;
       if (video.readyState >= 2) {
         canvas.width = video.videoWidth;
         canvas.height = video.videoHeight;
@@ -156,6 +161,8 @@ export function render(app, params) {
   boot();
 
   return () => {
+    gone = true;
+    clearTimeout(autoTimer);
     clearTimeout(anywayTimer);
     cancelAnimationFrame(raf);
     if (!keepStream) {

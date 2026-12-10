@@ -55,7 +55,8 @@ export function nextStep(state, now = Date.now()) {
 
   // Google Health (optional): few steps by evening -> a short walk. Only with fresh numbers for today.
   const steps = state.health?.steps;
-  if (hour >= 17 && awake && Number.isFinite(steps) && steps < 3000) {
+  const walked = timeline.some((e) => e.kind === "walk"); // a logged walk answers this card
+  if (hour >= 17 && awake && !walked && Number.isFinite(steps) && steps < 3000) {
     return { id: "steps", icon: "directions_walk", title: `Only ${Math.round(steps).toLocaleString("en-US")} steps today. 10-min walk?`, why: "A short walk now and the day still counts.", action: "walk", label: "Log my walk" };
   }
 
