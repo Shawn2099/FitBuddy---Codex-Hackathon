@@ -4,6 +4,12 @@ import { view } from "../ui/tpl.js";
 import { buddyPhoto } from "../ui/buddy.js";
 import { tabBar } from "../ui/shell.js";
 import tpl from "../templates/day.tpl?raw";
+import verdictTpl from "../templates/verdict.tpl?raw";
+import { renderTpl } from "../ui/tpl.js";
+import { toast } from "../ui/shell.js";
+import { postAi } from "../ai/api.js";
+import { shareImage } from "../ai/share.js";
+import { buildStats, cachedVerdict, fetchVerdict } from "../ai/verdict.js";
 import * as store from "../store.js";
 
 const { dayStats } = store.progress;
@@ -33,8 +39,11 @@ export function render(app) {
   const water = day.logs.water ?? 0;
   const fruit = day.logs.fruit ?? 0;
 
+  const verdictInput = buildStats(s, day);
+  const cached = cachedVerdict();
   view(app, tpl, {
     tabbar: tabBar("day"),
+    verdict: renderTpl(verdictTpl, { score: verdictInput.score, headline: cached?.headline ?? "Buddy is thinking...", roast: cached?.roast ?? "" }),
     date: new Date().toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }),
     photo: buddyPhoto(),
     crown: day.xp >= 100,
@@ -68,4 +77,78 @@ export function render(app) {
         .share({ title: "My day with Buddy", text: `My day with FitBuddy: ${day.reps} reps, ${water}/8 water, ${s.streak} day streak!` })
         .catch(() => {});
   } else share.remove();
+
+  return wireVerdict(app, verdictInput, cached, s.streak);
+}
+
+let proofImage = null; // this session only: the image is too big for localStorage
+
+function wireVerdict(app, { score, stats }, cached, streak) {
+  const root = $("[data-verdict]", app);
+  const q = (sel) => $(sel, root);
+  const refresh = q("[data-v-refresh]");
+  const send = q("[data-v-send]");
+  const sendLabel = q("[data-v-send-label]");
+  let verdict = cached;
+  let alive = true;
+  const showError = (msg) => {
+    const el = q("[data-v-error]");
+    el.textContent = msg ?? "";
+    el.classList.toggle("hidden", !msg);
+  };
+  const paint = () => {
+    q("[data-v-score]").textContent = String(score);
+    q("[data-v-headline]").textContent = verdict?.headline ?? "Buddy is thinking...";
+    q("[data-v-roast]").textContent = verdict?.roast ?? "";
+    const task = q("[data-v-task]");
+    task.textContent = verdict ? `Tomorrow: ${verdict.tomorrow_task}` : "";
+    task.classList.toggle("hidden", !verdict);
+    if (proofImage) {
+      q("[data-v-img]").src = proofImage;
+      q("[data-v-card]").classList.remove("hidden");
+    }
+  };
+  async function load() {
+    refresh.disabled = true;
+    refresh.lastChild.textContent = "Thinking...";
+    showError("");
+    try {
+      const v = await fetchVerdict({ score, stats });
+      if (!alive) return;
+      verdict = v;
+      proofImage = null;
+      q("[data-v-card]").classList.add("hidden");
+    } catch (err) {
+      if (alive) showError(err.message);
+    }
+    if (!alive) return;
+    refresh.disabled = false;
+    refresh.lastChild.textContent = "Refresh";
+    paint();
+  }
+  async function sendProof() {
+    send.disabled = true;
+    showError("");
+    const text = `Ente FitBuddy score today: ${score} \u{1F4AA} Hold me to it!`;
+    try {
+      if (!proofImage) {
+        sendLabel.textContent = "Drawing... (up to 30 s)";
+        proofImage = (await postAi("card", { streak, score }, 70000)).image;
+        if (alive) paint();
+      }
+      sendLabel.textContent = "Sharing...";
+      const how = await shareImage(proofImage, text);
+      if (how === "downloaded") toast("Card saved", { iconName: "download", sub: "Send it to your accountability partner!" });
+    } catch (err) {
+      if (alive) showError(err.message);
+    }
+    if (!alive) return;
+    send.disabled = false;
+    sendLabel.textContent = proofImage ? "Share again" : "Send proof";
+  }
+  refresh.onclick = load;
+  send.onclick = sendProof;
+  paint();
+  if (!verdict) load();
+  return () => (alive = false);
 }

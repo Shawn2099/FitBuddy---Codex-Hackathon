@@ -7,6 +7,7 @@
 <h1 class="font-headline-sm text-headline-sm text-on-surface tracking-tight text-center">Your day with Buddy</h1>
 <div class="px-3 py-1.5 rounded-full bg-surface-container-lowest border-2 border-surface-variant font-label-md text-label-md text-on-surface-variant whitespace-nowrap">{{date}}</div>
 </header>
+{{{verdict}}}
 <section class="bg-surface-container-lowest rounded-xl border-2 border-surface-variant border-b-4 p-5 flex flex-col items-center text-center relative overflow-hidden">
 <div class="w-full h-1.5 bg-tertiary-fixed-dim rounded-full mb-4 opacity-80"></div>
 <div class="relative flex flex-col items-center mb-3">

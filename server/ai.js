@@ -1,5 +1,222 @@
-// OpenAI text, vision and image endpoints under /api/ai (owned by the AI-features work).
+// OpenAI text, vision and image endpoints under /api/ai (meal snap, daily verdict, proof card).
+// The API key stays on the server. Responses API + strict JSON schema for structured output;
+// Images API (b64_json) for the proof poster.
 import express from "express";
 
 const router = express.Router();
 export default router;
+
+const TEXT_MODEL = () => process.env.OPENAI_TEXT_MODEL ?? "gpt-6.2-sol";
+const VISION_MODEL = () => process.env.OPENAI_VISION_MODEL ?? TEXT_MODEL();
+const IMAGE_MODEL = () => process.env.OPENAI_IMAGE_MODEL ?? "gpt-image-2.5-flare";
+const TEXT_TIMEOUT_MS = 40_000;
+const IMAGE_TIMEOUT_MS = 60_000;
+const RATE_LIMIT = 20; // requests per minute per client
+const MAX_IMAGE_CHARS = 6_000_000; // ~4.5 MB of JPEG as a data URL
+
+// --- tiny in-memory rate limiter -------------------------------------------------
+const hits = new Map();
+function rateLimit(req, res, next) {
+  const now = Date.now();
+  const key = req.ip ?? "local";
+  const recent = (hits.get(key) ?? []).filter((t) => now - t < 60_000);
+  if (recent.length >= RATE_LIMIT) {
+    res.status(429).json({ error: "Easy, eda! Too many requests. Try again in a minute." });
+    return;
+  }
+  recent.push(now);
+  hits.set(key, recent);
+  next();
+}
+
+function guard(req, res, next) {
+  const origin = req.headers.origin;
+  try {
+    if (origin && new URL(origin).host !== req.headers.host) {
+      res.status(403).json({ error: "Unexpected request origin" });
+      return;
+    }
+  } catch {
+    res.status(403).json({ error: "Unexpected request origin" });
+    return;
+  }
+  if (!process.env.OPENAI_API_KEY) {
+    res.status(503).json({ error: "AI features are off: set OPENAI_API_KEY in .env" });
+    return;
+  }
+  next();
+}
+
+router.use(rateLimit);
+
+async function openai(path, body, timeoutMs) {
+  const r = await fetch(`https://api.openai.com/v1/${path}`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  const json = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const err = new Error(json?.error?.message ?? `OpenAI ${r.status}`);
+    err.status = r.status;
+    throw err;
+  }
+  return json;
+}
+
+function fail(res, what, err) {
+  const timedOut = err?.name === "TimeoutError" || err?.name === "AbortError";
+  console.error(`AI ${what} failed:`, timedOut ? "timeout" : (err?.status ?? ""), String(err?.message ?? "").slice(0, 300));
+  res.status(timedOut ? 504 : 502).json({ error: timedOut ? "That took too long. Try again." : `Buddy could not ${what} right now. Try again.` });
+}
+
+/** Run a Responses call with a strict JSON schema and return the parsed object. */
+export async function structured({ model, instructions, content, name, schema, timeoutMs = TEXT_TIMEOUT_MS }) {
+  const json = await openai(
+    "responses",
+    {
+      model,
+      store: false,
+      reasoning: { effort: "low" },
+      input: [
+        { role: "developer", content: instructions },
+        { role: "user", content },
+      ],
+      text: { format: { type: "json_schema", name, strict: true, schema } },
+    },
+    timeoutMs,
+  );
+  const text =
+    json.output_text ??
+    (json.output ?? [])
+      .flatMap((o) => o.content ?? [])
+      .filter((c) => c.type === "output_text")
+      .map((c) => c.text)
+      .join("");
+  return JSON.parse(text);
+}
+
+const obj = (properties) => ({ type: "object", properties, required: Object.keys(properties), additionalProperties: false });
+const num = { type: "number" };
+const str = { type: "string" };
+
+// ---------------------------------------------------------------- meal snap
+export const MEAL_SCHEMA = obj({
+  items: { type: "array", items: obj({ name: str, portion: str, kcal: num, protein_g: num }) },
+  total_kcal: num,
+  protein_g: num,
+  verdict: str,
+  kind: { type: "string", enum: ["meal", "snack", "drink"] },
+  healthy_score: { type: "integer", enum: [1, 2, 3, 4, 5] },
+});
+
+const MEAL_RULES = [
+  "You are FitBuddy, a cheerful young fitness buddy from Kochi. Look at the photo of food or drink and estimate nutrition.",
+  "Kerala and Indian food is common: porotta, appam, puttu, idli, dosa, fish curry, beef fry, sadya, banana fry (pazham pori), chai, biriyani.",
+  "List each visible item with a realistic portion and kcal and protein in grams. total_kcal and protein_g are the sums.",
+  "kind: meal for plates, snack for fried or sweet bites, drink for chai/juice/coffee.",
+  "healthy_score 1 (heavy) to 5 (great). verdict: at most 20 words, kind playful Manglish (eda, machane, kidu, poli), may suggest a small activity, never shaming.",
+  "If the photo shows no food, return an empty items list, zeros, kind snack, healthy_score 3 and a verdict asking for a food photo.",
+].join("\n");
+
+export function cleanMeal(m) {
+  const items = (m.items ?? []).slice(0, 12).map((i) => ({
+    name: String(i.name).slice(0, 60),
+    portion: String(i.portion).slice(0, 40),
+    kcal: Math.max(0, Math.round(i.kcal)),
+    protein_g: Math.max(0, Math.round(i.protein_g)),
+  }));
+  const words = String(m.verdict).trim().split(/\s+/);
+  return {
+    items,
+    total_kcal: items.length ? items.reduce((s, i) => s + i.kcal, 0) : Math.max(0, Math.round(m.total_kcal)),
+    protein_g: items.length ? items.reduce((s, i) => s + i.protein_g, 0) : Math.max(0, Math.round(m.protein_g)),
+    verdict: words.slice(0, 24).join(" "),
+    kind: m.kind,
+    healthy_score: m.healthy_score,
+  };
+}
+
+router.post("/meal", guard, async (req, res) => {
+  const image = req.body?.image;
+  if (typeof image !== "string" || !/^data:image\/(jpeg|png|webp);base64,/.test(image) || image.length > MAX_IMAGE_CHARS) {
+    res.status(400).json({ error: "Send a JPEG, PNG or WebP photo as a data URL (under 4 MB)." });
+    return;
+  }
+  try {
+    const out = await structured({
+      model: VISION_MODEL(),
+      instructions: MEAL_RULES,
+      content: [
+        { type: "input_text", text: "What am I eating?" },
+        { type: "input_image", image_url: image, detail: "low" },
+      ],
+      name: "meal_estimate",
+      schema: MEAL_SCHEMA,
+    });
+    res.json(cleanMeal(out));
+  } catch (err) {
+    fail(res, "look at that meal", err);
+  }
+});
+
+// ---------------------------------------------------------------- verdict
+export const VERDICT_SCHEMA = obj({ headline: str, roast: str, tomorrow_task: str });
+
+const VERDICT_RULES = [
+  "You are FitBuddy, a witty accountability buddy from Kochi. Write today's verdict from the stats given.",
+  "The numeric score is already computed: do not change or restate it as a different number.",
+  "headline: at most 6 words. roast: at most 25 words, honest, playful Manglish (eda, machane, poli, kidu), mention one concrete stat or a broken promise, never body-shaming or guilt about weight.",
+  "tomorrow_task: one concrete, small, safe task for tomorrow, at most 14 words.",
+].join("\n");
+
+const clip = (s, n) => String(s ?? "").trim().split(/\s+/).slice(0, n).join(" ");
+
+router.post("/verdict", guard, async (req, res) => {
+  const { score, stats } = req.body ?? {};
+  if (!Number.isFinite(score) || score < 0 || score > 100 || typeof stats !== "object" || stats === null || JSON.stringify(stats).length > 6000) {
+    res.status(400).json({ error: "A score (0-100) and day stats are required." });
+    return;
+  }
+  try {
+    const out = await structured({
+      model: TEXT_MODEL(),
+      instructions: VERDICT_RULES,
+      content: [{ type: "input_text", text: JSON.stringify({ score: Math.round(score), stats }) }],
+      name: "daily_verdict",
+      schema: VERDICT_SCHEMA,
+    });
+    res.json({
+      score: Math.round(score),
+      headline: clip(out.headline, 7),
+      roast: clip(out.roast, 28),
+      tomorrow_task: clip(out.tomorrow_task, 18),
+    });
+  } catch (err) {
+    fail(res, "write your verdict", err);
+  }
+});
+
+// ---------------------------------------------------------------- proof card
+router.post("/card", guard, async (req, res) => {
+  const streak = Math.max(0, Math.min(9999, Math.floor(Number(req.body?.streak))));
+  const score = Math.max(0, Math.min(100, Math.round(Number(req.body?.score))));
+  if (!Number.isFinite(streak) || !Number.isFinite(score)) {
+    res.status(400).json({ error: "streak and score are required numbers." });
+    return;
+  }
+  const prompt = [
+    "Square fun fitness poster, flat chunky sticker illustration, teal and marigold palette, white background with confetti.",
+    "Center: FitBuddy, a cute teal round-headed mascot with a big smile, tiny arms flexing, celebrating.",
+    `Big bold headline text exactly: "Day ${streak} streak". Below it, bold text exactly: "Score ${score}". No other text.`,
+  ].join(" ");
+  try {
+    const json = await openai("images/generations", { model: IMAGE_MODEL(), prompt, size: "1024x1024", quality: "low", n: 1 }, IMAGE_TIMEOUT_MS);
+    const b64 = json.data?.[0]?.b64_json;
+    if (!b64) throw new Error("no image returned");
+    res.json({ image: `data:image/png;base64,${b64}` });
+  } catch (err) {
+    fail(res, "draw your card", err);
+  }
+});

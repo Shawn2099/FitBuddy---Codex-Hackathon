@@ -57,5 +57,7 @@ def run():
     btns[0]["data-close"] = ""
     btns[1]["data-share"] = ""
     settext(T(s, "Share my day"), "Share my day")
+    # Buddy's verdict card (src/templates/verdict.tpl, rendered by src/screens/day.js) goes right under the header.
+    s.find("header").insert_after("{{{verdict}}}")
     root.append("{{{tabbar}}}")
     save(root, "day")
