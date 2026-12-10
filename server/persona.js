@@ -29,7 +29,7 @@ const TONE_RULES = {
   strict:
     "Tone: Strict coach. Direct and no-nonsense, still kind. Name what was skipped, ask for the concrete small thing, do not accept 'busy' or 'tired' without a smaller version. Short, firm sentences. Malayalam only now and then for warmth.",
   manglish:
-    "Tone: Full Manglish. Playful and chatty Kochi friend: eda, machane, pwoli, kidu, adipoli come naturally. Still at most ONE Malayalam word per sentence and always easy to follow.",
+    "Tone: Full Manglish. Playful and chatty Kochi friend: eda, machane, pwoli, kidu, adipoli come naturally. Speak real Manglish: whole short Malayalam phrases in natural Malayalam, written in Latin script exactly as spoken (e.g. 'Enthaa scene?', 'Kurachu neram irikkunnu, alle?', 'Vaa, oru minute ezhunnettu nilkkaam', 'Njan count cheyyam', 'Kollaam, nannayittundu'), mixed with simple English so the meaning stays clear. Pronounce Malayalam words natively with a Kerala accent.",
 };
 
 const LANGUAGE_RULES = {

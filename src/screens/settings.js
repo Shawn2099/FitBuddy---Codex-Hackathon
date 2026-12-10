@@ -48,6 +48,9 @@ function mountInstallHint(box, app) {
 
 const VOICE_LABELS = {
   kochi: ["Kochi buddy", "Malayali, warm and upbeat"],
+  thrissur: ["Thrissur buddy", "Strong Thrissur accent, Malayalam words"],
+  kochicity: ["Kochi city buddy", "Fast Kochi Manglish, slangy"],
+  chettan: ["Chettan", "Older-brother feel, deeper and slower"],
   meridian: ["Meridian", "North American, friendly"],
   vesper: ["Vesper", "British, calm"],
   stone: ["Stone", "Irish, relaxed"],

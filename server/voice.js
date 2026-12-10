@@ -14,6 +14,20 @@ const LIVE_MODEL = () => process.env.OPENAI_LIVE_MODEL ?? "gpt-live-1.1";
 const TTS_MODEL = () => process.env.OPENAI_TTS_MODEL ?? "gpt-4o-mini-tts";
 const DIR = path.resolve("data/voice-previews");
 const CUSTOM = "kochi";
+export const ACCENT_LINE = "Speak with a natural Malayali (Kerala) accent; pronounce Malayalam words natively.";
+export const MANGLISH_PREVIEW_TEXT = "Machane, enthaa scene? Kurachu neram aayi irikkunnu, alle? Vaa, one minute stand up cheyyam. Njan count cheyyam, onnu, randu, moonu. Pwoli!";
+export const MALAYALAM_PREVIEW_TEXT = "മച്ചാനേ, എന്താ സീൻ? കുറച്ചു നേരമായി ഇരിക്കുന്നു, അല്ലേ? വാ, ഒരു മിനിറ്റ് എഴുന്നേറ്റു നിൽക്കാം. ഞാൻ എണ്ണാം: ഒന്ന്, രണ്ട്, മൂന്ന്. പൊളി!";
+
+/** Extra prompt-made voices (data/voice-variants.json: [{key,name,id,prompt}]). */
+export function voiceVariants(file = path.resolve("data/voice-variants.json")) {
+  try {
+    const v = JSON.parse(fs.readFileSync(file, "utf8"));
+    return Array.isArray(v) ? v.filter((x) => x && /^[a-z0-9-]+$/.test(x.key) && typeof x.id === "string" && x.id) : [];
+  } catch {
+    return [];
+  }
+}
+const variantOf = (key) => voiceVariants().find((v) => v.key === key);
 
 export function customVoice(file = path.resolve("data/voice.json")) {
   try {
@@ -27,7 +41,7 @@ export function customVoice(file = path.resolve("data/voice.json")) {
 /** The voice list the app may offer. */
 export function voiceOptions() {
   const c = customVoice();
-  return [...(c ? [CUSTOM] : []), ...NAMED];
+  return [...(c ? [CUSTOM] : []), ...voiceVariants().map((v) => v.key), ...NAMED];
 }
 
 export function defaultVoice() {
@@ -38,6 +52,8 @@ export function defaultVoice() {
 export function liveVoice(requested) {
   const c = customVoice();
   const key = voiceOptions().includes(requested) ? requested : defaultVoice();
+  const vr = variantOf(key);
+  if (vr) return { id: vr.id };
   return key === CUSTOM && c ? { id: c.id } : key;
 }
 
@@ -45,7 +61,8 @@ export function liveVoice(requested) {
 export function voiceHint(requested) {
   const c = customVoice();
   const key = voiceOptions().includes(requested) ? requested : defaultVoice();
-  return key === CUSTOM && c?.prompt ? ` Your voice: ${c.prompt} Speak English with that accent.` : "";
+  const prompt = variantOf(key)?.prompt ?? (key === CUSTOM ? c?.prompt : undefined);
+  return prompt ? ` Your voice: ${prompt} ${ACCENT_LINE}` : "";
 }
 
 const hits = new Map();
@@ -98,7 +115,7 @@ async function askClip(text) {
   const r = await fetch("https://api.openai.com/v1/audio/speech", {
     method: "POST",
     headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ model: TTS_MODEL(), voice: "alloy", input: `Please repeat this sentence exactly, word for word: ${text}`, response_format: "pcm" }),
+    body: JSON.stringify({ model: TTS_MODEL(), voice: "alloy", input: `${text.startsWith("Please say") ? text : `Please repeat this sentence exactly, word for word: ${text}`}`, response_format: "pcm" }),
     signal: AbortSignal.timeout(20_000),
   });
   if (!r.ok) throw new Error(`tts ${r.status}`);
@@ -108,8 +125,8 @@ async function askClip(text) {
 }
 
 /** One short GPT-Live session: we play a spoken "please repeat this line" and keep the buddy's audio. Resolves with raw PCM16 24 kHz. */
-export async function liveSpeech(voiceKey, text, timeoutMs = 40_000) {
-  const ask = await askClip(text);
+export async function liveSpeech(voiceKey, text, timeoutMs = 40_000, opts = {}) {
+  const ask = await askClip(opts.malayalam ? "Please say your Malayalam line now." : text);
   return new Promise((resolve, reject) => {
     const ws = new WebSocket("wss://api.openai.com/v1/live/sessions", { headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}` } });
     const chunks = [];
@@ -138,7 +155,7 @@ export async function liveSpeech(voiceKey, text, timeoutMs = 40_000) {
           type: "session.start",
           session: {
             model: LIVE_MODEL(),
-            instructions: `You are a voice preview. When the user asks you to repeat a sentence, say exactly that sentence in a natural friendly tone, with no extra words.${voiceHint(voiceKey)}`,
+            instructions: `You are a voice preview. When the user asks you to repeat a sentence, say exactly that sentence in a natural friendly tone, with no extra words.${opts.malayalam ? ` When the user asks, speak this Malayalam line fully in Malayalam, exactly as written: ${text}` : ""}${voiceHint(voiceKey)}`,
             audio: { format: { type: "audio/pcm", rate: 24000 }, output: { voice: liveVoice(voiceKey) } },
           },
         }),
@@ -183,7 +200,7 @@ export async function previewMp3(voiceKey) {
   const file = path.join(DIR, `${voiceKey}.mp3`);
   if (fs.existsSync(file)) return file;
   fs.mkdirSync(DIR, { recursive: true });
-  const text = voiceKey === CUSTOM ? MALAYALI_PREVIEW_TEXT : DEFAULT_PREVIEW_TEXT;
+  const text = variantOf(voiceKey) ? MANGLISH_PREVIEW_TEXT : voiceKey === CUSTOM ? MALAYALI_PREVIEW_TEXT : DEFAULT_PREVIEW_TEXT;
   fs.writeFileSync(file, await pcmToMp3(await liveSpeech(voiceKey, text)));
   return file;
 }
@@ -240,4 +257,12 @@ export function createVoiceRouter() {
     }
   });
   return router;
+}
+
+/** Preview where the buddy speaks fully in Malayalam (script text). Saved as <key>-ml.mp3. */
+export async function previewMalayalamMp3(voiceKey) {
+  const file = path.join(DIR, `${voiceKey}-ml.mp3`);
+  fs.mkdirSync(DIR, { recursive: true });
+  fs.writeFileSync(file, await pcmToMp3(await liveSpeech(voiceKey, MALAYALAM_PREVIEW_TEXT, 40_000, { malayalam: true })));
+  return file;
 }
