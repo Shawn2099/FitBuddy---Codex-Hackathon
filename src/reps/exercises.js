@@ -19,10 +19,9 @@ function earShoulderGap(l) {
 }
 
 /** Shoulder width over the nose-to-shoulder height: shrinks when the torso turns. */
-function twistRatio(l) {
-  const sh = midpoint(l[LM.LEFT_SHOULDER], l[LM.RIGHT_SHOULDER]);
-  const height = sh.y - l[LM.NOSE].y;
-  return height > 0 ? shoulderWidth(l) / height : null;
+function elbowSpread(l) {
+  const sw = shoulderWidth(l);
+  return sw > 0 ? Math.abs(l[LM.LEFT_ELBOW].x - l[LM.RIGHT_ELBOW].x) / sw : null;
 }
 
 /** Signed tilt of the ear line relative to the shoulder line, degrees. */
@@ -119,7 +118,7 @@ export const EXERCISES = {
     calibrate: (l) => (visible(l, [...UPPER, ...EARS]) ? { roll: headRollDeg(l) } : null),
     measure: (l, c) => (c && visible(l, [...UPPER, ...EARS]) ? Math.abs(headRollDeg(l) - c.roll) : null),
     activeWhen: "above",
-    activeAt: 9,
+    activeAt: 7,
     restAt: 4,
     minDwellMs: 180,
   },
@@ -147,16 +146,16 @@ export const EXERCISES = {
     area: ["lowerBack", "upperBack"],
     unit: "reps",
     cue: "Turn your chest, not just your head",
-    calibrate: (l) => (visible(l, [...UPPER, LM.NOSE]) ? { ratio: twistRatio(l) } : null),
-    // How much narrower the shoulders look than at rest.
+    // Shoulder width vs. the rest pose. (Dividing by neck height broke on a real webcam when the
+    // user leaned in or looked down, so this uses raw width; leaning in only makes it negative.)
+    calibrate: (l) => (visible(l, UPPER) ? { sw: shoulderWidth(l) } : null),
     measure: (l, c) => {
-      if (!c || !visible(l, [...UPPER, LM.NOSE], 0.3)) return null;
-      const r = twistRatio(l);
-      return r === null || c.ratio <= 0 ? null : 1 - r / c.ratio;
+      if (!c || !visible(l, UPPER, 0.3) || c.sw <= 0) return null;
+      return 1 - shoulderWidth(l) / c.sw;
     },
     activeWhen: "above",
-    activeAt: 0.12,
-    restAt: 0.05,
+    activeAt: 0.1,
+    restAt: 0.04,
     minDwellMs: 180,
   },
   chestOpener: {
@@ -167,15 +166,17 @@ export const EXERCISES = {
     area: ["upperBack", "shoulders"],
     unit: "reps",
     cue: "Arms wide, squeeze shoulder blades",
-    // Elbow spread in shoulder widths.
-    measure: (l) => {
-      if (!visible(l, [...UPPER, ...ELBOWS], 0.4)) return null;
-      const sw = shoulderWidth(l);
-      return sw > 0 ? Math.abs(l[LM.LEFT_ELBOW].x - l[LM.RIGHT_ELBOW].x) / sw : null;
+    // Elbow spread (in shoulder widths) above the user's own rest spread. A real webcam test showed
+    // rest at ~1.7 and wide elbows at ~2.0, so a fixed threshold never saw "rest".
+    calibrate: (l) => (visible(l, [...UPPER, ...ELBOWS]) ? { spread: elbowSpread(l) } : null),
+    measure: (l, c) => {
+      if (!c || !visible(l, [...UPPER, ...ELBOWS], 0.4)) return null;
+      const s = elbowSpread(l);
+      return s === null ? null : s - c.spread;
     },
     activeWhen: "above",
-    activeAt: 1.7,
-    restAt: 1.45,
+    activeAt: 0.22,
+    restAt: 0.14,
     minDwellMs: 150,
   },
 
