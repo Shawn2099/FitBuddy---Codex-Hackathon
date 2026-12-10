@@ -18,6 +18,11 @@ function bodySvg(w) {
   </svg>`;
 }
 
+/** The selfie head (or the default cartoon face). */
+export function buddyPhoto() {
+  return store.get().profile?.photo || DEFAULT_FACE;
+}
+
 /** Buddy markup. size = head diameter in px. */
 export function buddyHtml({ size = 96, idle = true, crown = false, id = "", photo = null } = {}) {
   photo = photo || store.get().profile?.photo || DEFAULT_FACE;
@@ -32,7 +37,7 @@ const springs = new WeakMap();
 
 /** Kick the head with a damped spring. strength ~1 for a rep, ~2.5 for a level-up. */
 export function bounce(root, strength = 1) {
-  const head = root?.querySelector?.(".buddy-head") ?? root;
+  const head = root?.querySelector?.(".buddy-head, [data-buddy-head]") ?? root;
   if (!head || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   head.parentElement?.classList.remove("buddy-idle");
   let s = springs.get(head);

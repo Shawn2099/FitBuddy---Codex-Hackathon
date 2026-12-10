@@ -1,68 +1,58 @@
-// Settings: voice coach, language, sounds, vibration, nudges; privacy note; reset.
-import { html, icon, mount, $, $$ } from "../ui/html.js";
+// Settings: voice coach, language, sounds, vibration, nudges, daily goal; privacy note; reset (Stitch template).
+import { $, $$ } from "../ui/html.js";
+import { view, syncSelected } from "../ui/tpl.js";
+import tpl from "../templates/settings.tpl?raw";
 import * as store from "../store.js";
 
-const TOGGLES = [
-  ["voice", "Voice coach", "record_voice_over"],
-  ["sound", "Sounds (chenda beat)", "music_note"],
-  ["vibration", "Vibration", "vibration"],
-  ["nudges", "Move nudges", "notifications_active", "After 50 min sitting: 1-min desk snack?"],
-];
+const GOALS = [2, 5, 10];
 
 export function render(app) {
-  function draw() {
-    const st = store.get().settings;
-    mount(
-      app,
-      html`<main class="screen pb-10">
-        <header class="mb-4 flex items-center gap-3">
-          <a href="#/profile" class="grid size-11 place-items-center rounded-full border-2 border-line bg-white" aria-label="Back">${icon("arrow_back")}</a>
-          <h1 class="text-2xl font-extrabold">Settings</h1>
-        </header>
-        <section class="card divide-y-2 divide-line">
-          ${TOGGLES.map(
-            ([key, label, ic, sub]) => html`<label class="flex items-center gap-3 p-4">
-              ${icon(ic, "rounded-xl bg-teal-soft p-2 text-teal-deep")}
-              <span class="flex-1 font-semibold">${label}${sub ? html`<br /><span class="text-xs font-normal text-muted">${sub}</span>` : ""}</span>
-              <input type="checkbox" role="switch" class="size-6 accent-[#0fb5a3]" data-toggle="${key}" ${st[key] ? "checked" : ""} />
-            </label>`,
-          )}
-          <div class="p-4">
-            <p class="flex items-center gap-3 font-semibold">${icon("translate", "rounded-xl bg-marigold-soft p-2 text-marigold-dark")} Coach language</p>
-            <div class="mt-3 grid grid-cols-3 gap-2">
-              ${[
-                ["english", "English"],
-                ["manglish", "Manglish"],
-                ["malayalam", "Malayalam"],
-              ].map(([id, label]) => html`<button class="choice justify-center py-2 text-sm" data-lang="${id}" aria-pressed="${st.language === id}">${label}</button>`)}
-            </div>
-          </div>
-        </section>
-        <section class="card mt-4 flex items-center gap-3 p-4">
-          ${icon("lock", "rounded-xl bg-teal-soft p-2 text-teal-deep")}
-          <p class="text-sm font-semibold">Video and selfies stay on your device. The voice coach only gets short text like "rep 7 of 10".</p>
-        </section>
-        <button class="mt-8 w-full font-semibold text-heart" data-reset>Reset buddy</button>
-      </main>`,
-    );
-    $$("[data-toggle]", app).forEach(
-      (el) =>
-        (el.onchange = () =>
-          store.update((s) => ({ ...s, settings: { ...s.settings, [el.dataset.toggle]: el.checked } }))),
-    );
-    $$("[data-lang]", app).forEach(
-      (b) =>
-        (b.onclick = () => {
-          store.update((s) => ({ ...s, settings: { ...s.settings, language: b.dataset.lang } }));
-          draw();
-        }),
-    );
-    $("[data-reset]", app).onclick = () => {
-      if (confirm("Reset your buddy, XP and logs on this device?")) {
-        store.reset();
-        location.hash = "#/onboarding";
-      }
+  const st = store.get().settings;
+  view(app, tpl, {
+    voice: !!st.voice,
+    sound: !!st.sound,
+    vibration: !!st.vibration,
+    nudges: !!st.nudges,
+    english: st.language === "english",
+    manglish: st.language === "manglish",
+    malayalam: st.language === "malayalam",
+    goal: store.get().profile?.dailyMinutes ?? 2,
+  });
+  const setSettings = (patch) => store.update((s) => ({ ...s, settings: { ...s.settings, ...patch } }));
+
+  $("[data-back]", app).onclick = () => (history.length > 1 ? history.back() : (location.hash = "#/profile"));
+
+  $$("[data-toggle]", app).forEach((b) => {
+    b.onclick = () => {
+      const on = b.dataset.sel !== "true";
+      b.dataset.sel = String(on);
+      b.setAttribute("aria-checked", String(on));
+      syncSelected(b.parentElement);
+      setSettings({ [b.dataset.toggle]: on });
     };
-  }
-  draw();
+  });
+
+  const langs = $$("[data-lang]", app);
+  langs.forEach((b) => {
+    b.onclick = () => {
+      for (const l of langs) l.dataset.sel = String(l === b);
+      syncSelected(b.parentElement);
+      setSettings({ language: b.dataset.lang });
+    };
+  });
+
+  const goalBtn = $("[data-goal]", app);
+  goalBtn.onclick = () => {
+    const cur = store.get().profile?.dailyMinutes ?? 2;
+    const next = GOALS[(GOALS.indexOf(cur) + 1) % GOALS.length];
+    store.update((s) => ({ ...s, profile: { ...s.profile, dailyMinutes: next } }));
+    goalBtn.querySelector("[data-goal-pill]").textContent = `${next} min`;
+  };
+
+  $("[data-reset]", app).onclick = () => {
+    if (confirm("Reset your buddy, XP and logs on this device?")) {
+      store.reset();
+      location.hash = "#/onboarding";
+    }
+  };
 }

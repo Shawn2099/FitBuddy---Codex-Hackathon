@@ -31,6 +31,11 @@ export function html(strings, ...values) {
   return raw(out);
 }
 
+/** Plain string from a raw()/html`` value or anything else. */
+export function str(value) {
+  return value && typeof value === "object" && RAW in value ? value[RAW] : String(value ?? "");
+}
+
 export function mount(el, template) {
   el.innerHTML = template[RAW];
   return el;

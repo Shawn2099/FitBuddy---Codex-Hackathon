@@ -1,7 +1,11 @@
 // Live workout: camera + skeleton, rep counter per exercise, form cues, buddy bounce, chenda beat, voice coach.
 // Everything visual runs on the device; the coach only ever receives short text like "rep 7 of 10".
-import { html, icon, mount, $ } from "../ui/html.js";
-import { buddyHtml, bounce } from "../ui/buddy.js";
+import { $ } from "../ui/html.js";
+import { view, renderTpl } from "../ui/tpl.js";
+import { bounce, buddyPhoto } from "../ui/buddy.js";
+import deskTpl from "../templates/workout-desk.tpl?raw";
+import homeTpl from "../templates/workout-home.tpl?raw";
+import rowTpl from "../templates/workout-row.tpl?raw";
 import * as store from "../store.js";
 import { openCamera, stopCamera } from "../camera.js";
 import { getPoseEstimator } from "../pose/estimator.js";
@@ -38,55 +42,17 @@ export function render(app) {
   let advancing = false;
   sittingState.inWorkout = true;
 
-  mount(
-    app,
-    html`<main class="mx-auto flex min-h-dvh max-w-6xl flex-col gap-4 p-3 lg:flex-row lg:p-6">
-      <section class="relative flex-1 overflow-hidden rounded-3xl bg-ink lg:min-h-[80vh]">
-        <video class="absolute inset-0 h-full w-full scale-x-[-1] object-cover" data-video playsinline muted></video>
-        <canvas class="pointer-events-none absolute inset-0 h-full w-full scale-x-[-1] object-cover" data-canvas></canvas>
-        <div class="absolute inset-x-3 top-3 flex items-center gap-3">
-          <button class="grid size-12 shrink-0 place-items-center rounded-2xl bg-white/90 text-ink" data-quit aria-label="End workout">${icon("close")}</button>
-          <div class="flex-1 rounded-2xl bg-white/90 px-3 py-2">
-            <div class="h-3 overflow-hidden rounded-full bg-line"><div class="h-full rounded-full bg-teal transition-all" data-bar style="width:0%"></div></div>
-            <p class="mt-1 text-center text-xs font-bold" data-time></p>
-          </div>
-          <div class="rounded-2xl border-b-4 border-line bg-white px-4 py-2 text-center" data-counter-box>
-            <p class="text-3xl leading-none font-extrabold" data-counter>0 / 0</p>
-            <p class="text-[10px] font-bold tracking-widest text-muted uppercase" data-ex-label></p>
-          </div>
-        </div>
-        <div class="absolute inset-0 grid place-items-center" data-overlay-msg>
-          <p class="rounded-2xl bg-ink/70 px-5 py-3 font-semibold text-white" data-overlay-text>Starting camera…</p>
-        </div>
-        <div class="absolute inset-x-3 bottom-3 flex items-end gap-3">
-          <div class="flex flex-1 items-center gap-3 rounded-2xl bg-white/95 px-4 py-3" data-tip-card>
-            ${icon("tips_and_updates", "text-2xl text-marigold")}
-            <div><p class="font-bold" data-tip>Get ready…</p><p class="text-xs text-muted" data-subtip></p></div>
-          </div>
-          <button class="grid size-14 shrink-0 place-items-center rounded-2xl border-b-4 border-teal-dark bg-teal text-white" data-mic aria-label="Voice coach">${icon("mic")}</button>
-        </div>
-      </section>
-
-      <aside class="flex flex-col gap-3 lg:w-80">
-        <div class="card flex items-center gap-3 p-4">
-          <div data-buddy-wrap>${buddyHtml({ size: 64, idle: false })}</div>
-          <p class="speech flex-1 text-sm" data-buddy-say>Ready, eda?</p>
-        </div>
-        <div class="card p-4">
-          <p class="mb-2 flex items-center justify-between font-bold">Up next <span class="chip bg-gold-soft text-gold-dark" data-xp>${icon("diamond", "text-base")} +0 XP</span></p>
-          <ul class="flex flex-col gap-2" data-list></ul>
-          <p class="mt-3 flex items-start gap-1 text-xs text-muted">${icon("auto_awesome", "text-sm text-gold-dark")} ${plan.reason}</p>
-        </div>
-        <button class="btn-ghost h-12 text-sm" data-skip>${icon("skip_next")} Skip this one</button>
-        <button class="btn-secondary h-12 text-sm" data-finish>${icon("flag")} Finish now</button>
-      </aside>
-    </main>`,
-  );
+  view(app, isDesk ? deskTpl : homeTpl, {
+    photo: buddyPhoto(),
+    name: store.get().profile.name,
+    plan,
+    hearts: store.progress.hearts(store.get().hp),
+  });
 
   const video = $("[data-video]", app);
   const canvas = $("[data-canvas]", app);
   const ctx = canvas.getContext("2d");
-  const buddyWrap = $("[data-buddy-wrap]", app);
+  const buddyWrap = $("[data-buddy-head]", app);
 
   function say(text) {
     $("[data-buddy-say]", app).textContent = text;
@@ -101,26 +67,44 @@ export function render(app) {
   }
 
   function drawList() {
+    const xp = results.reduce((sum, r) => sum + r.reps * 5, 0);
+    $("[data-xp]", app).textContent = isDesk ? `XP +${xp}` : `+${xp} XP`;
     const list = $("[data-list]", app);
-    mount(
-      list,
-      html`${plan.exercises.map((e, i) => {
-        const r = results[i];
-        const state = i < idx ? "done" : i === idx ? "now" : "next";
-        return html`<li class="flex items-center gap-2 rounded-2xl px-3 py-2 ${state === "now" ? "border-2 border-teal bg-teal-soft" : "bg-cream"}">
-          ${icon(state === "done" ? "check_circle" : EXERCISES[e.id].icon, state === "done" ? "text-good" : "text-teal")}
-          <span class="flex-1 text-sm font-semibold ${state === "done" ? "text-muted line-through" : ""}">${e.label} x${e.target}</span>
-          <span class="text-xs font-bold text-muted">${state === "now" ? "NOW" : state === "done" ? `${r.reps}` : ""}</span>
-        </li>`;
-      })}`,
-    );
-    $("[data-xp]", app).lastChild.textContent = ` +${results.reduce((s, r) => s + r.reps * 5, 0)} XP`;
+    if (!list) return;
+    list.innerHTML = renderTpl(rowTpl, {
+      rows: plan.exercises.map((e, i) => ({
+        ...e,
+        reps: results[i].reps,
+        icon: EXERCISES[e.id].icon,
+        done: i < idx,
+        now: i === idx,
+        next: i > idx,
+      })),
+    });
   }
 
   function updateCounter() {
     const r = results[idx];
-    $("[data-counter]", app).textContent = `${r.reps} / ${r.target}`;
-    $("[data-ex-label]", app).textContent = plan.exercises[idx].label;
+    const label = plan.exercises[idx].label;
+    if (isDesk) {
+      $("[data-counter]", app).textContent = `${label.toUpperCase()} ${r.reps} / ${r.target}`;
+    } else {
+      $("[data-count]", app).textContent = r.reps;
+      $("[data-target]", app).textContent = `/ ${r.target}`;
+      $("[data-ex-label]", app).textContent = label.toUpperCase();
+    }
+  }
+
+  function micUi(on) {
+    const mic = $("[data-mic]", app);
+    if (!mic) return;
+    mic.classList.toggle("opacity-50", !on);
+    mic.setAttribute("aria-pressed", String(on));
+    const label = $("[data-mic-label]", app);
+    if (label) label.textContent = on ? "VOICE ON" : "VOICE OFF";
+    const ic = $("[data-mic-icon]", app);
+    if (ic) ic.textContent = on ? "mic" : "mic_off";
+    $("[data-mic-ripple]", app)?.classList.toggle("hidden", !on);
   }
 
   function startExercise() {
@@ -239,15 +223,15 @@ export function render(app) {
     if (results.some((r) => r.reps > 0)) finish();
     else location.hash = "#/today";
   };
-  $("[data-finish]", app).onclick = finish;
-  $("[data-skip]", app).onclick = next;
+  $("[data-finish]", app)?.addEventListener("click", finish);
+  $("[data-skip]", app)?.addEventListener("click", next);
   $("[data-mic]", app).onclick = async () => {
     const s = store.get();
     const on = coach.mode === "off";
     store.set({ ...s, settings: { ...s.settings, voice: on } });
     if (on) await coach.start({ name: s.profile.name });
     else coach.stop();
-    $("[data-mic]", app).classList.toggle("opacity-40", coach.mode === "off");
+    micUi(coach.mode !== "off");
   };
 
   (async () => {
@@ -262,7 +246,7 @@ export function render(app) {
     overlay("Loading your coach…");
     const [pose] = await Promise.all([
       getPoseEstimator(),
-      coach.start({ name: store.get().profile.name }).then((m) => $("[data-mic]", app)?.classList.toggle("opacity-40", m === "off")),
+      coach.start({ name: store.get().profile.name }).then((m) => micUi(m !== "off")),
     ]);
     overlay(null);
     startExercise();

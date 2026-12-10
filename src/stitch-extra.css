@@ -1,0 +1,257 @@
+/* Custom CSS from Stitch screens */
+/* onboarding-selfie */
+@keyframes wobble {
+      0%, 100% { transform: rotate(-4deg) translateY(0px); }
+      50% { transform: rotate(4deg) translateY(-2px); }
+    }
+    .animate-wobble {
+      animation: wobble 2.4s ease-in-out infinite;
+      transform-origin: bottom center;
+    }
+
+/* onboarding-goal */
+@keyframes wobble {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(3deg); }
+    }
+    .wobble-head {
+      animation: wobble 2.4s ease-in-out infinite;
+      transform-origin: bottom center;
+    }
+
+/* workout-home */
+@keyframes wobbleBounce {
+      0%, 100% {
+        transform: translateY(0) rotate(-3deg);
+      }
+      50% {
+        transform: translateY(-6px) rotate(3deg);
+      }
+    }
+
+    @keyframes pulseAlert {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 0.95;
+      }
+      50% {
+        transform: scale(1.25);
+        opacity: 0.55;
+      }
+    }
+
+    @keyframes micRipple {
+      0% {
+        transform: scale(0.95);
+        opacity: 0.7;
+      }
+      100% {
+        transform: scale(1.45);
+        opacity: 0;
+      }
+    }
+
+    .animate-wobble {
+      animation: wobbleBounce 2.2s ease-in-out infinite;
+    }
+
+    .animate-knee-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseAlert 1.2s ease-in-out infinite;
+    }
+
+    .animate-mic-ripple {
+      animation: micRipple 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+    }
+
+/* summary */
+@keyframes confetti-fall {
+      0% { transform: translateY(-16px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(110px) rotate(320deg); opacity: 0; }
+    }
+    @keyframes buddy-bounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-10px) scale(1.03); }
+    }
+    .confetti-piece {
+      animation: confetti-fall 2.8s ease-in-out infinite;
+    }
+    .buddy-bounce {
+      animation: buddy-bounce 1.8s ease-in-out infinite;
+    }
+
+/* profile */
+.material-symbols-outlined {
+      font-variation-settings: 'FILL' 1, 'wght' 600, 'GRAD' 0, 'opsz' 24;
+    }
+    @keyframes wobble {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(3deg); }
+    }
+    .wobble-avatar {
+      animation: wobble 3.5s ease-in-out infinite;
+    }
+
+/* settings */
+.material-symbols-outlined {
+      font-variation-settings: 'FILL' 1, 'wght' 600, 'GRAD' 0, 'opsz' 24;
+    }
+
+/* help */
+@keyframes wobbleHead {
+      0%, 100% { transform: rotate(-6deg); }
+      50% { transform: rotate(5deg); }
+    }
+    .animate-wobble {
+      animation: wobbleHead 2.8s ease-in-out infinite;
+      transform-origin: bottom center;
+    }
+
+/* today */
+@keyframes wobble {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(3deg); }
+    }
+    .animate-wobble {
+      animation: wobble 3.2s ease-in-out infinite;
+      transform-origin: bottom center;
+    }
+
+/* onboarding-about */
+@keyframes wobble {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(4deg); }
+    }
+    .wobble-head {
+      animation: wobble 3s ease-in-out infinite;
+      transform-origin: bottom center;
+    }
+
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      70% { transform: scale(1.35); opacity: 0; }
+      100% { transform: scale(1.35); opacity: 0; }
+    }
+    .hotspot-glow::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 9999px;
+      background-color: #ff8a1f;
+      animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+      z-index: 0;
+    }
+
+    /* Custom chunky range slider */
+    input[type="range"].chunky-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 14px;
+      border-radius: 9999px;
+      background: #e4e2dd;
+      outline: none;
+      border: 2px solid #bbcac6;
+    }
+    input[type="range"].chunky-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 9999px;
+      background: #0fb5a3;
+      border: 3px solid #006b5f;
+      box-shadow: 0 3px 0 #005047;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+    input[type="range"].chunky-slider::-webkit-slider-thumb:active {
+      transform: scale(1.1);
+    }
+    input[type="range"].chunky-slider::-moz-range-thumb {
+      width: 30px;
+      height: 30px;
+      border-radius: 9999px;
+      background: #0fb5a3;
+      border: 3px solid #006b5f;
+      box-shadow: 0 3px 0 #005047;
+      cursor: pointer;
+    }
+
+/* workout-desk */
+.material-symbols-outlined {
+      font-variation-settings: 'FILL' 1, 'wght' 600, 'GRAD' 0, 'opsz' 24;
+    }
+    @keyframes wobble {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(3deg); }
+    }
+    .animate-wobble {
+      animation: wobble 2.6s ease-in-out infinite;
+      transform-origin: bottom center;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { filter: drop-shadow(0 0 8px rgba(74, 222, 128, 0.9)); opacity: 1; }
+      50% { filter: drop-shadow(0 0 16px rgba(74, 222, 128, 1)); opacity: 0.85; }
+    }
+    .shoulder-glow {
+      animation: pulseGlow 1.6s ease-in-out infinite;
+    }
+
+/* floating */
+.material-symbols-outlined {
+      font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    }
+    .font-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    @keyframes wobbleHead {
+      0%, 100% { transform: rotate(-4deg) translateY(0px); }
+      50% { transform: rotate(4deg) translateY(-2px); }
+    }
+    .animate-wobble {
+      animation: wobbleHead 2.8s ease-in-out infinite;
+      transform-origin: bottom center;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.92) translateY(12px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .animate-pop-in {
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+/* quicklog */
+@keyframes wobbleHead {
+      0%, 100% { transform: rotate(-4deg) translateY(0px); }
+      50% { transform: rotate(4deg) translateY(-3px); }
+    }
+    @keyframes popFloat {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-5px) scale(1.08); }
+    }
+    @keyframes toastSlideUp {
+      0% { transform: translateY(16px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+    .animate-wobble {
+      animation: wobbleHead 2.6s ease-in-out infinite;
+      transform-origin: bottom center;
+    }
+    .animate-pop-float {
+      animation: popFloat 1.8s ease-in-out infinite;
+    }
+    .animate-toast {
+      animation: toastSlideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+/* day */
+@keyframes wobble {
+      0%, 100% { transform: rotate(-2.5deg); }
+      50% { transform: rotate(2.5deg); }
+    }
+    .wobble-head {
+      animation: wobble 3.2s ease-in-out infinite;
+      transform-origin: bottom center;
+    }

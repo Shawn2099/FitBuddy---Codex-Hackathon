@@ -1,38 +1,26 @@
 // Shared chrome: top stats bar, bottom tab bar, toasts.
-import { html, icon, mount } from "./html.js";
+import { html, icon, mount, raw } from "./html.js";
+import { renderTpl } from "./tpl.js";
+import topbarTpl from "../templates/topbar.tpl?raw";
+import tabbarTpl from "../templates/tabbar.tpl?raw";
 import * as store from "../store.js";
 
 const { hearts, levelFor } = store.progress;
 
 export function topBar() {
   const s = store.get();
-  return html`<header class="mb-4 flex items-center justify-between">
-    <a href="#/today" class="flex items-center gap-1 text-xl font-extrabold text-teal-deep">${icon("fitness_center")} FitBuddy</a>
-    <div class="flex items-center gap-2 text-sm font-bold">
-      <span class="chip bg-marigold-soft text-marigold-dark" title="Day streak">${icon("local_fire_department", "text-base")} ${s.streak}</span>
-      <span class="chip bg-teal-soft text-teal-deep" title="XP, level ${levelFor(s.xp)}">${icon("diamond", "text-base")} ${s.xp}</span>
-      <span class="chip bg-[#ffe3e3] text-heart" title="Health points">${icon("favorite", "text-base")} ${hearts(s.hp)}/5</span>
-    </div>
-  </header>`;
+  return raw(renderTpl(topbarTpl, { streak: s.streak, xp: s.xp.toLocaleString("en-IN"), hearts: `${hearts(s.hp)}/5`, level: levelFor(s.xp) }));
 }
 
 const TABS = [
-  ["today", "Today", "today"],
-  ["log", "Log", "add_circle"],
-  ["day", "My day", "insights"],
-  ["profile", "Profile", "person"],
+  ["today", "Today", "today", "#/today"],
+  ["log", "Log", "edit_note", "#/today?log=1"],
+  ["day", "Progress", "monitoring", "#/day"],
+  ["profile", "Profile", "person", "#/profile"],
 ];
 
 export function tabBar(active) {
-  return html`<nav class="fixed inset-x-0 bottom-0 z-20 border-t-2 border-line bg-white pb-[env(safe-area-inset-bottom)]">
-    <div class="mx-auto flex max-w-md justify-around px-2 py-2">
-      ${TABS.map(
-        ([id, label, ic]) => html`<a href="${id === "log" ? "#/today?log=1" : `#/${id}`}" class="flex min-w-16 flex-col items-center rounded-2xl px-3 py-1 text-xs font-semibold ${active === id ? "bg-teal-soft text-teal-deep" : "text-muted"}" ${active === id ? html`aria-current="page"` : ""}>
-          ${icon(ic, "text-2xl")}${label}
-        </a>`,
-      )}
-    </div>
-  </nav>`;
+  return raw(renderTpl(tabbarTpl, { tabs: TABS.map(([id, label, icon, href]) => ({ label, icon, href, on: id === active })) }));
 }
 
 let toastTimer;

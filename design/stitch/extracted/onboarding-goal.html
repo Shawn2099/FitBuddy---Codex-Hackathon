@@ -1,0 +1,115 @@
+<div class="stitch-root bg-background text-on-background min-h-screen flex justify-center">
+<main class="w-full max-w-[412px] min-h-screen flex flex-col justify-between px-5 pt-4 pb-6">
+
+<div>
+<header class="flex items-center gap-3 mb-6">
+<button aria-label="Go back" class="w-10 h-10 rounded-full bg-surface-container-lowest border-2 border-surface-variant border-b-4 flex items-center justify-center text-on-surface active:translate-y-0.5 active:border-b-2 transition-all" type="button">
+<span class="material-symbols-outlined text-xl" data-icon="arrow_back">arrow_back</span>
+</button>
+<div class="flex-1 flex items-center gap-2">
+<div class="flex-1 grid grid-cols-3 gap-1.5">
+<div class="h-3 rounded-full bg-primary"></div>
+<div class="h-3 rounded-full bg-primary"></div>
+<div class="h-3 rounded-full bg-primary"></div>
+</div>
+<span class="font-label font-extrabold text-sm text-primary ml-1">3/3</span>
+</div>
+</header>
+
+<section class="flex items-center gap-4 mb-6">
+<div class="relative flex-shrink-0 flex flex-col items-center">
+<div class="w-16 h-16 rounded-full border-4 border-primary bg-tertiary-container overflow-hidden wobble-head z-10 shadow-sm">
+<img class="w-full h-full object-cover" data-alt="A cheerful, friendly young South Asian man smiling warmly, wearing a bright expression, captured as a clean circular portrait cutout against a soft warm kasavu gold background, matching a playful flat-vector mobile fitness app aesthetic with high-key natural lighting." src="/stitch/onboarding-goal-a59ddd97.jpg"/>
+</div>
+<div class="w-11 h-7 bg-primary rounded-t-xl rounded-b-lg -mt-2 border-2 border-primary-dim flex items-center justify-center">
+<span class="w-2 h-2 rounded-full bg-tertiary-container"></span>
+</div>
+</div>
+<div class="relative bg-surface-container-lowest border-2 border-surface-variant border-b-4 rounded-2xl px-4 py-3 flex-1">
+<div class="absolute -left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 bg-surface-container-lowest border-l-2 border-b-2 border-surface-variant rotate-45"></div>
+<p class="font-headline font-extrabold text-lg text-on-surface leading-snug">
+            What's your goal, eda?
+          </p>
+</div>
+</section>
+
+<section class="mb-6">
+<label class="block font-headline font-bold text-sm text-on-surface-variant mb-2" for="buddy-name">
+          Your name
+        </label>
+<input class="w-full h-13 px-4 py-3 rounded-2xl bg-surface-container-lowest border-2 border-surface-variant border-b-4 font-body font-bold text-base text-on-surface focus:outline-none focus:border-primary transition-colors" id="buddy-name" type="text" value="Shawn"/>
+</section>
+
+<section class="mb-6">
+<h2 class="font-headline font-bold text-sm text-on-surface-variant mb-3">
+          Pick your main focus
+        </h2>
+<div class="grid grid-cols-2 gap-3" id="focus-grid">
+
+<button class="focus-card relative flex flex-col items-center justify-center gap-2 p-4 rounded-2xl bg-surface-container-lowest border-2 border-surface-variant border-b-4 text-on-surface active:translate-y-0.5 active:border-b-2 transition-all" data-focus="move" type="button">
+<span class="check-badge hidden absolute top-2.5 right-2.5 text-primary">
+<span class="material-symbols-outlined text-xl" data-icon="check_circle" data-weight="fill" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</span>
+<div class="w-12 h-12 rounded-full bg-surface-container-low flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-3xl" data-icon="directions_walk" data-weight="fill" style="font-variation-settings: 'FILL' 1;">directions_walk</span>
+</div>
+<span class="font-headline font-extrabold text-sm">Move more</span>
+</button>
+
+<button class="focus-card relative flex flex-col items-center justify-center gap-2 p-4 rounded-2xl bg-primary-container/30 border-2 border-primary border-b-4 text-on-primary-container active:translate-y-0.5 active:border-b-2 transition-all" data-focus="stronger" type="button">
+<span class="check-badge absolute top-2.5 right-2.5 text-primary">
+<span class="material-symbols-outlined text-xl" data-icon="check_circle" data-weight="fill" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</span>
+<div class="w-12 h-12 rounded-full bg-primary-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-3xl" data-icon="fitness_center" data-weight="fill" style="font-variation-settings: 'FILL' 1;">fitness_center</span>
+</div>
+<span class="font-headline font-extrabold text-sm">Get stronger</span>
+</button>
+
+<button class="focus-card relative flex flex-col items-center justify-center gap-2 p-4 rounded-2xl bg-surface-container-lowest border-2 border-surface-variant border-b-4 text-on-surface active:translate-y-0.5 active:border-b-2 transition-all" data-focus="match" type="button">
+<span class="check-badge hidden absolute top-2.5 right-2.5 text-primary">
+<span class="material-symbols-outlined text-xl" data-icon="check_circle" data-weight="fill" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</span>
+<div class="w-12 h-12 rounded-full bg-surface-container-low flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined text-3xl" data-icon="sports_soccer" data-weight="fill" style="font-variation-settings: 'FILL' 1;">sports_soccer</span>
+</div>
+<span class="font-headline font-extrabold text-sm">Match fit</span>
+</button>
+
+<button class="focus-card relative flex flex-col items-center justify-center gap-2 p-4 rounded-2xl bg-surface-container-lowest border-2 border-surface-variant border-b-4 text-on-surface active:translate-y-0.5 active:border-b-2 transition-all" data-focus="stress" type="button">
+<span class="check-badge hidden absolute top-2.5 right-2.5 text-primary">
+<span class="material-symbols-outlined text-xl" data-icon="check_circle" data-weight="fill" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</span>
+<div class="w-12 h-12 rounded-full bg-surface-container-low flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-3xl" data-icon="eco" data-weight="fill" style="font-variation-settings: 'FILL' 1;">eco</span>
+</div>
+<span class="font-headline font-extrabold text-sm">Less stress</span>
+</button>
+</div>
+</section>
+
+<section class="mb-6">
+<h2 class="font-headline font-bold text-sm text-on-surface-variant mb-3">
+          Daily goal
+        </h2>
+<div class="grid grid-cols-3 gap-2.5" id="goal-pills">
+<button class="goal-pill h-12 rounded-full bg-primary text-on-primary border-2 border-primary-dim border-b-4 font-headline font-extrabold text-sm active:translate-y-0.5 active:border-b-2 transition-all" data-goal="2" type="button">
+            2 min
+          </button>
+<button class="goal-pill h-12 rounded-full bg-surface-container-lowest text-on-surface border-2 border-surface-variant border-b-4 font-headline font-extrabold text-sm active:translate-y-0.5 active:border-b-2 transition-all" data-goal="5" type="button">
+            5 min
+          </button>
+<button class="goal-pill h-12 rounded-full bg-surface-container-lowest text-on-surface border-2 border-surface-variant border-b-4 font-headline font-extrabold text-sm active:translate-y-0.5 active:border-b-2 transition-all" data-goal="10" type="button">
+            10 min
+          </button>
+</div>
+</section>
+</div>
+
+<div class="pt-2">
+<button class="w-full h-14 rounded-2xl bg-primary text-on-primary border-b-4 border-primary-dim font-headline font-extrabold text-base tracking-wide flex items-center justify-center gap-2 active:translate-y-1 active:border-b-0 transition-all" type="button">
+        LET'S GO!
+      </button>
+</div>
+</main>
+</div>

@@ -1,0 +1,128 @@
+<div class="stitch-root bg-surface text-on-surface font-body-md text-body-md antialiased flex justify-center min-h-screen">
+<div class="relative w-full max-w-[412px] min-h-screen bg-surface overflow-hidden flex flex-col shadow-xl">
+
+<div aria-hidden="true" class="absolute inset-0 flex flex-col px-5 pt-4 pb-24 pointer-events-none select-none opacity-45 blur-[1.5px]">
+
+<div class="flex justify-between items-center mb-5">
+<span class="font-headline-sm text-headline-sm text-primary">FitBuddy</span>
+<div class="flex items-center gap-2 font-label-lg text-label-lg text-on-surface">
+<span>5🔥</span>
+<span>320💎</span>
+<span>4/5❤️</span>
+</div>
+</div>
+
+<div class="bg-surface-container rounded-xl p-1 flex mb-5 border-2 border-outline-variant">
+<div class="flex-1 py-2 text-center rounded-lg bg-surface-container-lowest font-label-lg text-label-lg text-primary">Desk</div>
+<div class="flex-1 py-2 text-center rounded-lg font-label-lg text-label-lg text-on-surface-variant">Home</div>
+</div>
+
+<div class="bg-surface-container-lowest rounded-xl p-5 border-2 border-outline-variant border-b-4 mb-4">
+<div class="h-4 w-32 bg-surface-container-high rounded mb-3"></div>
+<div class="h-6 w-48 bg-surface-container rounded mb-4"></div>
+<div class="h-12 w-full bg-primary-container/40 rounded-xl"></div>
+</div>
+
+<div class="bg-surface-container-lowest rounded-xl p-5 border-2 border-outline-variant border-b-4">
+<div class="h-4 w-28 bg-surface-container-high rounded mb-3"></div>
+<div class="h-16 w-full bg-surface-container rounded-xl"></div>
+</div>
+</div>
+
+<div class="absolute inset-0 bg-on-background/65 backdrop-blur-[2px] z-10"></div>
+
+<main class="relative z-20 flex flex-col justify-between flex-1 px-5 pt-5 pb-6">
+
+<header class="flex items-start justify-between gap-3">
+<div class="pt-1">
+<p class="font-label-md text-label-md text-primary-fixed uppercase tracking-wider mb-0.5">Quick Log</p>
+<h1 class="font-headline-md text-headline-md text-on-primary leading-tight">Tap what you just had</h1>
+</div>
+<button aria-label="Close Quick Log" class="w-12 h-12 shrink-0 rounded-full bg-surface-container-lowest text-on-surface border-2 border-outline-variant border-b-4 flex items-center justify-center active:translate-y-1 active:border-b-2 transition-all duration-150" id="close-btn">
+<span class="material-symbols-outlined text-2xl" data-icon="close">close</span>
+</button>
+</header>
+
+<section aria-label="Today's quick log counters" class="flex flex-wrap items-center justify-center gap-2 mt-3">
+<div class="px-3 py-1.5 rounded-full bg-primary-fixed text-on-primary-fixed border-2 border-primary-container flex items-center gap-1.5 font-label-md text-label-md" id="chip-water">
+<span class="material-symbols-outlined text-base" data-icon="water_drop" data-weight="fill" style="font-variation-settings: 'FILL' 1;">water_drop</span>
+<span>Water <span id="count-water">4</span>/8</span>
+</div>
+<div class="px-3 py-1.5 rounded-full bg-secondary-fixed text-on-secondary-fixed border-2 border-secondary-fixed-dim flex items-center gap-1.5 font-label-md text-label-md" id="chip-chai">
+<span class="material-symbols-outlined text-base" data-icon="emoji_food_beverage" data-weight="fill" style="font-variation-settings: 'FILL' 1;">emoji_food_beverage</span>
+<span>Chai <span id="count-chai">2</span></span>
+</div>
+<div class="px-3 py-1.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed border-2 border-tertiary-fixed-dim flex items-center gap-1.5 font-label-md text-label-md" id="chip-snacks">
+<span class="material-symbols-outlined text-base" data-icon="bakery_dining" data-weight="fill" style="font-variation-settings: 'FILL' 1;">bakery_dining</span>
+<span>Snacks <span id="count-snacks">1</span></span>
+</div>
+<div class="px-3 py-1.5 rounded-full bg-surface-container-lowest text-on-surface border-2 border-outline-variant flex items-center gap-1.5 font-label-md text-label-md" id="chip-fruit">
+<span class="material-symbols-outlined text-base text-primary" data-icon="eco" data-weight="fill" style="font-variation-settings: 'FILL' 1;">eco</span>
+<span>Fruit <span id="count-fruit">0</span></span>
+</div>
+</section>
+
+<section class="relative w-full h-[360px] my-auto flex items-center justify-center">
+
+<div class="relative z-20 flex flex-col items-center pointer-events-none">
+
+<div class="w-24 h-24 rounded-full border-4 border-surface-container-lowest bg-tertiary-fixed overflow-hidden shadow-md animate-wobble">
+<img class="w-full h-full object-cover" data-alt="A cheerful, smiling young Indian person's real selfie portrait cropped into a clean circle, warm natural lighting, friendly energetic expression, set against a soft coconut-cream and teal playful fitness app aesthetic with vibrant marigold and kasavu gold accents." src="/stitch/quicklog-a1228239.jpg"/>
+</div>
+
+<div class="-mt-2 w-16 h-12 rounded-t-2xl rounded-b-xl bg-primary-container border-2 border-on-primary-container border-b-4 flex flex-col items-center justify-center relative">
+<div class="w-6 h-1.5 rounded-full bg-tertiary-fixed-dim mb-1"></div>
+<span class="font-label-md text-label-md text-on-primary-container leading-none">FB</span>
+
+<div class="absolute -left-2.5 top-2 w-3 h-5 rounded-full bg-primary-container border-2 border-on-primary-container -rotate-12"></div>
+<div class="absolute -right-2.5 top-2 w-3 h-5 rounded-full bg-primary-container border-2 border-on-primary-container rotate-12"></div>
+</div>
+</div>
+
+<button class="quick-log-btn absolute top-1 left-7 w-[86px] h-[86px] rounded-full bg-primary-container text-on-primary border-2 border-on-primary-container border-b-4 flex flex-col items-center justify-center gap-0.5 active:translate-y-1 active:border-b-2 transition-all duration-150" data-item="water">
+
+<span class="animate-pop-float absolute -top-2.5 -right-1 px-2 py-0.5 rounded-full bg-tertiary-fixed-dim text-on-tertiary-fixed border-2 border-tertiary font-label-md text-label-md shadow-sm">+1</span>
+<span class="material-symbols-outlined text-3xl" data-icon="local_drink" data-weight="fill" style="font-variation-settings: 'FILL' 1;">local_drink</span>
+<span class="font-label-md text-label-md leading-none">Water</span>
+</button>
+
+<button class="quick-log-btn absolute top-1 right-7 w-[86px] h-[86px] rounded-full bg-secondary-container text-on-secondary border-2 border-secondary border-b-4 flex flex-col items-center justify-center gap-0.5 active:translate-y-1 active:border-b-2 transition-all duration-150" data-item="chai">
+<span class="material-symbols-outlined text-3xl" data-icon="emoji_food_beverage" data-weight="fill" style="font-variation-settings: 'FILL' 1;">emoji_food_beverage</span>
+<span class="font-label-md text-label-md leading-none">Chai</span>
+</button>
+
+<button class="quick-log-btn absolute top-[132px] left-0 w-[86px] h-[86px] rounded-full bg-tertiary-fixed-dim text-on-tertiary-fixed border-2 border-tertiary border-b-4 flex flex-col items-center justify-center gap-0.5 active:translate-y-1 active:border-b-2 transition-all duration-150" data-item="snacks">
+<span class="material-symbols-outlined text-3xl" data-icon="bakery_dining" data-weight="fill" style="font-variation-settings: 'FILL' 1;">bakery_dining</span>
+<span class="font-label-md text-label-md leading-none">Snack</span>
+</button>
+
+<button class="quick-log-btn absolute top-[132px] right-0 w-[86px] h-[86px] rounded-full bg-surface-container-lowest text-on-surface border-2 border-outline-variant border-b-4 flex flex-col items-center justify-center gap-0.5 active:translate-y-1 active:border-b-2 transition-all duration-150" data-item="fruit">
+<span class="material-symbols-outlined text-3xl text-primary" data-icon="eco" data-weight="fill" style="font-variation-settings: 'FILL' 1;">eco</span>
+<span class="font-label-md text-label-md leading-none">Fruit</span>
+</button>
+
+<button class="quick-log-btn absolute bottom-1 left-7 w-[86px] h-[86px] rounded-full bg-surface-container-lowest text-on-surface border-2 border-outline-variant border-b-4 flex flex-col items-center justify-center gap-0.5 active:translate-y-1 active:border-b-2 transition-all duration-150" data-item="meal">
+<span class="material-symbols-outlined text-3xl text-secondary-container" data-icon="restaurant" data-weight="fill" style="font-variation-settings: 'FILL' 1;">restaurant</span>
+<span class="font-label-md text-label-md leading-none">Meal</span>
+</button>
+
+<button class="quick-log-btn absolute bottom-1 right-7 w-[86px] h-[86px] rounded-full bg-primary-fixed text-on-primary-fixed border-2 border-primary border-b-4 flex flex-col items-center justify-center gap-0.5 active:translate-y-1 active:border-b-2 transition-all duration-150" data-item="walk">
+<span class="material-symbols-outlined text-3xl" data-icon="directions_walk" data-weight="fill" style="font-variation-settings: 'FILL' 1;">directions_walk</span>
+<span class="font-label-md text-label-md leading-none">Walk</span>
+</button>
+</section>
+
+<footer class="pt-2">
+<div class="animate-toast w-full bg-surface-container-lowest rounded-xl px-4 py-3.5 border-2 border-outline-variant border-b-4 flex items-center justify-between gap-3" id="toast-banner">
+<div class="flex items-center gap-2.5">
+<div class="w-9 h-9 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-xl" data-icon="celebration" data-weight="fill" style="font-variation-settings: 'FILL' 1;">celebration</span>
+</div>
+<p class="font-title-md text-title-md text-on-surface" id="toast-text">Poli! Hydrated</p>
+</div>
+<span class="px-3 py-1 rounded-full bg-tertiary-fixed-dim text-on-tertiary-fixed border-2 border-tertiary font-label-md text-label-md shrink-0" id="toast-badge">+5 HP</span>
+</div>
+</footer>
+</main>
+</div>
+</div>

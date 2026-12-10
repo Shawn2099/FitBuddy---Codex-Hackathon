@@ -20,64 +20,91 @@ const step = async (name, fn) => {
   console.log(`ok - ${name}`);
 };
 
-await step("01-welcome", async () => {
-  await page.goto(base);
-  await page.getByPlaceholder("Your name").fill("Shawn");
-  await page.getByRole("button", { name: "Next" }).click();
+await step("camera closes when selfie is skipped during permission prompt", async () => {
+  const racePage = await ctx.newPage();
+  await racePage.addInitScript(() => {
+    const getUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    let release;
+    window.releasePendingCamera = () => release?.();
+    navigator.mediaDevices.getUserMedia = (constraints) =>
+      new Promise((resolve, reject) => {
+        release = () =>
+          getUserMedia(constraints).then(
+            (stream) => {
+              window.testCameraStream = stream;
+              resolve(stream);
+            },
+            reject,
+          );
+      });
+  });
+  try {
+    await racePage.goto(base);
+    await racePage.waitForFunction(() => typeof window.releasePendingCamera === "function");
+    await racePage.locator("[data-next]").click();
+    await racePage.locator("[data-hours]").waitFor();
+    await racePage.evaluate(() => window.releasePendingCamera());
+    await racePage.waitForFunction(() => window.testCameraStream?.getTracks()[0]?.readyState === "ended", null, { timeout: 5000 });
+  } finally {
+    await racePage.close();
+  }
 });
-await step("02-selfie", async () => {
-  await page.getByRole("button", { name: /Take selfie/ }).waitFor();
+
+await step("01-selfie", async () => {
+  await page.goto(base);
+  await page.getByRole("button", { name: /Take selfie/i }).waitFor();
   await page.waitForTimeout(1500);
-  await page.getByRole("button", { name: /Take selfie/ }).click();
+  await page.getByRole("button", { name: /Take selfie/i }).click();
   await page.getByRole("button", { name: "Looks good!" }).waitFor({ timeout: 15000 });
   await page.getByRole("button", { name: "Looks good!" }).click();
 });
-await step("03-about", async () => {
-  await page.getByRole("button", { name: "Neck" }).click();
+await step("02-about", async () => {
+  await page.locator('[data-pain="neck"]').click();
   await page.getByRole("button", { name: "Next" }).click();
 });
-await step("04-goal", async () => {
+await step("03-goal", async () => {
+  await page.getByPlaceholder("Your name").fill("Shawn");
   await page.getByRole("button", { name: "Let's go!" }).click();
   await page.getByText("Neck Saver").waitFor();
 });
-await step("05-today", async () => {
+await step("04-today", async () => {
   await page.getByText("Picked for you: neck pain").waitFor();
 });
-await step("06-quicklog", async () => {
+await step("05-quicklog", async () => {
   await page.locator("[data-buddy]").first().click();
-  await page.getByRole("button", { name: /Water/ }).first().click();
+  await page.getByRole("button", { name: "Log water", exact: true }).click();
   await page.getByText("Poli! Hydrated").waitFor();
-  await page.getByRole("button", { name: "Close" }).click();
+  await page.getByRole("button", { name: "Close Quick Log" }).click();
 });
-await step("07-setup", async () => {
+await step("06-setup", async () => {
   await page.getByRole("button", { name: /Start desk snack/i }).click();
   await page.getByText("Sit facing your laptop").waitFor();
   await page.getByRole("button", { name: "Sleepy" }).click();
 });
-await step("08-workout", async () => {
+await step("07-workout", async () => {
   // The fake camera shows no person, so use the "Start anyway" fallback.
   await page.getByRole("button", { name: "Start anyway" }).waitFor({ timeout: 15000 });
   await page.getByRole("button", { name: "Start anyway" }).dispatchEvent("click");
   await page.getByText("Up next").waitFor();
   await page.waitForTimeout(5000);
 });
-await step("09-summary", async () => {
-  await page.getByRole("button", { name: /Finish now/ }).click();
-  await page.getByText(/Poli! Adipoli!|Level|No worries, eda!/).first().waitFor();
+await step("08-summary", async () => {
+  await page.getByRole("button", { name: /Finish now/i }).click();
+  await page.getByText(/Poli! Adipoli!|Level|No worries, eda!/i).first().waitFor();
 });
-await step("10-day", async () => {
+await step("09-day", async () => {
   await page.goto(`${base}/#/day`);
   await page.getByText("Your day with Buddy").waitFor();
 });
-await step("11-profile", async () => {
+await step("10-profile", async () => {
   await page.goto(`${base}/#/profile`);
   await page.getByText("This week").waitFor();
 });
-await step("12-settings", async () => {
+await step("11-settings", async () => {
   await page.goto(`${base}/#/settings`);
   await page.getByText("Coach language").waitFor();
 });
-await step("13-help", async () => {
+await step("12-help", async () => {
   await page.goto(`${base}/#/help?kind=blocked`);
   await page.getByText("I can't see you yet!").waitFor();
 });
