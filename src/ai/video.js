@@ -168,7 +168,7 @@ export async function extractFrames(video, { onProgress, getPose } = {}) {
     await seek(video, t);
     ctx.drawImage(video, 0, 0, c.width, c.height);
     const lm = safeDetect(pose, video);
-    frames.push({ t, image: c.toDataURL("image/jpeg", 0.72), summary: pose ? summarizeFrame(lm) : "Pose: not measured.", person: Boolean(lm) });
+    frames.push({ t, image: c.toDataURL("image/jpeg", 0.72), summary: pose ? summarizeFrame(lm) : "Pose: not measured.", angles: lm ? jointAngles(lm) : null, person: Boolean(lm) });
     onProgress?.(frames.length, times.length);
   }
   return frames;

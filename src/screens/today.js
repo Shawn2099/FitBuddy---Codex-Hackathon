@@ -9,6 +9,7 @@ import * as store from "../store.js";
 import { buildPlan, nextNudge } from "../plan/plan.js";
 import { openPromises } from "../state/promises.js";
 import { nextStep } from "./next-step.js";
+import { todaysCoachDrill } from "../state/coachPlan.js";
 
 export function render(app, params) {
   function draw() {
@@ -18,7 +19,7 @@ export function render(app, params) {
     const day = store.progress.dayStats(s);
     const plan = buildPlan(profile, { mode: "desk", energy: "okay", minutesSitting: minutes, history: s.history });
     const nudge = nextNudge({ hour: new Date().getHours(), minutesSitting: minutes, logs: day.logs, lastLog: store.runtime.lastLog });
-    const step = nextStep({ minutesSitting: minutes, timeline: day.timeline, promises: openPromises() });
+    const step = nextStep({ minutesSitting: minutes, timeline: day.timeline, promises: openPromises(), coachDrill: todaysCoachDrill(store.progress.dayKey()) });
 
     view(app, tpl, {
       topbar: topBar(),
@@ -43,6 +44,7 @@ export function render(app, params) {
         toast(r.reply, { iconName: "water_drop" });
         draw();
       } else if (step.action === "snap") location.hash = "#/snap";
+      else if (step.action === "coach") location.hash = "#/coach?plan=today";
       else location.hash = `#/setup?mode=${step.action}`;
     };
   }

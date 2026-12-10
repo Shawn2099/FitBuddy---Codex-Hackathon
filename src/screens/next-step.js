@@ -14,7 +14,7 @@ function clock(ms) {
 }
 
 /**
- * @param {{minutesSitting:number, timeline?:{t:number,kind:string}[], promises?:{text:string,due:string}[], mealsSnapped?:number}} state
+ * @param {{minutesSitting:number, timeline?:{t:number,kind:string}[], promises?:{text:string,due:string}[], mealsSnapped?:number, coachDrill?:{title:string,day:number}}} state
  *   timeline is today's log/session entries; promises are the open ones.
  * @param {number|Date} now
  * @returns {{id:string, icon:string, title:string, why:string, action:string, label:string}}
@@ -51,6 +51,10 @@ export function nextStep(state, now = Date.now()) {
   if (due) {
     const text = due.text.replace(/[.!\s]+$/, "");
     return { id: "promise", icon: "handshake", title: `Your promise: ${text} before ${clock(due.ms)}`, why: "You told me you would. I believe in you!", action: /desk|neck|stretch/i.test(text) ? "desk" : "home", label: "Do it now" };
+  }
+
+  if (state.coachDrill) {
+    return { id: "coach", icon: "sports", title: state.coachDrill.title, why: `Day ${state.coachDrill.day} of your 7-day plan. A few minutes only.`, action: "coach", label: "Start drill" };
   }
 
   const worked = timeline.some((e) => e.kind.startsWith("session:"));

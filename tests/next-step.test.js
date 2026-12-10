@@ -30,6 +30,17 @@ describe("nextStep", () => {
     const far = new Date(at(23)).toISOString();
     expect(nextStep({ ...base, timeline: [water(now)], promises: [{ text: "x", due: far }] }, now).id).toBe("ontrack");
   });
+  it("shows today's coach drill after the promise rule", () => {
+    const now = at(16);
+    const coachDrill = { title: "Badminton drill: half-speed smash (5 min)", day: 2 };
+    const s = nextStep({ ...base, timeline: [water(now)], coachDrill }, now);
+    expect(s.id).toBe("coach");
+    expect(s.title).toContain("half-speed smash");
+    expect(s.label).toBe("Start drill");
+    const due = new Date(at(18)).toISOString();
+    expect(nextStep({ ...base, timeline: [water(now)], coachDrill, promises: [{ text: "10 squats", due }] }, now).id).toBe("promise");
+    expect(nextStep({ ...base, timeline: [water(now)], coachDrill, minutesSitting: 50 }, now).id).toBe("desk");
+  });
   it("evening without a workout suggests one", () => {
     const now = at(18, 30);
     expect(nextStep({ ...base, timeline: [water(now)] }, now).id).toBe("home");
