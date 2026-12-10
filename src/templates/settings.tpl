@@ -7,6 +7,15 @@
 <h1 class="font-headline font-extrabold text-2xl tracking-tight text-on-surface">Settings</h1>
 </header>
 <main class="flex-1 px-4 pt-2 pb-10 flex flex-col gap-5">
+<section class="hidden flex flex-col gap-2" data-share-card="">
+<h2 class="font-headline font-bold text-sm text-on-surface-variant px-2 tracking-wide">Open on a phone</h2>
+<div class="bg-primary-container text-on-primary-container rounded-xl border-2 border-primary border-b-4 p-4 flex flex-col gap-2 text-center">
+<span class="font-body text-sm">Open the public link, then type this passcode</span>
+<span class="font-body font-bold text-sm break-all hidden" data-share-url=""></span>
+<span class="font-headline font-extrabold text-5xl tracking-[0.25em] tabular-nums" data-share-pin=""></span>
+<span class="font-label text-xs">Only shown on this laptop.</span>
+</div>
+</section>
 <section class="flex flex-col gap-2">
 <h2 class="font-headline font-bold text-sm text-on-surface-variant px-2 tracking-wide">Audio &amp; Coach</h2>
 <div class="bg-surface-container-lowest rounded-xl border-2 border-outline-variant border-b-4 overflow-hidden divide-y-2 divide-surface-container">

@@ -88,6 +88,8 @@ if [ -n "$CF" ]; then
         echo
         echo "Phone (works anywhere, real https): $TURL"
         node -e 'require("qrcode-terminal").generate(process.argv[1], { small: true })' "$TURL"
+        PIN="${FITBUDDY_PIN:-$(cat data/pin.txt 2>/dev/null)}"
+        [ -n "$PIN" ] && echo "Passcode for that link: $PIN   (also shown in FitBuddy Settings on this laptop)"
         echo "Open this on your phone and Add to Home screen for the notification buddy"
         break
       fi

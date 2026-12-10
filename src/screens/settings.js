@@ -46,6 +46,20 @@ function mountInstallHint(box, app) {
   window.addEventListener("beforeinstallprompt", () => setTimeout(show, 0), { once: true });
 }
 
+/** Public-link passcode for guests (judges). The server only answers on the laptop itself. */
+async function mountShareCard(box) {
+  if (!box) return;
+  const info = await fetch("/api/share").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  if (!info?.pin || !box.isConnected) return;
+  box.querySelector("[data-share-pin]").textContent = info.pin;
+  if (info.url) {
+    const url = box.querySelector("[data-share-url]");
+    url.textContent = info.url;
+    url.classList.remove("hidden");
+  }
+  box.classList.remove("hidden");
+}
+
 const VOICE_LABELS = {
   kochi: ["Kochi buddy", "Malayali, warm and upbeat"],
   thrissur: ["Thrissur buddy", "Strong Thrissur accent, Malayalam words"],
@@ -234,6 +248,7 @@ export function render(app) {
   };
 
   mountHealthRow($("[data-health-row]", app));
+  mountShareCard($("[data-share-card]", app));
 
   $("[data-reset]", app).onclick = () => {
     if (confirm("Reset your buddy, XP and logs on this device?")) {

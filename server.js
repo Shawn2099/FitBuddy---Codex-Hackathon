@@ -12,7 +12,7 @@ import placesRouter from "./server/places.js";
 import { partnerApi, partnerPage } from "./server/partner.js";
 import { announce, createMcpRouter, loadToken } from "./server/mcp.js";
 import memoryRouter from "./server/memory.js";
-import gate from "./server/gate.js";
+import gate, { isTunnelled, pin as gatePin } from "./server/gate.js";
 import { buildInstructions, normalizeTone } from "./server/persona.js";
 import { drillInstructions } from "./server/drill.js";
 import { createPushRouter, startScheduler } from "./server/push.js";
@@ -103,6 +103,13 @@ app.get("/api/health", (_req, res) => {
   res.json({ ok: true, voice: Boolean(process.env.OPENAI_API_KEY) });
 });
 
+// Public-link passcode, shown in Settings on the laptop only (never through the tunnel).
+const isLoopback = (ip = "") => ip === "::1" || ip.startsWith("127.") || ip.startsWith("::ffff:127.");
+app.get("/api/share", (req, res) => {
+  if (isTunnelled(req.headers) || !isLoopback(req.socket.remoteAddress)) return res.status(404).end();
+  res.set("Cache-Control", "no-store").json({ pin: gatePin, url: (process.env.PUBLIC_URL ?? "").replace(/\/+$/, "") || null });
+});
+
 // Browser sends its SDP offer; we start the GPT-Live session and return the SDP answer.
 app.post("/api/session", async (req, res) => {
   const origin = req.headers.origin;
@@ -183,7 +190,10 @@ if (process.env.NODE_ENV !== "test") {
   });
   if (HTTPS_PORT) {
     try {
-      https.createServer(lanCert(), app).listen(HTTPS_PORT, "0.0.0.0", () => {
+      const lan = https.createServer(lanCert(), app);
+      // Another FitBuddy (or anything) on this port must not take the whole server down.
+      lan.on("error", (err) => console.warn(`Local-network HTTPS is off (port ${HTTPS_PORT}): ${err.code || err.message}`));
+      lan.listen(HTTPS_PORT, "0.0.0.0", () => {
         const urls = lanAddresses().map((ip) => `https://${ip}:${HTTPS_PORT}`);
         if (!urls.length) return console.log("No Wi-Fi/LAN address found: connect to a network to use FitBuddy on your phone.");
         console.log(`\nOn your phone or any device on this Wi-Fi:\n  ${urls.join("\n  ")}`);

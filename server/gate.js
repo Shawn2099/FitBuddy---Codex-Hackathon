@@ -88,7 +88,7 @@ button:active{transform:translateY(3px);border-bottom-width:3px}
 <div class="buddy" aria-hidden="true"><i></i><i></i><b></b></div>
 <h1>${esc(title)}</h1><p>Ask the person who shared this link.</p>
 ${error ? "" : `<form method="post" action="/__gate"><input type="hidden" name="next" value="${esc(next)}">
-<input name="pin" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="8" autofocus required aria-label="Passcode">
+<input name="pin" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="8" autofocus required aria-label="Passcode">
 <button type="submit">Let me in</button></form>`}
 ${error ? `<p class="err">${esc(error)}</p>` : ""}
 </main></body></html>`;
@@ -123,7 +123,7 @@ export function createGate({ pin, secret, limiter = createLimiter() }) {
 }
 
 const dir = path.resolve("data");
-const pin = loadPin(dir);
+export const pin = loadPin(dir);
 const secret = loadFile(path.join(dir, "gate-secret.txt"), () => crypto.randomBytes(32).toString("hex"));
 if (process.env.NODE_ENV !== "test") console.log(`Passcode for the public link: ${pin}`);
 
