@@ -98,6 +98,7 @@
 <h3 class="font-label-lg text-label-lg text-secondary uppercase tracking-wider">Logged on the call</h3>
 <ul class="flex flex-wrap gap-2" data-sum-logs=""></ul>
 </div>
+<p class="mt-4 font-label-lg text-label-lg text-primary-fixed hidden" data-sum-memory=""></p>
 <div class="mt-auto pt-8 flex flex-col gap-3">
 <a class="w-full py-4 rounded-xl bg-secondary-container text-on-secondary-container font-label-lg text-label-lg text-center border-b-4 border-secondary active:translate-y-0.5 active:border-b-0 transition-all" data-start="" href="#/setup?mode=desk">Start now</a>
 <a class="w-full py-3.5 rounded-xl bg-primary-fixed/20 border-2 border-primary-fixed/40 font-label-lg text-label-lg text-center" href="#/today">Later</a>

@@ -16,6 +16,7 @@ import { sfx, vibrate } from "../audio/sfx.js";
 import { coach } from "../coach/coach.js";
 import { sittingState } from "../desk/sitting.js";
 import * as bus from "../bus.js";
+import { turnCollector, recordSession } from "../state/memory.js";
 import { createJuice } from "../fx/juice.js";
 
 const BAD_FRAMES_FOR_CUE = 3; // cue only after a few bad frames in a row (PRD: smoothing)
@@ -204,7 +205,8 @@ export function render(app) {
       return { ending: true };
     },
   };
-  const coachOpts = () => ({ name: store.get().profile.name, mode: "workout", tools: voiceTools });
+  const talk = turnCollector();
+  const coachOpts = () => ({ name: store.get().profile.name, mode: "workout", tools: voiceTools, onTranscript: (side, d) => talk.add(side, d) });
 
   function handleForm(lms, now) {
     const exId = plan.exercises[idx].id;
@@ -342,5 +344,6 @@ export function render(app) {
     stopCamera(stream);
     store.runtime.stream = null;
     coach.stop();
+    recordSession({ kind: "workout", turns: talk.turns, skipped: results.every((r) => r.reps === 0) });
   };
 }

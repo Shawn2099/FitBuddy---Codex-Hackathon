@@ -7,6 +7,7 @@ import tpl from "../templates/call.tpl?raw";
 import * as store from "../store.js";
 import { coach } from "../coach/coach.js";
 import { addPromise, markPromise, listPromises, recordCall, buildCallContext } from "../state/promises.js";
+import { listMemory, memoryBrief, rememberLine, recordSession, turnCollector } from "../state/memory.js";
 import { vibrate } from "../audio/sfx.js";
 
 const fmtTime = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -23,6 +24,8 @@ export function render(app) {
   });
 
   const made = [];
+  const marks = { kept: 0, broken: 0 };
+  const talk = turnCollector();
   const logged = [];
   let startMode = null;
   let startedAt = 0;
@@ -51,6 +54,7 @@ export function render(app) {
     mark_promise({ id, status }) {
       const p = markPromise(id, status);
       if (!p) throw new Error("no such promise");
+      if (status in marks) marks[status]++;
       return { id, status: p.status };
     },
     log_item({ item }) {
@@ -68,6 +72,7 @@ export function render(app) {
 
   function caption(side, text) {
     if (!text) return;
+    talk.add(side, text);
     const box = $(`[data-cap-${side}]`, app);
     const p = $(`[data-cap-${side}-text]`, app);
     if (capSide !== side) p.textContent = ""; // new turn replaces the old caption of that side
@@ -104,6 +109,10 @@ export function render(app) {
         return li;
       }),
     );
+    const mem = $("[data-sum-memory]", app);
+    const line = rememberLine(listMemory());
+    mem.textContent = line;
+    mem.classList.toggle("hidden", !line);
     const start = $("[data-start]", app);
     start.setAttribute("href", `#/setup?mode=${startMode ?? (s.profile?.mode === "home" ? "home" : "desk")}`);
   }
@@ -116,6 +125,10 @@ export function render(app) {
     coach.hangUp();
     if (startedAt) recordCall("answered", { seconds: Math.round((Date.now() - startedAt) / 1000), promises: made.length });
     summary();
+    const day = store.progress.dayStats(store.get());
+    recordSession({ kind: "call", turns: talk.turns, made: made.length, ...marks, skipped: day.sessions === 0 }).then(() => {
+      if (document.body.contains(app.querySelector("[data-sum-memory]"))) summary();
+    });
   }
 
   $("[data-decline]", app).onclick = () => {
@@ -129,7 +142,8 @@ export function render(app) {
     clearInterval(buzz);
     show("call");
     const status = $("[data-status]", app);
-    const context = buildCallContext(store.get(), listPromises());
+    const brief = memoryBrief(listMemory());
+    const context = [buildCallContext(store.get(), listPromises()), brief ? `Memory of past calls: ${brief}` : ""].filter(Boolean).join("\n");
     const mode = await coach.start({
       name,
       mode: "call",
