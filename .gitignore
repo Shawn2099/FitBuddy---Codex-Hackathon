@@ -19,3 +19,5 @@ public/mediapipe-wasm/
 *.db
 .cert/
 __pycache__/
+data/*.json
+data/mcp-token.txt

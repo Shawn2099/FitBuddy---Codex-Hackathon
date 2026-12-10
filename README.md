@@ -34,6 +34,24 @@ Open the printed `https://….trycloudflare.com` link on the phone (Chrome), the
 
 `start.sh` starts a Cloudflare quick tunnel automatically when `cloudflared` is installed (run `tools/get-cloudflared.sh` once to fetch it into `~/.local/bin`, no sudo) and prints the `https://….trycloudflare.com` link with a QR code. Open it on the phone in Chrome and **Add to Home screen**. Then turn on **Settings → Buddy in notifications** (or tap **Nudge me** on Today) and allow notifications. A silent notification stays in the shade with your counts (`💧 4/8 · ☕ 2 · 🍪 1`); its **Water +1** and **Snack +1** buttons log without opening the app, and tapping it opens quick log. Web notifications cannot be truly pinned: if you swipe it away it comes back, but Android may still hide it if Chrome is killed, and the tunnel URL changes on every start. Notifications do not work on the self-signed `:3443` address.
 
+## Use FitBuddy in ChatGPT
+
+FitBuddy is also a ChatGPT app: an MCP server at `/mcp` (`server/mcp.js`) with four tools and a FitBuddy card widget. Say "log 2 chai to FitBuddy" or "how's my FitBuddy streak?" in ChatGPT and the card appears.
+
+- `log_item {item, count}` (water, chai, snack, fruit, meal, walk), `get_today`, `make_promise {text, due}`, `start_workout {mode}` (returns a link to the app).
+- Your data lives in the browser, so the app pushes a small snapshot to the server (`/api/sync/snapshot`, stored in `data/fitbuddy.json`) and picks up logs made from ChatGPT every 20 s while it is open (toast: "Logged from ChatGPT: 2 chai"). Keep FitBuddy open on a device, or open it later: queued logs are applied then.
+
+Connect it:
+
+1. Start the app (`npm run dev`) and the tunnel (see "Or from anywhere"). Set `PUBLIC_URL=https://<your-tunnel>.trycloudflare.com` in `.env` (used for the printed URL and workout links), then restart.
+2. The server prints `ChatGPT connector URL (keep secret): <PUBLIC_URL>/mcp/<token>`. The token is generated on first run and kept in `data/mcp-token.txt` (gitignored). Treat the URL like a password; delete the file and restart to rotate it.
+3. In ChatGPT open the Plugins/Apps page (`chatgpt.com/plugins`; in older UIs Settings, Apps & Connectors, Advanced, Developer mode), choose Add custom MCP server (Create connector), name it FitBuddy, paste the URL, set authentication to None (the secret is in the URL; `Authorization: Bearer <token>` also works at plain `/mcp`), accept the warning and create it.
+4. Start a new chat, type `@FitBuddy` (or enable it under the + menu) and try "log 2 chai to FitBuddy".
+
+After you change tools or the widget, restart the server and press Refresh on the connection in ChatGPT. Test locally without ChatGPT: `npx @modelcontextprotocol/inspector` with Streamable HTTP and `http://localhost:3000/mcp/<token>`.
+
+Widget and server structure follow [openai/openai-apps-sdk-examples](https://github.com/openai/openai-apps-sdk-examples) (MIT) and the Apps SDK docs.
+
 ## Checks
 
 ```bash

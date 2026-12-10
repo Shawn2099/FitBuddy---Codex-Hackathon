@@ -3,6 +3,7 @@ import * as store from "./store.js";
 import { sfx } from "./audio/sfx.js";
 import { startSittingClock } from "./desk/sitting.js";
 import { registerServiceWorker } from "./notify.js";
+import { initSync } from "./sync.js";
 
 const routes = {
   onboarding: () => import("./screens/onboarding.js"),
@@ -53,3 +54,4 @@ window.addEventListener("pointerdown", () => sfx.unlock(), { once: true });
 render();
 startSittingClock();
 registerServiceWorker();
+initSync();

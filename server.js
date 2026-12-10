@@ -7,6 +7,8 @@ import ViteExpress from "vite-express";
 import qrcode from "qrcode-terminal";
 import { lanAddresses, lanCert } from "./lan.js";
 import aiRouter from "./server/ai.js";
+import syncRouter from "./server/sync.js";
+import { announce, createMcpRouter, loadToken } from "./server/mcp.js";
 import memoryRouter from "./server/memory.js";
 
 if (fs.existsSync(".env")) process.loadEnvFile(".env");
@@ -107,6 +109,11 @@ export function coachInstructions({ name, language, mode = "workout", context = 
 const app = express();
 app.use("/api/ai", express.json({ limit: "8mb" }), aiRouter);
 app.use("/api/memory", express.json({ limit: "256kb" }), memoryRouter);
+// ChatGPT app: MCP at /mcp/<secret token> (server/mcp.js) and browser<->server data sync (server/sync.js).
+const mcpToken = loadToken();
+app.use("/mcp", createMcpRouter(mcpToken));
+app.use("/api/sync", syncRouter);
+if (process.env.NODE_ENV !== "test") setTimeout(() => announce(mcpToken, PORT), 800);
 app.use(express.json({ limit: "64kb" }));
 
 app.get("/api/health", (_req, res) => {

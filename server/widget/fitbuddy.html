@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FitBuddy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --teal:#0FB5A3; --teal-d:#0a8a7c; --gold:#FFB020; --ink:#12302d; --mute:#5b7a76; --bg:#f4fbfa; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Lexend", system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:transparent; }
+  .card { background:var(--bg); border-radius:20px; padding:14px; max-width:420px; margin:0 auto; border:2px solid #d3efeb; }
+  .top { display:flex; align-items:center; gap:12px; }
+  .face { width:56px; height:56px; flex:none; animation:wob 3s ease-in-out infinite; transform-origin:50% 90%; }
+  @keyframes wob { 0%,100%{transform:rotate(-5deg)} 50%{transform:rotate(5deg)} }
+  @media (prefers-reduced-motion: reduce) { .face { animation:none } }
+  .hello { flex:1; min-width:0; }
+  .hello b { display:block; font-size:16px; line-height:1.2; }
+  .hello span { font-size:12px; color:var(--mute); }
+  .streak { background:#fff3d6; color:#8a5a00; border-radius:999px; padding:6px 12px; font-weight:700; font-size:15px; white-space:nowrap; }
+  .row { display:flex; align-items:center; gap:14px; margin-top:12px; }
+  .ring { position:relative; width:84px; height:84px; flex:none; }
+  .ring svg { width:84px; height:84px; transform:rotate(-90deg); }
+  .ring .num { position:absolute; inset:0; display:grid; place-items:center; text-align:center; font-weight:700; font-size:18px; line-height:1; }
+  .ring .num small { display:block; font-size:10px; font-weight:400; color:var(--mute); margin-top:2px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; flex:1; }
+  .chip { background:#fff; border:1.5px solid #cfeae6; border-radius:999px; padding:5px 10px; font-size:13px; font-weight:600; }
+  .chip.on { border-color:var(--teal); color:var(--teal-d); }
+  .note { margin-top:12px; background:#fff; border-radius:12px; padding:8px 10px; font-size:13px; border-left:4px solid var(--gold); }
+  .note small { color:var(--mute); display:block; }
+  .toast { margin-top:10px; font-size:13px; font-weight:600; color:var(--teal-d); }
+  .btn { margin-top:12px; display:block; width:100%; border:0; border-radius:14px; padding:11px; background:var(--teal); color:#fff; font:700 15px "Lexend", system-ui, sans-serif; cursor:pointer; text-align:center; text-decoration:none; }
+  .btn:hover { background:var(--teal-d); }
+  .btn:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
+  .foot { margin-top:6px; text-align:center; font-size:11px; color:var(--mute); }
+</style>
+</head>
+<body>
+<div class="card" id="card" aria-live="polite">
+  <div class="top">
+    <svg class="face" viewBox="0 0 64 64" role="img" aria-label="FitBuddy">
+      <circle cx="32" cy="34" r="27" fill="#0FB5A3"/>
+      <circle cx="32" cy="34" r="27" fill="none" stroke="#0a8a7c" stroke-width="3"/>
+      <ellipse cx="22" cy="31" rx="4.2" ry="5.2" fill="#fff"/><ellipse cx="42" cy="31" rx="4.2" ry="5.2" fill="#fff"/>
+      <circle cx="23" cy="32" r="2.4" fill="#12302d"/><circle cx="43" cy="32" r="2.4" fill="#12302d"/>
+      <path d="M22 43 Q32 52 42 43" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="15" cy="40" r="3.5" fill="#FFB020" opacity=".75"/><circle cx="49" cy="40" r="3.5" fill="#FFB020" opacity=".75"/>
+      <path d="M32 7 Q28 1 33 0 Q37 3 32 7Z" fill="#FFB020"/>
+    </svg>
+    <div class="hello"><b id="hello">FitBuddy</b><span id="sub">Loading your day...</span></div>
+    <div class="streak" id="streak" title="Day streak">🔥 0</div>
+  </div>
+  <div class="row">
+    <div class="ring">
+      <svg viewBox="0 0 84 84" aria-hidden="true">
+        <circle cx="42" cy="42" r="34" fill="none" stroke="#d3efeb" stroke-width="10"/>
+        <circle id="arc" cx="42" cy="42" r="34" fill="none" stroke="#0FB5A3" stroke-width="10" stroke-linecap="round" stroke-dasharray="213.6" stroke-dashoffset="213.6"/>
+      </svg>
+      <div class="num"><div><span id="water">0/8</span><small>water</small></div></div>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="note" id="promise" hidden></div>
+  <div class="toast" id="toast" hidden></div>
+  <a class="btn" id="open" href="#" target="_blank" rel="noopener">Open FitBuddy</a>
+  <div class="foot" id="foot"></div>
+</div>
+<script>
+(() => {
+  // Bridge pattern adapted from openai/openai-apps-sdk-examples (MIT) and the MCP Apps ui/* spec.
+  const $ = (id) => document.getElementById(id);
+  const ICON = { water: "💧", chai: "☕", snack: "🍪", fruit: "🍎", meal: "🍛", walk: "🚶" };
+  let last = null;
+
+  function text(el, v) { el.textContent = v; }
+
+  function render(data) {
+    if (!data || typeof data !== "object") return;
+    last = data;
+    const t = data.today || {};
+    const goal = data.waterGoal || 8;
+    const w = Number(t.water) || 0;
+    text($("hello"), data.name ? "Hi " + data.name + "!" : "FitBuddy");
+    text($("sub"), "Level " + (data.level || 1) + " · " + (data.xp || 0) + " XP");
+    text($("streak"), "🔥 " + (data.streak || 0));
+    text($("water"), w + "/" + goal);
+    $("arc").setAttribute("stroke-dashoffset", String(213.6 * (1 - Math.min(1, w / goal))));
+    const chips = $("chips");
+    chips.textContent = "";
+    for (const id of ["chai", "snack", "fruit", "meal", "walk"]) {
+      const n = Number(t[id]) || 0;
+      if (!n && id !== "chai" && id !== "snack") continue;
+      const c = document.createElement("span");
+      c.className = "chip" + (n ? " on" : "");
+      c.textContent = ICON[id] + " " + id + " " + n;
+      chips.appendChild(c);
+    }
+    if (t.workouts) {
+      const c = document.createElement("span");
+      c.className = "chip on";
+      c.textContent = "💪 " + t.workouts + " workout" + (t.workouts > 1 ? "s" : "") + (t.reps ? " · " + t.reps + " reps" : "");
+      chips.appendChild(c);
+    }
+    const p = (data.openPromises || [])[0];
+    const pe = $("promise");
+    pe.hidden = !p;
+    if (p) {
+      pe.textContent = "Promise: " + p.text;
+      const d = document.createElement("small");
+      const when = new Date(p.due);
+      d.textContent = isNaN(when) ? "" : "Due " + when.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      pe.appendChild(d);
+    }
+    const te = $("toast");
+    te.hidden = !data.message;
+    text(te, data.message || "");
+    const a = $("open");
+    a.href = data.link || "#";
+    a.dataset.href = data.link || "";
+    a.hidden = !data.link;
+    text($("foot"), data.synced === false ? "Open the FitBuddy app once so your day can sync." : data.pendingLogs ? "Syncing to your app..." : "");
+  }
+
+  function openLink(href) {
+    if (!href) return;
+    try {
+      if (window.openai && typeof window.openai.openExternal === "function") { window.openai.openExternal({ href }); return; }
+    } catch (e) { /* fall through */ }
+    window.parent.postMessage({ jsonrpc: "2.0", id: "open-" + Date.now(), method: "ui/open-link", params: { url: href } }, "*");
+  }
+  $("open").addEventListener("click", (e) => {
+    e.preventDefault();
+    openLink($("open").dataset.href);
+  });
+
+  // MCP Apps bridge: receive tool results as ui/notifications/tool-result.
+  window.addEventListener("message", (event) => {
+    if (event.source !== window.parent) return;
+    const m = event.data;
+    if (!m || m.jsonrpc !== "2.0") return;
+    if (m.method === "ui/notifications/tool-result") render(m.params && m.params.structuredContent);
+  }, { passive: true });
+  try {
+    window.parent.postMessage({ jsonrpc: "2.0", id: 1, method: "ui/initialize", params: { appInfo: { name: "fitbuddy", version: "1.0.0" }, appCapabilities: {}, protocolVersion: "2026-01-26" } }, "*");
+    window.parent.postMessage({ jsonrpc: "2.0", method: "ui/notifications/initialized", params: {} }, "*");
+  } catch (e) { /* standalone preview */ }
+
+  // ChatGPT compatibility alias: window.openai.toolOutput.
+  function fromGlobals() { if (window.openai && window.openai.toolOutput) render(window.openai.toolOutput); }
+  window.addEventListener("openai:set_globals", fromGlobals, { passive: true });
+  fromGlobals();
+  window.__fitbuddyRender = render;
+})();
+</script>
+</body>
+</html>
