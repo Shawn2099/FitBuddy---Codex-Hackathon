@@ -1,14 +1,12 @@
 // GET /api/places?lat=&lng=&r= : nearby gyms, parks, turfs and pools.
 // Overpass (several mirrors, raced) -> 7-day disk cache (stale served if Overpass fails) -> bundled Kochi list.
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import express from "express";
+import { readJson, writeJson } from "./store.js";
+import KOCHI from "./kochi-places.json" with { type: "json" };
 import { buildQuery, cacheKey, clampRadius, parseElements, fallbackPlaces } from "../src/map/places.js";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const CACHE_FILE = path.join(here, "..", "data", "places-cache.json");
-const KOCHI_FILE = path.join(here, "kochi-places.json");
+const CACHE_FILE = "data/places-cache.json";
+const MAX_CACHE = 150; // grid cells kept; oldest dropped first (keeps the D1 row small)
 const TTL = 7 * 24 * 3600 * 1000;
 const MIRRORS = [
   "https://overpass.openstreetmap.fr/api/interpreter",
@@ -19,25 +17,17 @@ const MIRRORS = [
 const UA = "FitBuddy/1.0 (hackathon demo)";
 const QUERY_RADIUS = 3000;
 
-let mem = null;
-function readCache() {
-  if (mem) return mem;
-  try {
-    mem = JSON.parse(fs.readFileSync(CACHE_FILE, "utf8"));
-  } catch {
-    mem = {};
-  }
-  return mem;
-}
+const readCache = () => readJson(CACHE_FILE, {}) ?? {};
 
 function writeCache(key, elements) {
   const c = readCache();
   c[key] = { t: Date.now(), elements };
+  const keys = Object.keys(c).sort((a, b) => c[a].t - c[b].t);
+  for (const k of keys.slice(0, Math.max(0, keys.length - MAX_CACHE))) delete c[k];
   try {
-    fs.mkdirSync(path.dirname(CACHE_FILE), { recursive: true });
-    fs.writeFileSync(CACHE_FILE, JSON.stringify(c));
+    writeJson(CACHE_FILE, c);
   } catch {
-    /* disk full or read-only: the in-memory copy still works */
+    /* disk full or read-only: answer without caching */
   }
 }
 
@@ -69,13 +59,7 @@ export async function queryOverpass(lat, lng, { fetchImpl = fetch, timeoutMs = 8
 
 const slim = (elements) => elements.map((e) => ({ type: e.type, id: e.id, lat: e.lat, lon: e.lon, center: e.center, tags: e.tags }));
 
-function loadKochi() {
-  try {
-    return JSON.parse(fs.readFileSync(KOCHI_FILE, "utf8"));
-  } catch {
-    return { elements: [] };
-  }
-}
+const loadKochi = () => KOCHI ?? { elements: [] };
 
 export async function lookup(lat, lng, radius, { offline = false, fetchImpl } = {}) {
   const origin = { lat, lng };

@@ -3,12 +3,12 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-vi.mock("web-push", () => ({
+vi.mock("../server/webpush.js", () => ({
   sendNotification: vi.fn(async () => ({ statusCode: 201 })),
   setVapidDetails: vi.fn(),
   generateVAPIDKeys: () => ({ publicKey: "p", privateKey: "k" }),
 }));
-const web = await import("web-push");
+const web = await import("../server/webpush.js");
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fb-push-"));
 process.env.PUSH_SUBS_FILE = path.join(dir, "push.json");

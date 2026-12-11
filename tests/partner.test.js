@@ -50,6 +50,15 @@ describe("partner store", () => {
     expect(s.state().recent).toHaveLength(1);
     expect(s.state().inbox).toHaveLength(st.inbox.length - 1);
   });
+  it("keeps the hourly limit in the stored invite, so a fresh store (another isolate) still enforces it", () => {
+    createPartnerStore(file).create();
+    const now = 5_000_000;
+    for (let i = 0; i < 10; i++) expect(createPartnerStore(file).add(validateNudge({ kind: "cheer" }, now).entry, now + i)).toBeTruthy();
+    expect(createPartnerStore(file).add(validateNudge({ kind: "cheer" }, now).entry, now + 50)).toBe(null);
+    const stored = JSON.parse(fs.readFileSync(file, "utf8")).invite.hits;
+    expect(stored).toHaveLength(10);
+    expect(createPartnerStore(file).state()).not.toHaveProperty("hits");
+  });
 });
 
 describe("publicStatus", () => {

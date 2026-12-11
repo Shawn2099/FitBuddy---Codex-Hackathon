@@ -1,31 +1,29 @@
 // FitBuddy as a ChatGPT app: an MCP server (streamable HTTP, stateless) with tools and one HTML widget.
 // Structure follows the OpenAI Apps SDK docs and openai/openai-apps-sdk-examples (MIT).
 // Data comes from server/sync.js (the browser pushes snapshots; logs made here are queued for the browser).
-import fs from "node:fs";
-import path from "node:path";
+// Each user has their own connector URL /mcp/<token>; data/idx/mcp/<token> says whose data it opens.
 import crypto from "node:crypto";
 import express from "express";
 import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { LOG_ITEMS } from "../src/state/progress.js";
-import { LOG_IDS, store, dataFile } from "./sync.js";
+import { LOG_IDS, sameOrigin, syncStoreFor } from "./sync.js";
+import { setTokenOwner, userFile, userForToken } from "./user.js";
+import { readText, writeText } from "./store.js";
+import { WIDGET_HTML } from "./pages.gen.js";
+import { onWorkers } from "./runtime.js";
 
 const WIDGET_URI = "ui://widget/fitbuddy-v1.html";
 const WIDGET_MIME = "text/html;profile=mcp-app";
-const widgetHtml = () => fs.readFileSync(new URL("./widget/fitbuddy.html", import.meta.url), "utf8");
+const widgetHtml = () => WIDGET_HTML;
 
-/** Secret for the connector URL. Generated on first run and kept in data/mcp-token.txt (gitignored). */
-export function loadToken(file = dataFile("mcp-token.txt")) {
-  try {
-    const t = fs.readFileSync(file, "utf8").trim();
-    if (t.length >= 16) return t;
-  } catch {
-    // Not created yet.
-  }
+/** Secret for a connector URL, kept in `file` (made on first use). */
+export function loadToken(file) {
+  const t = (readText(file) ?? "").trim();
+  if (t.length >= 16) return t;
   const token = crypto.randomBytes(24).toString("base64url");
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, token + "\n", { mode: 0o600 });
+  writeText(file, token + "\n", { mode: 0o600 });
   return token;
 }
 
@@ -35,9 +33,16 @@ export function tokenMatches(given, token) {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
+/** This user's connector token (data/users/<uid>/mcp-token.txt), indexed so /mcp/<token> finds them. */
+export function userMcpToken(uid) {
+  const token = loadToken(userFile(uid, "mcp-token.txt"));
+  if (userForToken("mcp", token) !== uid) setTokenOwner("mcp", token, uid);
+  return token;
+}
+
 const publicBase = (req) =>
   (process.env.PUBLIC_URL ?? "").replace(/\/+$/, "") ||
-  `${req?.headers?.["x-forwarded-proto"]?.split(",")[0] ?? req?.protocol ?? "http"}://${req?.headers?.host ?? "localhost:3000"}`;
+  `${req?.headers?.["x-forwarded-proto"]?.split(",")[0] ?? (onWorkers ? "https" : req?.protocol) ?? "http"}://${req?.headers?.host ?? "localhost:3000"}`;
 
 const uiMeta = (extra = {}) => ({
   ui: { resourceUri: WIDGET_URI },
@@ -61,7 +66,8 @@ function summary(v) {
   return `Streak ${v.streak} day${v.streak === 1 ? "" : "s"}, level ${v.level} (${v.xp} XP). Today: ${bits.join(", ")}.${promise}${sync}`;
 }
 
-export function createMcpServer({ base }) {
+/** store: the user's sync store (server/sync.js); the tools read and queue into it. */
+export function createMcpServer({ base, store }) {
   const server = new McpServer(
     { name: "fitbuddy", version: "1.0.0" },
     {
@@ -161,17 +167,19 @@ export function createMcpServer({ base }) {
   return server;
 }
 
-async function handle(req, res, token) {
+const unauthorized = (res) => res.status(401).json({ jsonrpc: "2.0", error: { code: -32001, message: "Unauthorized" }, id: null });
+
+async function handle(req, res) {
   const bearer = /^Bearer (.+)$/i.exec(req.headers.authorization ?? "")?.[1];
-  if (!tokenMatches(req.params.token ?? bearer, token)) {
-    res.status(401).json({ jsonrpc: "2.0", error: { code: -32001, message: "Unauthorized" }, id: null });
-    return;
-  }
+  const given = req.params.token ?? bearer;
+  const uid = userForToken("mcp", given);
+  // The index names the owner; the owner's own token file must still match (revoked or swapped tokens fail).
+  if (!uid || !tokenMatches(given, (readText(userFile(uid, "mcp-token.txt")) ?? "").trim())) return unauthorized(res);
   if (req.method !== "POST") {
     res.status(405).set("Allow", "POST").json({ jsonrpc: "2.0", error: { code: -32000, message: "Method not allowed" }, id: null });
     return;
   }
-  const server = createMcpServer({ base: publicBase(req) });
+  const server = createMcpServer({ base: publicBase(req), store: syncStoreFor(uid) });
   const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
   res.on("close", () => {
     transport.close();
@@ -186,17 +194,23 @@ async function handle(req, res, token) {
   }
 }
 
-export function createMcpRouter(token = loadToken()) {
+export function createMcpRouter() {
   const r = express.Router();
   r.use(express.json({ limit: "256kb" }));
-  r.all("/", (req, res) => handle(req, res, token));
-  r.all("/:token", (req, res) => handle(req, res, token));
+  r.all("/", handle);
+  r.all("/:token", handle);
   return r;
 }
 
-/** Print how to connect ChatGPT. The full URL only when a public address is known. */
-export function announce(token, port) {
-  const pub = (process.env.PUBLIC_URL ?? "").replace(/\/+$/, "");
-  if (pub) console.log(`\nChatGPT connector URL (keep secret): ${pub}/mcp/${token}`);
-  else console.log(`\nChatGPT app: set PUBLIC_URL to your tunnel address, then use <PUBLIC_URL>/mcp/${token}  (local test: http://localhost:${port}/mcp/${token})`);
+/** GET /api/mcp/url: the caller's own ChatGPT connector URL (keep it secret: it opens their data). */
+// A cross-site page can make the browser load this but cannot read the answer, so a missing Origin (typed URL) is fine.
+export function mcpUrlRoute(req, res) {
+  if (req.headers.origin && !sameOrigin(req)) return res.status(403).json({ error: "Unexpected request origin" });
+  res.set("Cache-Control", "no-store").json({ url: `${publicBase(req)}/mcp/${userMcpToken(req.userId)}` });
+}
+
+/** Laptop console hint: connector URLs are per user now, so point to the endpoint instead of printing one. */
+export function announce(port) {
+  const pub = (process.env.PUBLIC_URL ?? "").replace(/\/+$/, "") || `http://localhost:${port}`;
+  console.log(`\nChatGPT app: each user's connector URL is at ${pub}/api/mcp/url (open it in the browser that uses FitBuddy).`);
 }

@@ -1,5 +1,6 @@
 // Excuse memory: turns a call transcript into excuses + mood + a one-line summary (Responses API, JSON schema).
 import express from "express";
+import { BAD_KEY, NO_KEY, openaiKey, redact } from "./openai-key.js";
 
 const MODEL = () => process.env.OPENAI_MEMORY_MODEL ?? process.env.OPENAI_TEXT_MODEL ?? "gpt-6.2-sol";
 export const CATEGORIES = ["tired", "busy", "weather", "pain", "lazy", "other"];
@@ -28,11 +29,12 @@ const router = express.Router();
 router.post("/summarize", async (req, res) => {
   const transcript = String(req.body?.transcript ?? "").slice(0, 8000);
   if (!transcript.trim()) return res.json({ excuses: [], mood: "neutral", one_line_summary: "" });
-  if (!process.env.OPENAI_API_KEY) return res.status(503).json({ error: "OPENAI_API_KEY not set" });
+  const key = openaiKey(req);
+  if (!key) return res.status(401).json(NO_KEY);
   try {
     const r = await fetch("https://api.openai.com/v1/responses", {
       method: "POST",
-      headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, "Content-Type": "application/json" },
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       signal: AbortSignal.timeout(20000),
       body: JSON.stringify({
         model: MODEL(),
@@ -42,12 +44,13 @@ router.post("/summarize", async (req, res) => {
         text: { format: { type: "json_schema", name: "call_memory", strict: true, schema: SCHEMA } },
       }),
     });
+    if (r.status === 401) return res.status(401).json(BAD_KEY);
     const body = await r.json();
     if (!r.ok) throw new Error(body?.error?.message ?? r.status);
     const text = body.output?.flatMap((o) => o.content ?? []).find((c) => c.type === "output_text")?.text;
     res.json(JSON.parse(text));
   } catch (err) {
-    console.error("memory summarize failed", err.message);
+    console.error("memory summarize failed", redact(err.message));
     res.status(502).json({ error: "Summary failed" });
   }
 });

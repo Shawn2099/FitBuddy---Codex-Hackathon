@@ -16,6 +16,27 @@
 <span class="font-label text-xs">Only shown on this laptop.</span>
 </div>
 </section>
+<section class="flex flex-col gap-2" data-key-card="">
+<h2 class="font-headline font-bold text-sm text-on-surface-variant px-2 tracking-wide">OpenAI API key</h2>
+<div class="bg-surface-container-lowest rounded-xl border-2 border-outline-variant border-b-4 p-4 flex flex-col gap-3">
+<div class="flex items-center gap-3.5">
+<div class="w-11 h-11 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-2xl">key</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-body font-bold text-base text-on-surface">Your key</span>
+<span class="font-label text-xs text-on-surface-variant" data-key-status="">Not set</span>
+</div>
+</div>
+<input aria-label="OpenAI API key" autocomplete="off" class="w-full rounded-xl border-2 border-outline-variant bg-surface px-3 py-2.5 font-body text-sm text-on-surface focus:border-primary outline-none" data-key-input="" placeholder="sk-..." spellcheck="false" type="password"/>
+<div class="flex gap-2">
+<button class="flex-1 px-4 py-2.5 rounded-xl bg-primary text-on-primary border-b-4 border-primary-dim font-label font-bold text-sm active:translate-y-0.5" data-key-save="" type="button">Save</button>
+<button class="px-4 py-2.5 rounded-xl bg-surface-container-lowest border-2 border-outline-variant border-b-4 font-label font-bold text-sm text-on-surface active:translate-y-0.5" data-key-remove="" type="button">Remove</button>
+</div>
+<p class="font-label text-xs text-on-surface-variant">Your key stays in this browser and is sent only to FitBuddy's server for your AI requests. Get one at platform.openai.com.</p>
+<p class="hidden font-label text-xs text-on-surface-variant" data-key-server="">This server already has a key, so yours is optional.</p>
+</div>
+</section>
 <section class="flex flex-col gap-2">
 <h2 class="font-headline font-bold text-sm text-on-surface-variant px-2 tracking-wide">Audio &amp; Coach</h2>
 <div class="bg-surface-container-lowest rounded-xl border-2 border-outline-variant border-b-4 overflow-hidden divide-y-2 divide-surface-container">

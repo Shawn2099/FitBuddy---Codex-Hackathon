@@ -27,10 +27,10 @@
 //   GET  /v4/users/me/dataTypes/daily-resting-heart-rate/dataPoints?filter=daily_resting_heart_rate.date >= "YYYY-MM-DD"
 //        -> { dataPoints: [{ dailyRestingHeartRate: { date, beatsPerMinute } }] }
 import crypto from "node:crypto";
-import fs from "node:fs";
-import path from "node:path";
 import express from "express";
 import { lastDays, localDayKey, mapHealth } from "../src/health/googleHealth.js";
+import { readJson as readStored, removeText, writeJson } from "./store.js";
+import { userFile } from "./user.js";
 
 const API = "https://health.googleapis.com/v4";
 const AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
@@ -48,28 +48,15 @@ const STATE_TTL = 10 * 60 * 1000;
 const b64url = (buf) => Buffer.from(buf).toString("base64url");
 const getFetch = () => globalThis.fetch; // looked up per call so tests can stub it
 
-export function createHealthRouter({ file = path.resolve("data", "google-health.json"), env = process.env, now = Date.now } = {}) {
+/** file: one fixed tokens file (tests, single user); default: per user, data/users/<uid>/google-health.json. */
+export function createHealthRouter({ file = null, env = process.env, now = Date.now } = {}) {
   const router = express.Router();
-  const pending = new Map(); // state -> { verifier, at }
-
   const cfg = () => {
     const id = (env.GOOGLE_CLIENT_ID || "").trim();
     const secret = (env.GOOGLE_CLIENT_SECRET || "").trim();
     const base = (env.PUBLIC_URL || "http://localhost:3000").trim().replace(/\/+$/, "");
     return { id, secret, redirect: `${base}/api/health-data/callback`, configured: Boolean(id && secret) };
   };
-  const load = () => {
-    try {
-      return JSON.parse(fs.readFileSync(file, "utf8"));
-    } catch {
-      return null;
-    }
-  };
-  const save = (tokens) => {
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, JSON.stringify(tokens), { mode: 0o600 });
-  };
-  const wipe = () => fs.rmSync(file, { force: true });
   const scopeFlags = (scope = "") => ({
     steps: scope.includes(SCOPES.activity),
     sleep: scope.includes(SCOPES.sleep),
@@ -89,21 +76,52 @@ export function createHealthRouter({ file = path.resolve("data", "google-health.
     return body;
   }
 
-  async function accessToken() {
-    const t = load();
-    if (!t?.refresh_token && !t?.access_token) return null;
-    if (t.access_token && t.expires_at > now() + 60000) return t;
-    if (!t.refresh_token) return null;
-    try {
-      const b = await tokenRequest({ grant_type: "refresh_token", refresh_token: t.refresh_token });
-      const next = { ...t, access_token: b.access_token, expires_at: now() + (b.expires_in ?? 3600) * 1000, scope: b.scope || t.scope };
-      save(next);
-      return next;
-    } catch (err) {
-      if (err.code === "invalid_grant") wipe(); // revoked or expired on Google's side: start over
-      return null;
+  // Per-request view of one user's Google Health files: tokens + OAuth state (`file` fixed = single-user, e.g. tests).
+  function ctxFor(f) {
+    // OAuth state -> { verifier, at }. Stored, because on Cloudflare /connect and /callback may hit different isolates.
+    const pendingFile = String(f).replace(/\.json$/, "") + "-oauth.json";
+    const pending = {
+      all: () => readStored(pendingFile, {}) ?? {},
+      get(k) {
+        return this.all()[k];
+      },
+      set(k, v) {
+        writeJson(pendingFile, { ...this.all(), [k]: v }, { mode: 0o600 });
+      },
+      delete(k) {
+        const all = this.all();
+        if (!(k in all)) return;
+        delete all[k];
+        writeJson(pendingFile, all, { mode: 0o600 });
+      },
+      *[Symbol.iterator]() {
+        yield* Object.entries(this.all());
+      },
+    };
+    const load = () => readStored(f, null);
+    const save = (tokens) => writeJson(f, tokens, { mode: 0o600 });
+    const wipe = () => removeText(f);
+    async function accessToken() {
+      const t = load();
+      if (!t?.refresh_token && !t?.access_token) return null;
+      if (t.access_token && t.expires_at > now() + 60000) return t;
+      if (!t.refresh_token) return null;
+      try {
+        const b = await tokenRequest({ grant_type: "refresh_token", refresh_token: t.refresh_token });
+        const next = { ...t, access_token: b.access_token, expires_at: now() + (b.expires_in ?? 3600) * 1000, scope: b.scope || t.scope };
+        save(next);
+        return next;
+      } catch (err) {
+        if (err.code === "invalid_grant") wipe(); // revoked or expired on Google's side: start over
+        return null;
+      }
     }
+    return { pending, load, save, wipe, accessToken };
   }
+  router.use((req, _res, next) => {
+    req.health = ctxFor(file ?? userFile(req.userId, "google-health.json"));
+    next();
+  });
 
   const api = (t, url, init = {}) =>
     getFetch()(url, {
@@ -131,20 +149,20 @@ export function createHealthRouter({ file = path.resolve("data", "google-health.
     next();
   });
 
-  router.get("/status", (_req, res) => {
+  router.get("/status", (req, res) => {
     const c = cfg();
     if (!c.configured) return res.json({ configured: false, connected: false, redirectUri: c.redirect });
-    const t = load();
+    const t = req.health.load();
     res.json({ configured: true, connected: Boolean(t?.refresh_token || t?.access_token), scopes: scopeFlags(t?.scope), redirectUri: c.redirect });
   });
 
-  router.get("/connect", (_req, res) => {
+  router.get("/connect", (req, res) => {
     const c = cfg();
     if (!c.configured) return res.status(503).type("text").send("Google Health is not set up: add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to .env");
-    for (const [k, v] of pending) if (now() - v.at > STATE_TTL) pending.delete(k);
+    for (const [k, v] of req.health.pending) if (now() - v.at > STATE_TTL) req.health.pending.delete(k);
     const state = b64url(crypto.randomBytes(24));
     const verifier = b64url(crypto.randomBytes(48));
-    pending.set(state, { verifier, at: now() });
+    req.health.pending.set(state, { verifier, at: now() });
     const url = new URL(AUTH_URL);
     url.search = new URLSearchParams({
       client_id: c.id,
@@ -170,9 +188,9 @@ export function createHealthRouter({ file = path.resolve("data", "google-health.
   router.get("/callback", async (req, res) => {
     const { code, state, error } = req.query;
     const cookie = String(req.headers.cookie || "").match(new RegExp(`(?:^|;\\s*)${STATE_COOKIE}=([\\w-]+)`))?.[1];
-    const entry = typeof state === "string" ? pending.get(state) : null;
+    const entry = typeof state === "string" ? req.health.pending.get(state) : null;
     res.setHeader("Set-Cookie", `${STATE_COOKIE}=; Max-Age=0; Path=/api/health-data`);
-    if (typeof state === "string") pending.delete(state);
+    if (typeof state === "string") req.health.pending.delete(state);
     if (error) return fail(res, error === "access_denied" ? "You said no, no problem. You can try again any time." : `Google said: ${error}`);
     if (!entry || now() - entry.at > STATE_TTL || cookie !== state) return fail(res, "That sign-in link expired. Tap Connect again.");
     if (typeof code !== "string" || !code) return fail(res, "Google did not send a code.");
@@ -180,7 +198,7 @@ export function createHealthRouter({ file = path.resolve("data", "google-health.
     if (!c.configured) return fail(res, "Google Health is not set up on this server.");
     try {
       const b = await tokenRequest({ grant_type: "authorization_code", code, code_verifier: entry.verifier, redirect_uri: c.redirect });
-      const tokens = { access_token: b.access_token, refresh_token: b.refresh_token ?? load()?.refresh_token, expires_at: now() + (b.expires_in ?? 3600) * 1000, scope: b.scope || "", connectedAt: now() };
+      const tokens = { access_token: b.access_token, refresh_token: b.refresh_token ?? req.health.load()?.refresh_token, expires_at: now() + (b.expires_in ?? 3600) * 1000, scope: b.scope || "", connectedAt: now() };
       const idr = await api(tokens, `${API}/users/me/identity`);
       if (!idr.ok) {
         const body = await idr.json().catch(() => ({}));
@@ -189,7 +207,7 @@ export function createHealthRouter({ file = path.resolve("data", "google-health.
       }
       const flags = scopeFlags(tokens.scope);
       if (!flags.steps && !flags.sleep && !flags.heart) return fail(res, "No permissions were granted. Tick the boxes on the Google screen and retry.");
-      save(tokens);
+      req.health.save(tokens);
       res.redirect(302, "/#/settings");
     } catch {
       fail(res, "Could not finish the Google sign-in. Try Connect again.");
@@ -199,7 +217,7 @@ export function createHealthRouter({ file = path.resolve("data", "google-health.
   router.get("/today", async (req, res) => {
     // Not set up / not connected is a normal state, not an error: answer 200 so the browser console stays clean.
     if (!cfg().configured) return res.json({ configured: false, connected: false });
-    const t = await accessToken();
+    const t = await req.health.accessToken();
     if (!t) return res.json({ configured: true, connected: false });
     const today = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.date)) ? String(req.query.date) : localDayKey(new Date(now()));
     const days = lastDays(today, 7);
@@ -232,8 +250,8 @@ export function createHealthRouter({ file = path.resolve("data", "google-health.
   router.post("/disconnect", async (req, res) => {
     const origin = req.headers.origin;
     if (origin && new URL(origin).host !== req.headers.host) return res.status(403).json({ error: "Unexpected request origin" });
-    const t = load();
-    wipe();
+    const t = req.health.load();
+    req.health.wipe();
     const token = t?.refresh_token || t?.access_token;
     if (token) {
       try {

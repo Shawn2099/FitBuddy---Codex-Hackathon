@@ -1,4 +1,5 @@
 import "./styles.css";
+import { installKeyHeader } from "./openai-key.js";
 import * as store from "./store.js";
 import { sfx } from "./audio/sfx.js";
 import { startSittingClock } from "./desk/sitting.js";
@@ -8,6 +9,8 @@ import { initSync } from "./sync.js";
 import "./demo.js"; // ?demo=1 loads demo data
 import { initPartner } from "./partner.js";
 import { initTour } from "./ui/tour.js";
+
+installKeyHeader(); // before any /api call: the user's own OpenAI key rides along (src/openai-key.js)
 
 const routes = {
   onboarding: () => import("./screens/onboarding.js"),

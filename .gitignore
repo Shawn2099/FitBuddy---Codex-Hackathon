@@ -27,3 +27,16 @@ data/gate-secret.txt
 .playwright-mcp/
 output/
 data/voice-previews/
+
+# ad video renders (scripts, poster, storyboard stay in git)
+design/video/*.mp4
+design/video/assets/clips/
+design/video/assets/src/face.y4m
+
+server/pages.gen.js
+.dev.vars*
+.wrangler/
+data/users/
+data/idx/
+data/*.txt
+data/**/*.json

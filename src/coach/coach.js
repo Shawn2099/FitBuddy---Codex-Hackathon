@@ -2,6 +2,7 @@
 // text event per rep via session.commentary.append. Without it (or if it fails): browser speech with
 // local Manglish lines. Video never leaves the device; only text like "rep 7 of 10" is sent.
 import * as store from "../store.js";
+import { hasKey } from "../openai-key.js";
 
 const LINES = {
   start: ["Ready, eda? Let's go!", "Come on machane, easy start!", "Poli! Let's move!"],
@@ -48,7 +49,7 @@ class Coach {
     }
     const voiceAvailable = await fetch("/api/health")
       .then((r) => r.json())
-      .then((j) => Boolean(j.voice))
+      .then((j) => Boolean(j.voice || hasKey()))
       .catch(() => false);
     if (voiceAvailable) {
       try {

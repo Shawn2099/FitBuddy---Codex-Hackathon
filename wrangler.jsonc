@@ -1,0 +1,26 @@
+// FitBuddy on Cloudflare Workers, free plan only (no paid features: Workers, static assets, D1, one cron).
+// First time: see docs/cloudflare.md. Deploy: npm run cf:deploy
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "fitbuddy",
+  "main": "worker/index.js",
+  "compatibility_date": "2025-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // The gate must see page loads and every API call; JS, CSS, models and wasm are served directly (free, unmetered).
+    "run_worker_first": ["/", "/index.html", "/pet.html", "/api/*", "/mcp", "/mcp/*", "/p/*", "/__gate"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "fitbuddy",
+      "database_id": "06f3edf8-78a3-4ff8-91c1-da39692b0506",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "triggers": { "crons": ["* * * * *"] },
+  "vars": { "NODE_ENV": "production", "PUBLIC_URL": "https://fitbuddy.innoviztatechnologies.workers.dev" },
+  "observability": { "enabled": false }
+}

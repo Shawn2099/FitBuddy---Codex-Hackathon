@@ -7,6 +7,7 @@ import { DEFAULT_CALL_TIME, DEFAULT_QUIET, INTENSITIES, setBuddyNotification, su
 import { syncPushState } from "../push-state.js";
 import { toast } from "../ui/shell.js";
 import { mountHealthRow } from "../health/ui.js";
+import { clearKey, getKey, looksLikeKey, setKey } from "../openai-key.js";
 
 const GOALS = [2, 5, 10];
 const TONES = ["chill", "strict", "manglish"];
@@ -58,6 +59,45 @@ async function mountShareCard(box) {
     url.classList.remove("hidden");
   }
   box.classList.remove("hidden");
+}
+
+/** Bring-your-own OpenAI key: saved in this browser only, checked against /api/key/check before saving. */
+function mountKeyCard(box) {
+  if (!box) return;
+  const input = box.querySelector("[data-key-input]");
+  const status = box.querySelector("[data-key-status]");
+  const mask = (k) => (k ? `Saved: sk-...${k.slice(-4)}` : "Not set");
+  status.textContent = mask(getKey());
+  fetch("/api/health")
+    .then((r) => r.json())
+    .then((j) => j.serverKey && box.querySelector("[data-key-server]")?.classList.remove("hidden"))
+    .catch(() => {});
+  box.querySelector("[data-key-save]").onclick = async () => {
+    const key = input.value.trim();
+    if (!looksLikeKey(key)) return toast("That doesn't look like an OpenAI key", { iconName: "key_off", sub: 'It starts with "sk-"' });
+    status.textContent = "Checking...";
+    const r = await fetch("/api/key/check", { headers: { "X-OpenAI-Key": key }, cache: "no-store" })
+      .then(async (res) => ({ ok: res.ok, json: await res.json().catch(() => ({})) }))
+      .catch(() => null);
+    if (!r) {
+      status.textContent = mask(getKey());
+      return toast("Could not reach the server to check the key", { iconName: "wifi_off" });
+    }
+    if (!r.ok || r.json.ok === false) {
+      status.textContent = mask(getKey());
+      return toast("OpenAI did not accept that key", { iconName: "key_off", sub: r.json.error ?? "" });
+    }
+    setKey(key);
+    input.value = "";
+    status.textContent = mask(key);
+    toast("Key saved. Buddy's AI is on!", { iconName: "key" });
+  };
+  box.querySelector("[data-key-remove]").onclick = () => {
+    clearKey();
+    input.value = "";
+    status.textContent = mask("");
+    toast("Key removed from this browser", { iconName: "key_off" });
+  };
 }
 
 const VOICE_LABELS = {
@@ -249,6 +289,7 @@ export function render(app) {
 
   mountHealthRow($("[data-health-row]", app));
   mountShareCard($("[data-share-card]", app));
+  mountKeyCard($("[data-key-card]", app));
 
   $("[data-reset]", app).onclick = () => {
     if (confirm("Reset your buddy, XP and logs on this device?")) {

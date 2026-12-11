@@ -4,13 +4,18 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "node tools/copy-wasm.mjs && node server.js",
-    "build": "node tools/copy-wasm.mjs && vite build",
-    "start": "NODE_ENV=production node server.js",
+    "dev": "node tools/copy-wasm.mjs && node tools/embed-pages.mjs && node server.js",
+    "build": "node tools/copy-wasm.mjs && node tools/embed-pages.mjs && vite build",
+    "start": "node tools/embed-pages.mjs && NODE_ENV=production node server.js",
     "test": "vitest run",
-    "lint": "eslint .",
+    "lint": "node tools/embed-pages.mjs && eslint .",
     "test:e2e": "node tests/e2e/smoke.mjs",
-    "desktop": "electron --ozone-platform=x11 desktop/main.cjs"
+    "desktop": "electron --ozone-platform=x11 desktop/main.cjs",
+    "pretest": "node tools/embed-pages.mjs",
+    "cf:setup": "node tools/cf.mjs setup",
+    "cf:deploy": "node tools/cf.mjs deploy",
+    "cf:seed": "node tools/cf.mjs seed",
+    "cf:dev": "node tools/cf.mjs dev"
   },
   "dependencies": {
     "@fontsource/lexend": "^5.3.1",
@@ -22,7 +27,6 @@
     "material-symbols": "^0.50.0",
     "qrcode-terminal": "^0.12.0",
     "vite-express": "^0.22.1",
-    "web-push": "^4.0.0",
     "ws": "^8.23.2",
     "zod": "^4.6.7"
   },
@@ -35,6 +39,7 @@
     "playwright-core": "^1.65.2",
     "tailwindcss": "^4.3.5",
     "vite": "^8.4.2",
-    "vitest": "^4.1.12"
+    "vitest": "^4.1.12",
+    "wrangler": "^4.86.0"
   }
 }

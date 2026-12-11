@@ -1,33 +1,25 @@
-// Buddy call by Web Push: the laptop wakes the phone at the user's call time, even with the app closed.
-// VAPID keys live in data/vapid.json, subscriptions in data/push.json (both gitignored).
-import fs from "node:fs";
+// Buddy call by Web Push: the server wakes the phone at the user's call time, even with the app closed.
+// VAPID keys live in data/vapid.json, subscriptions in data/push.json (both gitignored; D1 on Cloudflare).
+// Node runs the timers below; on Cloudflare a cron trigger calls tick/heartbeatTick (worker/index.js).
 import express from "express";
-import * as webpush from "web-push";
+import * as webpush from "./webpush.js";
 import { cleanState, evaluateNudge, localParts } from "./nudges.js";
+import { readJson, writeJson } from "./store.js";
+import { background, sleep } from "./runtime.js";
 
 const VAPID_FILE = "data/vapid.json";
 const SUBS_FILE = process.env.PUSH_SUBS_FILE || "data/push.json";
 const SNOOZE_MS = 15 * 60 * 1000;
 const GRACE_MIN = 180; // do not ring more than 3 hours late (e.g. the laptop was off)
 
-const readJson = (file, fallback) => {
-  try {
-    return JSON.parse(fs.readFileSync(file, "utf8"));
-  } catch {
-    return fallback;
-  }
-};
-const writeJson = (file, value) => {
-  fs.mkdirSync("data", { recursive: true });
-  fs.writeFileSync(file, JSON.stringify(value, null, 2), { mode: 0o600 });
-};
-
-export function loadVapid() {
+/** VAPID keys, made on first use (never at import time: Workers forbid random values in global scope). */
+export async function loadVapid() {
   let keys = readJson(VAPID_FILE, null);
   if (!keys?.publicKey || !keys?.privateKey) {
-    keys = webpush.generateVAPIDKeys();
-    writeJson(VAPID_FILE, keys);
+    keys = await webpush.generateVAPIDKeys();
+    writeJson(VAPID_FILE, keys, { mode: 0o600 });
   }
+  webpush.setVapidDetails("mailto:fitbuddy@localhost.invalid", keys.publicKey, keys.privateKey);
   return keys;
 }
 
@@ -61,7 +53,7 @@ export function heartbeatSeconds(env = process.env.BUDDY_HEARTBEAT_SEC) {
 }
 
 const load = () => readJson(SUBS_FILE, []);
-const save = (subs) => writeJson(SUBS_FILE, subs);
+const save = (subs) => writeJson(SUBS_FILE, subs, { mode: 0o600 });
 /** Synchronous read-modify-write of one subscription, so concurrent timers never overwrite each other. */
 function patchSub(endpoint, fn) {
   const subs = load();
@@ -79,6 +71,7 @@ const gone = (status) => status === 404 || status === 410;
 
 async function ring(sub) {
   try {
+    await loadVapid();
     const r = await webpush.sendNotification(sub.subscription, JSON.stringify(CALL_PAYLOAD), { TTL: 600, urgency: "high" });
     return { ok: true, status: r.statusCode };
   } catch (err) {
@@ -88,6 +81,7 @@ async function ring(sub) {
 }
 
 export async function tick(now = Date.now()) {
+  if (!load().some((s) => isDue(s, now))) return;
   for (const sub of load()) {
     if (!isDue(sub, now)) continue;
     patchSub(sub.subscription.endpoint, (s) => {
@@ -122,6 +116,8 @@ export function _resetBackoff() {
  */
 export async function heartbeatTick(now = Date.now(), send = (sub, payload, opts) => webpush.sendNotification(sub, payload, opts)) {
   const subs = load().filter((s) => s.sticky);
+  if (!subs.length) return;
+  await loadVapid();
   await Promise.all(
     subs.map(async (sub) => {
       const endpoint = sub.subscription.endpoint;
@@ -156,20 +152,42 @@ const sameOrigin = (req, res, next) => {
   next();
 };
 
-const validSub = (s) => typeof s?.endpoint === "string" && s.endpoint.startsWith("https://") && s.keys?.p256dh && s.keys?.auth;
+// Only real browser push services: otherwise anyone with the passcode could make the server POST to any host.
+const PUSH_HOSTS = ["fcm.googleapis.com", "updates.push.services.mozilla.com", "web.push.apple.com"];
+const PUSH_SUFFIXES = [".push.services.mozilla.com", ".push.apple.com", ".notify.windows.com"];
+export function isPushEndpoint(endpoint) {
+  let u;
+  try {
+    u = new URL(String(endpoint));
+  } catch {
+    return false;
+  }
+  if (u.protocol !== "https:" || u.port || u.username || u.password) return false;
+  const host = u.hostname.toLowerCase();
+  return PUSH_HOSTS.includes(host) || PUSH_SUFFIXES.some((sfx) => host.endsWith(sfx) && host.length > sfx.length);
+}
+const keyStr = (v) => typeof v === "string" && v.length > 0 && v.length <= 200;
+export const validSub = (s) => typeof s?.endpoint === "string" && s.endpoint.length <= 1000 && isPushEndpoint(s.endpoint) && keyStr(s.keys?.p256dh) && keyStr(s.keys?.auth);
+
+export const MAX_SUBS_PER_OWNER = 5;
+const ownerOf = (req) => req.userId ?? null;
+/** The caller's own subscription for this endpoint, or null. */
+const mine = (req, endpoint) => load().find((s) => s.subscription.endpoint === endpoint && s.owner && s.owner === ownerOf(req)) ?? null;
 
 export function createPushRouter() {
-  const keys = loadVapid();
-  webpush.setVapidDetails("mailto:fitbuddy@localhost.invalid", keys.publicKey, keys.privateKey);
   const router = express.Router();
 
-  router.get("/key", (_req, res) => res.json({ key: keys.publicKey }));
+  router.get("/key", async (_req, res) => res.json({ key: (await loadVapid()).publicKey }));
 
   // Body: {subscription, tz, time?, call?, sticky?, prefs?}. Fields that are not sent keep their old value.
   router.post("/subscribe", sameOrigin, (req, res) => {
     const { subscription, time, tz, call, sticky, prefs } = req.body ?? {};
     if (!validSub(subscription)) return res.status(400).json({ error: "Bad subscription" });
-    const old = load().find((s) => s.subscription.endpoint === subscription.endpoint);
+    const owner = ownerOf(req);
+    if (!owner) return res.status(400).json({ error: "No user" });
+    const found = load().find((s) => s.subscription.endpoint === subscription.endpoint);
+    if (found?.owner && found.owner !== owner) return res.status(409).json({ error: "Subscription belongs to someone else" });
+    const old = found; // an entry with no owner (made before owners existed) is claimed by this user
     let t = old?.time ?? null;
     if (call === false) t = null;
     else if (time !== undefined) t = time;
@@ -181,6 +199,8 @@ export function createPushRouter() {
     const entry = {
       ...(old ?? {}),
       subscription,
+      owner,
+      createdAt: old?.createdAt ?? Date.now(),
       time: t,
       tz: zone,
       sticky: sticky === undefined ? !!old?.sticky : sticky === true,
@@ -188,21 +208,25 @@ export function createPushRouter() {
     // Already past today's time when (re)subscribing: the first call is tomorrow.
     if (t !== null && (!old || old.time !== t)) entry.lastFired = now.minutes >= at ? now.date : null;
     if (prefs && typeof prefs === "object") entry.state = { ...cleanState({ ...(old?.state ?? {}), ...prefs }), updatedAt: old?.state?.updatedAt ?? null };
-    const subs = load().filter((s) => s.subscription.endpoint !== subscription.endpoint);
+    let subs = load().filter((s) => s.subscription.endpoint !== subscription.endpoint);
+    // Keep at most MAX_SUBS_PER_OWNER per user: drop that user's oldest.
+    const theirs = subs.filter((s) => s.owner === owner).sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0));
+    const extra = new Set(theirs.slice(0, Math.max(0, theirs.length - (MAX_SUBS_PER_OWNER - 1))).map((s) => s.subscription.endpoint));
+    subs = subs.filter((s) => !extra.has(s.subscription.endpoint));
     subs.push(entry);
     save(subs);
     res.json({ ok: true });
   });
 
   router.post("/unsubscribe", sameOrigin, (req, res) => {
-    dropSub(req.body?.endpoint);
+    if (mine(req, req.body?.endpoint)) dropSub(req.body.endpoint);
     res.json({ ok: true });
   });
 
   // The app syncs what the nudge rules need: counts, last move/water time, steps, quiet hours.
   router.post("/state", sameOrigin, (req, res) => {
     const { endpoint, state } = req.body ?? {};
-    const sub = patchSub(endpoint, (s) => {
+    const sub = mine(req, endpoint) && patchSub(endpoint, (s) => {
       s.state = { ...cleanState(state), updatedAt: Date.now() };
     });
     sub ? res.json({ ok: true }) : res.status(404).json({ error: "Unknown subscription" });
@@ -212,7 +236,7 @@ export function createPushRouter() {
   router.post("/ack", sameOrigin, (req, res) => {
     const { endpoint, kind } = req.body ?? {};
     const now = Date.now();
-    const sub = patchSub(endpoint, (s) => {
+    const sub = mine(req, endpoint) && patchSub(endpoint, (s) => {
       const st = cleanState(s.state ?? {});
       if (kind === "water") {
         st.water += 1;
@@ -226,17 +250,19 @@ export function createPushRouter() {
 
   const setFire = (endpoint, ms) => !!patchSub(endpoint, (s) => (s.fireAt = Date.now() + ms));
   router.post("/snooze", sameOrigin, (req, res) =>
-    setFire(req.body?.endpoint, SNOOZE_MS) ? res.json({ ok: true }) : res.status(404).json({ error: "Unknown subscription" }),
+    mine(req, req.body?.endpoint) && setFire(req.body?.endpoint, SNOOZE_MS) ? res.json({ ok: true }) : res.status(404).json({ error: "Unknown subscription" }),
   );
   router.post("/test", sameOrigin, (req, res) => {
     const endpoint = req.body?.endpoint;
-    if (!load().some((s) => s.subscription.endpoint === endpoint)) return res.status(404).json({ error: "Unknown subscription" });
-    setTimeout(async () => {
-      const sub = load().find((s) => s.subscription.endpoint === endpoint);
-      if (!sub) return;
-      const r = await ring(sub);
-      console.log("[push] test call", r.status);
-    }, 5000).unref?.();
+    if (!mine(req, endpoint)) return res.status(404).json({ error: "Unknown subscription" });
+    background(
+      sleep(5000).then(async () => {
+        const sub = load().find((s) => s.subscription.endpoint === endpoint);
+        if (!sub) return;
+        const r = await ring(sub);
+        console.log("[push] test call", r.status);
+      }),
+    );
     res.json({ ok: true, inSeconds: 5 });
   });
   return router;

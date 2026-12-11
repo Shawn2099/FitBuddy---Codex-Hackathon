@@ -1,12 +1,13 @@
 // Bridge between the browser app (localStorage) and ChatGPT (MCP tools on this server).
 // The browser pushes a compact snapshot; ChatGPT-side actions go into a pending queue the browser drains.
 // Single user, one JSON file, atomic writes. See src/sync.js for the browser half.
-import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import express from "express";
 import { LOG_ITEMS, dayKey, levelFor } from "../src/state/progress.js";
 import { parseDue } from "../src/state/promises.js";
+import { readJson, writeText } from "./store.js";
+import { userFile } from "./user.js";
 
 export const LOG_IDS = Object.keys(LOG_ITEMS);
 export const WATER_GOAL = 8;
@@ -39,35 +40,35 @@ export function sanitizeSnapshot(raw) {
 }
 
 export function createSyncStore(file) {
+  // Read on every call: on Cloudflare several isolates share one D1 copy, so a long-lived in-memory copy goes stale.
   let data = { snapshot: null, pending: [] };
-  try {
-    const parsed = JSON.parse(fs.readFileSync(file, "utf8"));
-    data = { snapshot: parsed.snapshot ?? null, pending: Array.isArray(parsed.pending) ? parsed.pending : [] };
-  } catch {
-    // First run or unreadable file: start empty.
-  }
+  const load = () => {
+    const parsed = readJson(file, null);
+    data = { snapshot: parsed?.snapshot ?? null, pending: Array.isArray(parsed?.pending) ? parsed.pending : [] };
+    return data;
+  };
   function save() {
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    const tmp = `${file}.${process.pid}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify(data));
-    fs.renameSync(tmp, file);
+    writeText(file, JSON.stringify(data));
   }
   const newId = () => crypto.randomBytes(6).toString("hex");
 
   return {
     /** Replace the snapshot; entries the browser says it applied are dropped from the queue. */
     setSnapshot(raw, applied = []) {
+      load();
       data.snapshot = sanitizeSnapshot(raw);
       if (Array.isArray(applied) && applied.length) data.pending = data.pending.filter((e) => !applied.includes(e.id));
       save();
     },
-    pending: () => data.pending,
+    pending: () => load().pending,
     ack(ids) {
+      load();
       const before = data.pending.length;
       data.pending = data.pending.filter((e) => !ids.includes(e.id));
       if (data.pending.length !== before) save();
     },
     queueLog(item, count = 1, now = Date.now()) {
+      load();
       if (!Object.hasOwn(LOG_ITEMS, item)) throw new Error(`Unknown item "${item}". Use one of: ${LOG_IDS.join(", ")}`);
       const n = Math.max(1, Math.min(MAX_COUNT, Math.round(Number(count) || 1)));
       data.pending = [...data.pending, { id: newId(), type: "log", item, count: n, at: now }].slice(-MAX_PENDING);
@@ -75,6 +76,7 @@ export function createSyncStore(file) {
       return n;
     },
     queuePromise({ text, due }, now = Date.now()) {
+      load();
       const clean = str(text, 140).trim();
       if (!clean) throw new Error("A promise needs some text");
       const dueMs = parseDue(due, now) ?? now + 4 * 3600 * 1000;
@@ -91,6 +93,7 @@ export function createSyncStore(file) {
     },
     /** What ChatGPT sees: the last snapshot with not-yet-applied logs and promises layered on top. */
     view(now = Date.now()) {
+      load();
       const snap = data.snapshot;
       const key = dayKey(new Date(now));
       const stale = !snap || snap.day !== key;
@@ -128,7 +131,8 @@ export function createSyncStore(file) {
 }
 
 export const dataFile = (name) => path.resolve(process.env.FITBUDDY_DATA_DIR ?? "data", name);
-export const store = createSyncStore(dataFile("fitbuddy.json"));
+/** One user's sync store (data/users/<uid>/fitbuddy.json). */
+export const syncStoreFor = (uid) => createSyncStore(userFile(uid, "fitbuddy.json"));
 
 /** Browser-only guard: the Origin (or Sec-Fetch-Site) must be this same host. */
 export function sameOrigin(req) {
@@ -152,14 +156,14 @@ router.use(express.json({ limit: "64kb" }));
 
 router.post("/snapshot", (req, res) => {
   const applied = Array.isArray(req.body?.applied) ? req.body.applied.map(String).slice(0, 200) : [];
-  store.setSnapshot(req.body?.snapshot ?? req.body, applied);
+  syncStoreFor(req.userId).setSnapshot(req.body?.snapshot ?? req.body, applied);
   res.json({ ok: true });
 });
-router.get("/pending", (_req, res) => {
-  res.json({ pending: store.pending() });
+router.get("/pending", (req, res) => {
+  res.json({ pending: syncStoreFor(req.userId).pending() });
 });
 router.post("/ack", (req, res) => {
-  store.ack(Array.isArray(req.body?.ids) ? req.body.ids.map(String) : []);
+  syncStoreFor(req.userId).ack(Array.isArray(req.body?.ids) ? req.body.ids.map(String) : []);
   res.json({ ok: true });
 });
 

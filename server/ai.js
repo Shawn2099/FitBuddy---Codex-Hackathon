@@ -1,8 +1,10 @@
 // OpenAI text, vision and image endpoints under /api/ai (meal snap, daily verdict, proof card).
 // The API key stays on the server. Responses API + strict JSON schema for structured output;
 // Images API (b64_json) for the proof poster.
+import crypto from "node:crypto";
 import express from "express";
 import { normalizeTone, personaLine } from "./persona.js";
+import { BAD_KEY, NO_KEY, openaiKey, redact, serverKey } from "./openai-key.js";
 
 const router = express.Router();
 export default router;
@@ -20,7 +22,7 @@ const MAX_IMAGE_CHARS = 6_000_000; // ~4.5 MB of JPEG as a data URL
 const hits = new Map();
 function rateLimit(req, res, next) {
   const now = Date.now();
-  const key = req.ip ?? "local";
+  const key = req.userId ?? req.headers["cf-connecting-ip"] ?? req.socket?.remoteAddress ?? "local";
   const recent = (hits.get(key) ?? []).filter((t) => now - t < 60_000);
   if (recent.length >= RATE_LIMIT) {
     res.status(429).json({ error: "Easy, eda! Too many requests. Try again in a minute." });
@@ -42,8 +44,9 @@ function guard(req, res, next) {
     res.status(403).json({ error: "Unexpected request origin" });
     return;
   }
-  if (!process.env.OPENAI_API_KEY) {
-    res.status(503).json({ error: "AI features are off: set OPENAI_API_KEY in .env" });
+  req.openaiKey = openaiKey(req);
+  if (!req.openaiKey) {
+    res.status(401).json(NO_KEY);
     return;
   }
   next();
@@ -51,10 +54,10 @@ function guard(req, res, next) {
 
 router.use(rateLimit);
 
-async function openai(path, body, timeoutMs) {
+async function openai(path, body, timeoutMs, key = serverKey()) {
   const r = await fetch(`https://api.openai.com/v1/${path}`, {
     method: "POST",
-    headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(timeoutMs),
   });
@@ -68,13 +71,14 @@ async function openai(path, body, timeoutMs) {
 }
 
 function fail(res, what, err) {
+  if (err?.status === 401) return res.status(401).json(BAD_KEY);
   const timedOut = err?.name === "TimeoutError" || err?.name === "AbortError";
-  console.error(`AI ${what} failed:`, timedOut ? "timeout" : (err?.status ?? ""), String(err?.message ?? "").slice(0, 300));
+  console.error(`AI ${what} failed:`, timedOut ? "timeout" : (err?.status ?? ""), redact(err?.message).slice(0, 300));
   res.status(timedOut ? 504 : 502).json({ error: timedOut ? "That took too long. Try again." : `Buddy could not ${what} right now. Try again.` });
 }
 
 /** Run a Responses call with a strict JSON schema and return the parsed object. */
-export async function structured({ model, instructions, content, name, schema, timeoutMs = TEXT_TIMEOUT_MS }) {
+export async function structured({ model, instructions, content, name, schema, timeoutMs = TEXT_TIMEOUT_MS, key }) {
   const json = await openai(
     "responses",
     {
@@ -88,6 +92,7 @@ export async function structured({ model, instructions, content, name, schema, t
       text: { format: { type: "json_schema", name, strict: true, schema } },
     },
     timeoutMs,
+    key,
   );
   const text =
     json.output_text ??
@@ -156,6 +161,7 @@ router.post("/meal", guard, async (req, res) => {
       ],
       name: "meal_estimate",
       schema: MEAL_SCHEMA,
+      key: req.openaiKey,
     });
     res.json(cleanMeal(out));
   } catch (err) {
@@ -188,6 +194,7 @@ router.post("/verdict", guard, async (req, res) => {
       content: [{ type: "input_text", text: JSON.stringify({ score: Math.round(score), stats }) }],
       name: "daily_verdict",
       schema: VERDICT_SCHEMA,
+      key: req.openaiKey,
     });
     res.json({
       score: Math.round(score),
@@ -214,7 +221,7 @@ router.post("/card", guard, async (req, res) => {
     `Big bold headline text exactly: "Day ${streak} streak". Below it, bold text exactly: "Score ${score}". No other text.`,
   ].join(" ");
   try {
-    const json = await openai("images/generations", { model: IMAGE_MODEL(), prompt, size: "1024x1024", quality: "low", n: 1 }, IMAGE_TIMEOUT_MS);
+    const json = await openai("images/generations", { model: IMAGE_MODEL(), prompt, size: "1024x1024", quality: "low", n: 1 }, IMAGE_TIMEOUT_MS, req.openaiKey);
     const b64 = json.data?.[0]?.b64_json;
     if (!b64) throw new Error("no image returned");
     res.json({ image: `data:image/png;base64,${b64}` });
@@ -262,7 +269,7 @@ router.post("/future", guard, async (req, res) => {
     form.append("image[]", new Blob([Buffer.from(b64, "base64")], { type: mime }), `selfie.${mime.split("/")[1]}`);
     const r = await fetch("https://api.openai.com/v1/images/edits", {
       method: "POST",
-      headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
+      headers: { Authorization: `Bearer ${req.openaiKey}` },
       body: form,
       signal: AbortSignal.timeout(FUTURE_TIMEOUT_MS),
     });
@@ -380,7 +387,7 @@ router.post("/coach", guard, async (req, res) => {
       content.push({ type: "input_text", text: `Frame ${i} at ${f.t.toFixed(1)}s. ${f.summary ?? "no pose data"}` });
       content.push({ type: "input_image", image_url: f.image, detail: "auto" });
     });
-    const out = await structured({ model: COACH_MODEL(), instructions: `${personaLine(normalizeTone(req.body?.tone))}\n${COACH_RULES}`, content, name: "game_coach", schema: COACH_SCHEMA, timeoutMs: COACH_TIMEOUT_MS });
+    const out = await structured({ model: COACH_MODEL(), instructions: `${personaLine(normalizeTone(req.body?.tone))}\n${COACH_RULES}`, content, name: "game_coach", schema: COACH_SCHEMA, timeoutMs: COACH_TIMEOUT_MS, key: req.openaiKey });
     res.json(cleanCoach(out, frames.length, frames.map((f) => f.t)));
   } catch (err) {
     fail(res, "coach your game", err);
@@ -389,7 +396,8 @@ router.post("/coach", guard, async (req, res) => {
 
 // ---------------------------------------------------------------- pro comparison ("show me good form")
 // Edits the player's own frame so the same person shows the corrected form. Cached per (frame, fix).
-const REFERENCE_CACHE_MAX = 40;
+const REFERENCE_CACHE_MAX = 10;
+const REFERENCE_CACHE_MAX_CHARS = 2_000_000; // bigger results are not cached (isolate memory)
 const referenceCache = new Map();
 
 export function referencePrompt(howToFix) {
@@ -416,7 +424,8 @@ router.post("/coach/reference", guard, async (req, res) => {
   }
   const { image } = req.body;
   const howToFix = req.body.how_to_fix.trim();
-  const key = `${image.length}:${image.slice(-200)}|${howToFix}`;
+  // Per user and over the whole frame, so one user can never get another user's picture back.
+  const key = crypto.createHash("sha256").update(`${req.userId ?? ""}|${image}|${howToFix}`).digest("hex");
   if (referenceCache.has(key)) {
     res.json({ image: referenceCache.get(key), cached: true });
     return;
@@ -431,7 +440,7 @@ router.post("/coach/reference", guard, async (req, res) => {
     form.append("image[]", new Blob([Buffer.from(b64, "base64")], { type: mime }), `frame.${mime.split("/")[1]}`);
     const r = await fetch("https://api.openai.com/v1/images/edits", {
       method: "POST",
-      headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
+      headers: { Authorization: `Bearer ${req.openaiKey}` },
       body: form,
       signal: AbortSignal.timeout(FUTURE_TIMEOUT_MS),
     });
@@ -440,8 +449,10 @@ router.post("/coach/reference", guard, async (req, res) => {
     const out = json.data?.[0]?.b64_json;
     if (!out) throw new Error("no image returned");
     const dataUrl = `data:image/png;base64,${out}`;
-    if (referenceCache.size >= REFERENCE_CACHE_MAX) referenceCache.delete(referenceCache.keys().next().value);
-    referenceCache.set(key, dataUrl);
+    if (dataUrl.length <= REFERENCE_CACHE_MAX_CHARS) {
+      while (referenceCache.size >= REFERENCE_CACHE_MAX) referenceCache.delete(referenceCache.keys().next().value);
+      referenceCache.set(key, dataUrl);
+    }
     res.json({ image: dataUrl });
   } catch (err) {
     fail(res, "show good form", err);

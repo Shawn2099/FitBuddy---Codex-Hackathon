@@ -9,7 +9,7 @@ FitBuddy: AI fitness buddy (Codex hackathon). Two modes: Desk mode (laptop webca
 - Backend: one Express file on the laptop: serves the app, mints the OpenAI Realtime client token, small JSON API
 - Data: one SQLite file (better-sqlite3); browser localStorage where enough
 - Voice coach: OpenAI Realtime (GPT-Live) over WebRTC; API key stays on the server
-- Hosting: the laptop; phone reaches it through a Cloudflare quick tunnel (HTTPS needed for camera)
+- Hosting: the laptop (phone via Cloudflare tunnel), or Cloudflare Workers free plan: `worker/index.js` + static assets + D1 (`docs/cloudflare.md`). Server code must stay Worker-safe: no disk (use `server/store.js`), no timers or random values at import time. Server data is per browser (`fb_uid` cookie, `server/user.js`); users bring their own OpenAI key.
 - Tests: Vitest for plan engine and rep logic; Playwright for the main flow
 
 ## Rules
